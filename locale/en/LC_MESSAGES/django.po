@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SMARTOPS Core\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 21:04+0100\n"
+"POT-Creation-Date: 2026-12-05 22:08+0100\n"
 "PO-Revision-Date: 2026-10-12 16:35+0200\n"
 "Last-Translator: Mohamed Ouedarbi\n"
 "Language-Team: English\n"
@@ -28,6 +28,7 @@ msgstr "Manager"
 #: maintenance/models.py:47 maintenance/models.py:89 maintenance/models.py:230
 #: maintenance/templates/maintenance/_ticket_table.html:9
 #: maintenance/templates/maintenance/technician_list.html:30
+#: maintenance/templates/maintenance/ticket_form.html:250
 #: maintenance/templates/maintenance/ticket_list.html:35
 #: system/templates/system/dashboard.html:93
 msgid "Technicien"
@@ -187,7 +188,7 @@ msgstr "Initial password"
 #: inventory/templates/inventory/building_form.html:38
 #: inventory/templates/inventory/client_form.html:16
 #: inventory/templates/inventory/equipment_form.html:33
-#: maintenance/templates/maintenance/ticket_form.html:203
+#: maintenance/templates/maintenance/ticket_form.html:205
 msgid "Annuler"
 msgstr "Cancel"
 
@@ -521,7 +522,7 @@ msgstr "Date"
 #: maintenance/templates/maintenance/_ticket_table.html:10
 #: maintenance/templates/maintenance/ticket_detail.html:134
 #: maintenance/templates/maintenance/ticket_form.html:106
-#: maintenance/templates/maintenance/ticket_form.html:182
+#: maintenance/templates/maintenance/ticket_form.html:184
 #: technician/templates/technician/ticket_detail.html:112
 msgid "Type"
 msgstr "Type"
@@ -1282,12 +1283,12 @@ msgid "10 heures"
 msgstr "10 hours"
 
 #: maintenance/forms.py:73
-#: maintenance/templates/maintenance/ticket_form.html:152
+#: maintenance/templates/maintenance/ticket_form.html:154
 msgid "Date de l'intervention"
 msgstr "Work order date"
 
 #: maintenance/forms.py:80
-#: maintenance/templates/maintenance/ticket_form.html:157
+#: maintenance/templates/maintenance/ticket_form.html:159
 msgid "Heure de début"
 msgstr "Start time"
 
@@ -1303,7 +1304,7 @@ msgid "Équipe"
 msgstr "Team"
 
 #: maintenance/forms.py:154
-#: maintenance/templates/maintenance/ticket_form.html:284
+#: maintenance/templates/maintenance/ticket_form.html:301
 msgid "--- Choisir un équipement ---"
 msgstr "--- Choose a piece of equipment ---"
 
@@ -1343,7 +1344,7 @@ msgid "Techniciens"
 msgstr "Technicians"
 
 #: maintenance/models.py:66
-#: maintenance/templates/maintenance/ticket_form.html:188
+#: maintenance/templates/maintenance/ticket_form.html:190
 msgid "En attente"
 msgstr "Pending"
 
@@ -1694,7 +1695,9 @@ msgstr "No technician in the team: choose the team in “Edit scheduling”."
 
 #: maintenance/templates/maintenance/_team_sessions.html:56
 msgid "Toute l'équipe a arrêté sa session : l'intervention attend sa clôture."
-msgstr "The whole team has stopped their sessions: the work order is waiting to be closed."
+msgstr ""
+"The whole team has stopped their sessions: the work order is waiting to be "
+"closed."
 
 #: maintenance/templates/maintenance/_team_sessions.html:59
 #: technician/templates/technician/intervention_report.html:49
@@ -1865,7 +1868,7 @@ msgid "Si inactif, il n'apparaîtra plus dans les choix de planification."
 msgstr "If inactive, they will no longer appear in the scheduling choices."
 
 #: maintenance/templates/maintenance/technician_detail.html:169
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 #: system/templates/system/config_detail.html:128
 msgid "Enregistrer les modifications"
 msgstr "Save changes"
@@ -1947,7 +1950,7 @@ msgid "Modifier la planification"
 msgstr "Edit the schedule"
 
 #: maintenance/templates/maintenance/ticket_detail.html:48
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 msgid "Réassigner"
 msgstr "Reassign"
 
@@ -2174,15 +2177,20 @@ msgstr "Last work order"
 msgid "Planification"
 msgstr "Scheduling"
 
-#: maintenance/templates/maintenance/ticket_form.html:148
-msgid "Le planning affiché est celui du dernier technicien coché."
-msgstr "The schedule shown is that of the last technician ticked."
+#: maintenance/templates/maintenance/ticket_form.html:149
+msgid "Aucun technicien choisi."
+msgstr "No technician selected."
 
-#: maintenance/templates/maintenance/ticket_form.html:161
+#: maintenance/templates/maintenance/ticket_form.html:150
+msgid ""
+"Choisissez la date et l'heure, puis cochez l'équipe dans le planning du jour."
+msgstr "Choose the date and time, then tick the team in the day's schedule."
+
+#: maintenance/templates/maintenance/ticket_form.html:163
 msgid "Durée prévue"
 msgstr "Planned duration"
 
-#: maintenance/templates/maintenance/ticket_form.html:170
+#: maintenance/templates/maintenance/ticket_form.html:172
 msgid ""
 "La validation créera automatiquement un événement dans le calendrier partagé "
 "des techniciens."
@@ -2190,58 +2198,58 @@ msgstr ""
 "Saving will automatically create an event in the technicians' shared "
 "calendar."
 
-#: maintenance/templates/maintenance/ticket_form.html:178
+#: maintenance/templates/maintenance/ticket_form.html:180
 msgid "Travail à effectuer"
 msgstr "Work to be done"
 
-#: maintenance/templates/maintenance/ticket_form.html:186
+#: maintenance/templates/maintenance/ticket_form.html:188
 msgid "Statut de l'intervention"
 msgstr "Work order status"
 
-#: maintenance/templates/maintenance/ticket_form.html:188
+#: maintenance/templates/maintenance/ticket_form.html:190
 msgid "Planifié dès qu'un technicien est assigné."
 msgstr "Scheduled as soon as a technician is assigned."
 
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 msgid "Ajouter le ticket"
 msgstr "Add the ticket"
 
-#: maintenance/templates/maintenance/ticket_form.html:210
+#: maintenance/templates/maintenance/ticket_form.html:212
 msgid "INTERVENTION ARCHIVÉE"
 msgstr "WORK ORDER ARCHIVED"
 
-#: maintenance/templates/maintenance/ticket_form.html:213
+#: maintenance/templates/maintenance/ticket_form.html:215
 msgid "Retour à la liste"
 msgstr "Back to the list"
 
-#: maintenance/templates/maintenance/ticket_form.html:224
+#: maintenance/templates/maintenance/ticket_form.html:226
 msgid "Créneau libre chez ce technicien."
 msgstr "Free slot for this technician."
 
-#: maintenance/templates/maintenance/ticket_form.html:225
+#: maintenance/templates/maintenance/ticket_form.html:227
 msgid "Ce créneau chevauche une autre intervention de ce technicien."
 msgstr "This slot overlaps another work order of this technician."
 
-#: maintenance/templates/maintenance/ticket_form.html:226
+#: maintenance/templates/maintenance/ticket_form.html:228
 msgid ""
 "Chevauchement autorisé pour une urgence : les deux interventions s’affichent "
 "côte à côte."
 msgstr ""
 "Overlap allowed for an emergency: both work orders are shown side by side."
 
-#: maintenance/templates/maintenance/ticket_form.html:227
+#: maintenance/templates/maintenance/ticket_form.html:229
 msgid "Journée complète : choisissez un autre jour."
 msgstr "Day fully booked: choose another day."
 
-#: maintenance/templates/maintenance/ticket_form.html:230
+#: maintenance/templates/maintenance/ticket_form.html:232
 msgid "Planning de"
 msgstr "Schedule of"
 
-#: maintenance/templates/maintenance/ticket_form.html:235
+#: maintenance/templates/maintenance/ticket_form.html:237
 msgid "Placer en fin de journée"
 msgstr "Place at the end of the day"
 
-#: maintenance/templates/maintenance/ticket_form.html:239
+#: maintenance/templates/maintenance/ticket_form.html:241
 msgid ""
 "Le créneau du ticket apparaît en vert s'il est libre, en rouge s'il "
 "chevauche une autre intervention. Cliquez sur un créneau libre pour y placer "
@@ -2250,7 +2258,52 @@ msgstr ""
 "The ticket's slot is shown in green if it is free, in red if it overlaps "
 "another work order. Click a free slot to place the ticket there."
 
-#: maintenance/templates/maintenance/ticket_form.html:268
+#: maintenance/templates/maintenance/ticket_form.html:249
+msgid "Jour"
+msgstr "Day"
+
+#: maintenance/templates/maintenance/ticket_form.html:249
+msgid "Semaine"
+msgstr "Week"
+
+#: maintenance/templates/maintenance/ticket_form.html:250
+msgid "Libre"
+msgstr "Free"
+
+#: maintenance/templates/maintenance/ticket_form.html:251
+msgid "Occupé"
+msgstr "Busy"
+
+#: maintenance/templates/maintenance/ticket_form.html:251
+msgid "Chevauchement"
+msgstr "Overlap"
+
+#: maintenance/templates/maintenance/ticket_form.html:252
+msgid "Aucun technicien actif."
+msgstr "No active technician."
+
+#: maintenance/templates/maintenance/ticket_form.html:255
+msgid "Planning de l'équipe"
+msgstr "Team schedule"
+
+#: maintenance/templates/maintenance/ticket_form.html:258
+msgid ""
+"Choisissez d'abord la date et l'heure de début : le planning de chaque "
+"technicien s'affiche alors pour ce jour-là."
+msgstr ""
+"First choose the date and start time: each technician's schedule is then "
+"shown for that day."
+
+#: maintenance/templates/maintenance/ticket_form.html:259
+msgid ""
+"Le créneau du ticket apparaît en vert sur chaque ligne. Libre ou Occupé : "
+"disponibilité du technicien sur ce créneau. Cochez les techniciens de "
+"l'équipe."
+msgstr ""
+"The ticket's slot is shown in green on each row. Free or Busy: the "
+"technician's availability in that slot. Tick the team's technicians."
+
+#: maintenance/templates/maintenance/ticket_form.html:285
 msgid "--- Choisir un lieu ---"
 msgstr "--- Choose a site ---"
 
@@ -2999,7 +3052,8 @@ msgstr "Session on break."
 #: technician/views.py:422
 msgid ""
 "Session arrêtée. L'intervention reste en cours pour le reste de l'équipe."
-msgstr "Session stopped. The work order stays in progress for the rest of the team."
+msgstr ""
+"Session stopped. The work order stays in progress for the rest of the team."
 
 #: technician/views.py:464
 msgid "Heure indiquée invalide."
@@ -3056,6 +3110,9 @@ msgstr "Sign in"
 #: templates/registration/login.html:55
 msgid "Système Auto-Hébergé."
 msgstr "Self-hosted system."
+
+#~ msgid "Le planning affiché est celui du dernier technicien coché."
+#~ msgstr "The schedule shown is that of the last technician ticked."
 
 #~ msgid "Cette intervention est clôturée et ne peut plus être modifiée."
 #~ msgstr "This work order is closed and can no longer be modified."

@@ -140,12 +140,14 @@
                     </div>
                     <div id="team-block" hidden>
                         <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Équipe" %}</label>
-                        <div class="max-h-48 overflow-y-auto p-3 rounded-xl bg-white text-slate-900 grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
+                        {# Cases du formulaire, cochées depuis le planning de l'équipe (une ligne par technicien). #}
+                        <div hidden>
                             {% for checkbox in form.team %}
-                            <label class="flex items-center gap-2 cursor-pointer">{{ checkbox.tag }} <span class="team-name">{{ checkbox.choice_label }}</span></label>
+                            <label>{{ checkbox.tag }} <span class="team-name">{{ checkbox.choice_label }}</span></label>
                             {% endfor %}
                         </div>
-                        <p class="mt-1 text-[10px] text-blue-100">{% trans "Le planning affiché est celui du dernier technicien coché." %}</p>
+                        <p id="team-summary" class="p-3 rounded-xl bg-white text-slate-900 text-sm font-bold" data-empty="{% trans 'Aucun technicien choisi.' %}"></p>
+                        <p class="mt-1 text-[10px] text-blue-100">{% trans "Choisissez la date et l'heure, puis cochez l'équipe dans le planning du jour." %}</p>
                     </div>
                     {% endif %}
                     <div>
@@ -241,6 +243,21 @@
                 {% include "maintenance/_planning_legend.html" %}
                 <div id="dispatch-planning" class="smo-planning-main"></div>
             </div>
+        </div>
+        <!-- Équipe : planning du jour de tous les techniciens, une ligne chacun, avec le créneau du ticket -->
+        <div id="team-planning-section" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100" hidden
+             data-label-day="{% trans 'Jour' %}" data-label-week="{% trans 'Semaine' %}"
+             data-label-resource="{% trans 'Technicien' %}" data-label-free="{% trans 'Libre' %}"
+             data-label-busy="{% trans 'Occupé' %}" data-label-overlap="{% trans 'Chevauchement' %}"
+             data-label-no-resource="{% trans 'Aucun technicien actif.' %}">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 flex items-center gap-2">
+                    <i class="las la-users text-lg"></i> {% trans "Planning de l'équipe" %}
+                </h4>
+            </div>
+            <p id="team-planning-hint" class="text-sm font-bold text-slate-500">{% trans "Choisissez d'abord la date et l'heure de début : le planning de chaque technicien s'affiche alors pour ce jour-là." %}</p>
+            <p id="team-planning-help" class="text-xs text-slate-400 mb-4" hidden>{% trans "Le créneau du ticket apparaît en vert sur chaque ligne. Libre ou Occupé : disponibilité du technicien sur ce créneau. Cochez les techniciens de l'équipe." %}</p>
+            <div id="team-planning"></div>
         </div>
         {% include "maintenance/_planning_assets.html" %}
         {% endif %}
@@ -412,19 +429,14 @@ document.addEventListener('DOMContentLoaded', function() {
         statusLabel.className = 'text-sm font-bold ' + (overlapAllowed ? 'text-amber-600' : (conflict ? 'text-rose-600' : 'text-emerald-600'));
     }
 
-    // Individuelle : le technicien choisi. Équipe : le dernier technicien coché (sinon le premier coché).
+    // Individuelle : planning du technicien choisi. Équipe : planning de l'équipe (plus bas).
     const kindRadios = [...document.querySelectorAll('input[name="kind"]')];
     const teamBoxes = [...document.querySelectorAll('input[name="team"]')];
-    let lastTeamBox = null;
     function isTeam() {
         const checked = kindRadios.find(r => r.checked);
         return checked && checked.value === 'team';
     }
     function previewTechnician() {
-        if (isTeam()) {
-            const box = (lastTeamBox && lastTeamBox.checked) ? lastTeamBox : teamBoxes.find(b => b.checked);
-            return box ? {id: box.value, name: box.closest('label').querySelector('.team-name').textContent} : null;
-        }
         if (!technicianSelect.value) return null;
         return {id: technicianSelect.value, name: technicianSelect.options[technicianSelect.selectedIndex].text};
     }
@@ -436,7 +448,57 @@ document.addEventListener('DOMContentLoaded', function() {
         if (teamBlock) teamBlock.hidden = !team;
     }
 
+    // Équipe : une ligne par technicien actif ; on coche l'équipe dans le planning du jour choisi.
+    const teamSection = document.getElementById('team-planning-section');
+    const teamSummary = document.getElementById('team-summary');
+    let teamPlanning = null;
+    function teamName(box) { return box.closest('label').querySelector('.team-name').textContent; }
+    function showTeamSummary() {
+        if (!teamSummary) return;
+        const names = teamBoxes.filter(b => b.checked).map(teamName);
+        teamSummary.textContent = names.length ? names.join(', ') : teamSummary.dataset.empty;
+    }
+    function ticketOverlapAllowed() {
+        const typeSelect = document.getElementById('id_type');
+        const ticketType = typeSelect && !typeSelect.disabled ? typeSelect.value : section.dataset.ticketType;
+        return ticketType === 'emergency';
+    }
+    function showTeamPlanning() {
+        if (!teamSection) return;
+        teamSection.hidden = !isTeam();
+        if (!isTeam()) return;
+        const slot = ticketSlot();
+        document.getElementById('team-planning-hint').hidden = !!slot;
+        document.getElementById('team-planning-help').hidden = !slot;
+        document.getElementById('team-planning').hidden = !slot;
+        if (!slot) return;
+        if (!teamPlanning) {
+            const d = teamSection.dataset;
+            teamPlanning = SmoResources.create(document.getElementById('team-planning'), {
+                resources: teamBoxes.map(b => ({id: b.value, title: teamName(b)})),
+                events: section.dataset.eventsUrl + '?technicians=' + teamBoxes.map(b => b.value).join(',')
+                    + '&exclude=' + section.dataset.ticketId,
+                initialDate: dateInput.value,
+                locale: window.SMO_CALENDAR_LOCALE,
+                selectable: true,
+                selected: teamBoxes.filter(b => b.checked).map(b => b.value),
+                labels: {day: d.labelDay, week: d.labelWeek, resource: d.labelResource, free: d.labelFree,
+                         busy: d.labelBusy, overlap: d.labelOverlap, noResource: d.labelNoResource},
+                onToggle: function(id, checked) {
+                    const box = teamBoxes.find(b => b.value === id);
+                    if (box) box.checked = checked;
+                    showTeamSummary();
+                },
+            });
+        } else {
+            teamPlanning.gotoDate(dateInput.value);
+        }
+        teamPlanning.setHighlight(slot.start, slot.end, {overlapAllowed: ticketOverlapAllowed()});
+    }
+
     function showPlanning() {
+        showTeamPlanning();
+        if (isTeam()) { section.hidden = true; return; }
         const technician = previewTechnician();
         section.hidden = !technician;
         if (!technician) return;
@@ -510,7 +572,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     technicianSelect.addEventListener('change', showPlanning);
     kindRadios.forEach(r => r.addEventListener('change', function() { showKind(); showPlanning(); }));
-    teamBoxes.forEach(b => b.addEventListener('change', function() { lastTeamBox = b; showPlanning(); }));
     showKind();
     // Écran « Réassigner » : le curseur va directement sur le choix du technicien.
     if ('focusTechnician' in section.dataset) technicianSelect.focus();
@@ -519,7 +580,10 @@ document.addEventListener('DOMContentLoaded', function() {
     [dateInput, timeSelect, durationSelect].forEach(el => el.addEventListener('change', function() {
         if (calendar && dateInput.value) calendar.gotoDate(dateInput.value);
         drawTicketSlot();
+        showTeamPlanning();
     }));
+    if (typeField) typeField.addEventListener('change', showTeamPlanning);
+    showTeamSummary();
     showPlanning();
 });
 </script>

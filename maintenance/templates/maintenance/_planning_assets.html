@@ -1,11 +1,15 @@
 {% comment %}
 Feuilles de style et scripts FullCalendar partagés par les plannings.
+Fichiers servis par le Core (FullCalendar 5.10.1, licence MIT, dans maintenance/static/maintenance/vendor/),
+et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réutilisable par les modules.
 {% endcomment %}
-<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css' rel='stylesheet' />
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js'></script>
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/fr.js'></script>
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/nl.js'></script>
-<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/locales/en-gb.js'></script>
+{% load static %}
+<link href='{% static "maintenance/vendor/fullcalendar-5.10.1/main.min.css" %}' rel='stylesheet' />
+<script src='{% static "maintenance/vendor/fullcalendar-5.10.1/main.min.js" %}'></script>
+<script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/fr.js" %}'></script>
+<script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/nl.js" %}'></script>
+<script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/en-gb.js" %}'></script>
+<script src='{% static "maintenance/js/smo-resources.js" %}'></script>
 <script>
     // Langue des plannings = langue de l'utilisateur (anglais : en-gb, semaine au lundi et 24 h).
     window.SMO_CALENDAR_LOCALE = '{% if LANGUAGE_CODE == "en" %}en-gb{% else %}{{ LANGUAGE_CODE|default:"fr"|escapejs }}{% endif %}';
@@ -146,6 +150,48 @@ Feuilles de style et scripts FullCalendar partagés par les plannings.
     .fc .fc-timegrid-event.smo-tile:hover .fc-event-title { font-size: inherit; }
 
     /* Planning avec sa légende à gauche (au-dessus sur écran étroit). */
+    /* Vue « ressources » (smo-resources.js) : une ligne par technicien, le temps à l'horizontale. */
+    .smo-res { font-size: 12px; color: #334155; overflow-x: auto; }
+    .smo-res-head, .smo-res-row { display: flex; min-width: 720px; }
+    .smo-res-week .smo-res-head, .smo-res-week .smo-res-row { min-width: 1100px; }
+    .smo-res-corner, .smo-res-name { width: 15rem; flex-shrink: 0; padding: 0.5rem 0.75rem; }
+    .smo-res-corner { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
+    .smo-res-scale { flex: 1; display: flex; border-bottom: 1px solid #e2e8f0; }
+    .smo-res-day { position: relative; height: 2rem; font-weight: 800; text-align: center; padding-top: 0.4rem; border-left: 1px solid #f1f5f9; }
+    .smo-res-day.smo-res-weekend { background: #f1f5f9; }
+    .smo-res-hour { position: absolute; top: 0.5rem; font-size: 10px; font-weight: 700; color: #94a3b8; transform: translateX(-50%); }
+    .smo-res-row { border-bottom: 1px solid #f1f5f9; }
+    .smo-res-row.smo-res-selected { background: #eff6ff; }
+    .smo-res-name { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .smo-res-name input { width: 1rem; height: 1rem; flex-shrink: 0; }
+    .smo-res-title { font-weight: 700; color: #1e293b; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .smo-res-title small { display: block; font-weight: 500; color: #94a3b8; }
+    .smo-res-status { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 0.1rem 0.5rem; border-radius: 9999px; }
+    .smo-res-free { background: #dcfce7; color: #15803d; }
+    .smo-res-busy { background: #ffe4e6; color: #be123c; }
+    .smo-res-overlap { background: #fef3c7; color: #b45309; }
+    .smo-res-track {
+        position: relative; flex: 1; height: 3rem;
+        background-image: repeating-linear-gradient(to right, #f1f5f9 0 1px, transparent 1px calc(100% / var(--smo-res-steps, 13)));
+    }
+    .smo-res-weekend-bg { position: absolute; top: 0; bottom: 0; background: #f1f5f9; }
+    .smo-res-highlight { position: absolute; top: 0; bottom: 0; background: rgba(16, 185, 129, 0.15); border-left: 2px solid #10b981; border-right: 2px solid #10b981; }
+    .smo-res-event {
+        position: absolute; top: 0.4rem; bottom: 0.4rem; overflow: hidden; z-index: 2;
+        display: flex; align-items: center; gap: 0.35rem; padding: 0 0.4rem; border-radius: 0.4rem;
+        background: var(--smo-bg, #fff); color: var(--smo-text, #1e293b); border: 1px solid #e2e8f0;
+        border-left: 5px solid var(--smo-band, #93c5fd); white-space: nowrap; text-decoration: none;
+    }
+    .smo-res-event:hover { z-index: 3; overflow: visible; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
+    .smo-res-event-time { font-weight: 800; }
+    .smo-res-event-title { overflow: hidden; text-overflow: ellipsis; }
+    .smo-res-band {
+        position: absolute; top: 0; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+        background: repeating-linear-gradient(45deg, #fde68a 0 6px, #fef3c7 6px 12px); color: #92400e; font-weight: 800;
+    }
+    .smo-res-now { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; z-index: 4; }
+    .smo-res-empty { padding: 1rem; color: #94a3b8; font-weight: 700; }
+
     .smo-planning-layout { display: flex; flex-direction: column; gap: 1.5rem; }
     .smo-planning-main { flex: 1; min-width: 0; }
     @media (min-width: 1024px) {

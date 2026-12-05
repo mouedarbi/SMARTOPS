@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SMARTOPS Core\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 21:04+0100\n"
+"POT-Creation-Date: 2026-12-05 22:08+0100\n"
 "PO-Revision-Date: 2026-10-12 16:35+0200\n"
 "Last-Translator: Mohamed Ouedarbi\n"
 "Language-Team: Nederlands\n"
@@ -28,6 +28,7 @@ msgstr "Planner"
 #: maintenance/models.py:47 maintenance/models.py:89 maintenance/models.py:230
 #: maintenance/templates/maintenance/_ticket_table.html:9
 #: maintenance/templates/maintenance/technician_list.html:30
+#: maintenance/templates/maintenance/ticket_form.html:250
 #: maintenance/templates/maintenance/ticket_list.html:35
 #: system/templates/system/dashboard.html:93
 msgid "Technicien"
@@ -187,7 +188,7 @@ msgstr "Initieel wachtwoord"
 #: inventory/templates/inventory/building_form.html:38
 #: inventory/templates/inventory/client_form.html:16
 #: inventory/templates/inventory/equipment_form.html:33
-#: maintenance/templates/maintenance/ticket_form.html:203
+#: maintenance/templates/maintenance/ticket_form.html:205
 msgid "Annuler"
 msgstr "Annuleren"
 
@@ -524,7 +525,7 @@ msgstr "Datum"
 #: maintenance/templates/maintenance/_ticket_table.html:10
 #: maintenance/templates/maintenance/ticket_detail.html:134
 #: maintenance/templates/maintenance/ticket_form.html:106
-#: maintenance/templates/maintenance/ticket_form.html:182
+#: maintenance/templates/maintenance/ticket_form.html:184
 #: technician/templates/technician/ticket_detail.html:112
 msgid "Type"
 msgstr "Type"
@@ -1294,12 +1295,12 @@ msgid "10 heures"
 msgstr "10 uur"
 
 #: maintenance/forms.py:73
-#: maintenance/templates/maintenance/ticket_form.html:152
+#: maintenance/templates/maintenance/ticket_form.html:154
 msgid "Date de l'intervention"
 msgstr "Datum van de interventie"
 
 #: maintenance/forms.py:80
-#: maintenance/templates/maintenance/ticket_form.html:157
+#: maintenance/templates/maintenance/ticket_form.html:159
 msgid "Heure de début"
 msgstr "Starttijd"
 
@@ -1315,7 +1316,7 @@ msgid "Équipe"
 msgstr "Team"
 
 #: maintenance/forms.py:154
-#: maintenance/templates/maintenance/ticket_form.html:284
+#: maintenance/templates/maintenance/ticket_form.html:301
 msgid "--- Choisir un équipement ---"
 msgstr "--- Kies een toestel ---"
 
@@ -1356,7 +1357,7 @@ msgid "Techniciens"
 msgstr "Technici"
 
 #: maintenance/models.py:66
-#: maintenance/templates/maintenance/ticket_form.html:188
+#: maintenance/templates/maintenance/ticket_form.html:190
 msgid "En attente"
 msgstr "In afwachting"
 
@@ -1632,8 +1633,7 @@ msgstr "Uw sessie is al gestart."
 msgid ""
 "Votre session de l'intervention #%(id)s est encore en cours : mettez-la en "
 "pause ou arrêtez-la d'abord."
-msgstr ""
-"Uw sessie van interventie #%(id)s loopt nog: pauzeer of stop ze eerst."
+msgstr "Uw sessie van interventie #%(id)s loopt nog: pauzeer of stop ze eerst."
 
 #: maintenance/team.py:187 maintenance/team.py:203 technician/views.py:397
 msgid "Votre session n'est pas en cours."
@@ -1702,12 +1702,12 @@ msgstr "Opgeven"
 msgid ""
 "Aucun technicien dans l'équipe : choisissez l'équipe dans « Modifier la "
 "planification »."
-msgstr ""
-"Geen technici in het team: kies het team via « Planning wijzigen »."
+msgstr "Geen technici in het team: kies het team via « Planning wijzigen »."
 
 #: maintenance/templates/maintenance/_team_sessions.html:56
 msgid "Toute l'équipe a arrêté sa session : l'intervention attend sa clôture."
-msgstr "Het hele team heeft zijn sessie gestopt: de interventie wacht op afsluiting."
+msgstr ""
+"Het hele team heeft zijn sessie gestopt: de interventie wacht op afsluiting."
 
 #: maintenance/templates/maintenance/_team_sessions.html:59
 #: technician/templates/technician/intervention_report.html:49
@@ -1880,7 +1880,7 @@ msgid "Si inactif, il n'apparaîtra plus dans les choix de planification."
 msgstr "Indien inactief, verschijnt hij niet meer in de planningskeuzes."
 
 #: maintenance/templates/maintenance/technician_detail.html:169
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 #: system/templates/system/config_detail.html:128
 msgid "Enregistrer les modifications"
 msgstr "Wijzigingen opslaan"
@@ -1962,7 +1962,7 @@ msgid "Modifier la planification"
 msgstr "Planning wijzigen"
 
 #: maintenance/templates/maintenance/ticket_detail.html:48
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 msgid "Réassigner"
 msgstr "Opnieuw toewijzen"
 
@@ -2190,15 +2190,21 @@ msgstr "Laatste interventie"
 msgid "Planification"
 msgstr "Planning"
 
-#: maintenance/templates/maintenance/ticket_form.html:148
-msgid "Le planning affiché est celui du dernier technicien coché."
-msgstr "De getoonde planning is die van de laatst aangevinkte technicus."
+#: maintenance/templates/maintenance/ticket_form.html:149
+msgid "Aucun technicien choisi."
+msgstr "Geen technicus gekozen."
 
-#: maintenance/templates/maintenance/ticket_form.html:161
+#: maintenance/templates/maintenance/ticket_form.html:150
+msgid ""
+"Choisissez la date et l'heure, puis cochez l'équipe dans le planning du jour."
+msgstr ""
+"Kies de datum en het uur en vink daarna het team aan in de dagplanning."
+
+#: maintenance/templates/maintenance/ticket_form.html:163
 msgid "Durée prévue"
 msgstr "Geplande duur"
 
-#: maintenance/templates/maintenance/ticket_form.html:170
+#: maintenance/templates/maintenance/ticket_form.html:172
 msgid ""
 "La validation créera automatiquement un événement dans le calendrier partagé "
 "des techniciens."
@@ -2206,39 +2212,39 @@ msgstr ""
 "Bij het bevestigen wordt automatisch een afspraak aangemaakt in de gedeelde "
 "kalender van de technici."
 
-#: maintenance/templates/maintenance/ticket_form.html:178
+#: maintenance/templates/maintenance/ticket_form.html:180
 msgid "Travail à effectuer"
 msgstr "Uit te voeren werk"
 
-#: maintenance/templates/maintenance/ticket_form.html:186
+#: maintenance/templates/maintenance/ticket_form.html:188
 msgid "Statut de l'intervention"
 msgstr "Status van de interventie"
 
-#: maintenance/templates/maintenance/ticket_form.html:188
+#: maintenance/templates/maintenance/ticket_form.html:190
 msgid "Planifié dès qu'un technicien est assigné."
 msgstr "Gepland zodra een technicus is toegewezen."
 
-#: maintenance/templates/maintenance/ticket_form.html:200
+#: maintenance/templates/maintenance/ticket_form.html:202
 msgid "Ajouter le ticket"
 msgstr "Ticket toevoegen"
 
-#: maintenance/templates/maintenance/ticket_form.html:210
+#: maintenance/templates/maintenance/ticket_form.html:212
 msgid "INTERVENTION ARCHIVÉE"
 msgstr "INTERVENTIE GEARCHIVEERD"
 
-#: maintenance/templates/maintenance/ticket_form.html:213
+#: maintenance/templates/maintenance/ticket_form.html:215
 msgid "Retour à la liste"
 msgstr "Terug naar de lijst"
 
-#: maintenance/templates/maintenance/ticket_form.html:224
+#: maintenance/templates/maintenance/ticket_form.html:226
 msgid "Créneau libre chez ce technicien."
 msgstr "Vrij tijdslot bij deze technicus."
 
-#: maintenance/templates/maintenance/ticket_form.html:225
+#: maintenance/templates/maintenance/ticket_form.html:227
 msgid "Ce créneau chevauche une autre intervention de ce technicien."
 msgstr "Dit tijdslot overlapt met een andere interventie van deze technicus."
 
-#: maintenance/templates/maintenance/ticket_form.html:226
+#: maintenance/templates/maintenance/ticket_form.html:228
 msgid ""
 "Chevauchement autorisé pour une urgence : les deux interventions s’affichent "
 "côte à côte."
@@ -2246,19 +2252,19 @@ msgstr ""
 "Overlapping toegestaan voor een dringende interventie: beide interventies "
 "worden naast elkaar getoond."
 
-#: maintenance/templates/maintenance/ticket_form.html:227
+#: maintenance/templates/maintenance/ticket_form.html:229
 msgid "Journée complète : choisissez un autre jour."
 msgstr "Volle dag: kies een andere dag."
 
-#: maintenance/templates/maintenance/ticket_form.html:230
+#: maintenance/templates/maintenance/ticket_form.html:232
 msgid "Planning de"
 msgstr "Planning van"
 
-#: maintenance/templates/maintenance/ticket_form.html:235
+#: maintenance/templates/maintenance/ticket_form.html:237
 msgid "Placer en fin de journée"
 msgstr "Aan het einde van de dag plaatsen"
 
-#: maintenance/templates/maintenance/ticket_form.html:239
+#: maintenance/templates/maintenance/ticket_form.html:241
 msgid ""
 "Le créneau du ticket apparaît en vert s'il est libre, en rouge s'il "
 "chevauche une autre intervention. Cliquez sur un créneau libre pour y placer "
@@ -2268,7 +2274,53 @@ msgstr ""
 "rood als het met een andere interventie overlapt. Klik op een vrij tijdslot "
 "om het ticket daar te plaatsen."
 
-#: maintenance/templates/maintenance/ticket_form.html:268
+#: maintenance/templates/maintenance/ticket_form.html:249
+msgid "Jour"
+msgstr "Dag"
+
+#: maintenance/templates/maintenance/ticket_form.html:249
+msgid "Semaine"
+msgstr "Week"
+
+#: maintenance/templates/maintenance/ticket_form.html:250
+msgid "Libre"
+msgstr "Vrij"
+
+#: maintenance/templates/maintenance/ticket_form.html:251
+msgid "Occupé"
+msgstr "Bezet"
+
+#: maintenance/templates/maintenance/ticket_form.html:251
+msgid "Chevauchement"
+msgstr "Overlapping"
+
+#: maintenance/templates/maintenance/ticket_form.html:252
+msgid "Aucun technicien actif."
+msgstr "Geen actieve technicus."
+
+#: maintenance/templates/maintenance/ticket_form.html:255
+msgid "Planning de l'équipe"
+msgstr "Teamplanning"
+
+#: maintenance/templates/maintenance/ticket_form.html:258
+msgid ""
+"Choisissez d'abord la date et l'heure de début : le planning de chaque "
+"technicien s'affiche alors pour ce jour-là."
+msgstr ""
+"Kies eerst de datum en het beginuur: de planning van elke technicus wordt "
+"dan voor die dag getoond."
+
+#: maintenance/templates/maintenance/ticket_form.html:259
+msgid ""
+"Le créneau du ticket apparaît en vert sur chaque ligne. Libre ou Occupé : "
+"disponibilité du technicien sur ce créneau. Cochez les techniciens de "
+"l'équipe."
+msgstr ""
+"Het tijdslot van het ticket verschijnt in het groen op elke rij. Vrij of "
+"Bezet: beschikbaarheid van de technicus in dit tijdslot. Vink de technici "
+"van het team aan."
+
+#: maintenance/templates/maintenance/ticket_form.html:285
 msgid "--- Choisir un lieu ---"
 msgstr "--- Kies een locatie ---"
 
@@ -2840,8 +2892,7 @@ msgstr "Het tijdstip wordt op de fiche als « opgegeven » gemarkeerd."
 #: technician/templates/technician/team_stop.html:52
 msgid ""
 "Vous êtes le dernier de l'équipe sur place : vous clôturez l'intervention."
-msgstr ""
-"U bent de laatste van het team ter plaatse: u sluit de interventie af."
+msgstr "U bent de laatste van het team ter plaatse: u sluit de interventie af."
 
 #: technician/templates/technician/team_stop.html:80
 msgid "L'intervention reste en cours pour :"
@@ -3020,8 +3071,7 @@ msgstr "Sessie gepauzeerd."
 #: technician/views.py:422
 msgid ""
 "Session arrêtée. L'intervention reste en cours pour le reste de l'équipe."
-msgstr ""
-"Sessie gestopt. De interventie blijft bezig voor de rest van het team."
+msgstr "Sessie gestopt. De interventie blijft bezig voor de rest van het team."
 
 #: technician/views.py:464
 msgid "Heure indiquée invalide."
@@ -3080,6 +3130,9 @@ msgstr "Aanmelden"
 #: templates/registration/login.html:55
 msgid "Système Auto-Hébergé."
 msgstr "Zelf-gehost systeem."
+
+#~ msgid "Le planning affiché est celui du dernier technicien coché."
+#~ msgstr "De getoonde planning is die van de laatst aangevinkte technicus."
 
 #~ msgid "Cette intervention est clôturée et ne peut plus être modifiée."
 #~ msgstr "Deze interventie is afgesloten en kan niet meer worden gewijzigd."

@@ -270,3 +270,63 @@ class TeamTicketTestCase(TestCase):
         self.assertEqual(api.get(reverse('ticket-detail', args=[ticket.pk])).data['kind'], 'team')
         self.assertEqual(api.post(reverse('ticket-start', args=[ticket.pk])).status_code, 409)
         self.assertFalse(TeamMember.objects.get().periods.exists())
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class ResourcePlanningTestCase(TestCase):
+    """Planning « ressources » : les interventions de plusieurs techniciens, une ligne chacun."""
+
+    # Mêmes données que les tests d'équipe, sans relancer ces tests.
+    setUp = TeamTicketTestCase.setUp
+    _team_ticket = TeamTicketTestCase._team_ticket
+
+    def _resource_events(self, technicians, **params):
+        query = {'technicians': ','.join(str(t.pk) for t in technicians)}
+        query.update(params)
+        response = self.http.get(reverse('api_events'), query)
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_one_event_per_team_member_with_resource_id(self):
+        """Un ticket d'équipe apparaît sur la ligne de chaque membre ; un ticket individuel sur celle de son technicien."""
+        team = self._team_ticket(self.techs[:2])
+        solo = MaintenanceTicket.objects.create(
+            equipment=self.equipment, type='repair', technician=self.techs[2],
+            planned_start=self.start, planned_end=self.start + timedelta(hours=2),
+        )
+        events = self._resource_events(self.techs)
+        rows = {(e['extendedProps']['ticketId'], e['extendedProps']['resourceId']) for e in events}
+        self.assertEqual(rows, {(team.pk, self.techs[0].pk), (team.pk, self.techs[1].pk), (solo.pk, self.techs[2].pk)})
+        self.assertTrue(all(e['extendedProps']['busy'] for e in events))
+        self.assertEqual(len({e['id'] for e in events}), 3)
+
+    def test_exclude_and_range(self):
+        """`exclude` retire le ticket en cours de dispatching ; start / end limitent à la période affichée."""
+        ticket = self._team_ticket(self.techs[:1])
+        self.assertEqual(self._resource_events(self.techs[:1], exclude=ticket.pk), [])
+        later = (self.start + timedelta(days=5)).isoformat()
+        self.assertEqual(self._resource_events(self.techs[:1], start=later,
+                                               end=(self.start + timedelta(days=6)).isoformat()), [])
+        self.assertEqual(len(self._resource_events(self.techs[:1])), 1)
+
+    def test_finished_intervention_is_shown_but_not_busy(self):
+        """Une intervention terminée reste visible, sans rendre le technicien occupé."""
+        MaintenanceTicket.objects.create(
+            equipment=self.equipment, type='repair', technician=self.techs[0], status='done',
+            planned_start=self.start, planned_end=self.start + timedelta(hours=2),
+            effective_start=self.start, effective_end=self.start + timedelta(hours=1),
+        )
+        events = self._resource_events(self.techs[:1])
+        self.assertEqual([e['extendedProps']['busy'] for e in events], [False])
+
+    def test_bad_ids_are_ignored(self):
+        response = self.http.get(reverse('api_events'), {'technicians': 'abc,,9999'})
+        self.assertEqual(response.json(), [])
+
+    def test_form_shows_team_planning(self):
+        """Le formulaire charge FullCalendar depuis le Core et la vue « ressources »."""
+        html = self.http.get(reverse('ticket_create')).content.decode()
+        self.assertIn('id="team-planning-section"', html)
+        self.assertIn('maintenance/js/smo-resources.js', html)
+        self.assertIn('maintenance/vendor/fullcalendar-5.10.1/main.min.js', html)
+        self.assertNotIn('cdn.jsdelivr.net/npm/fullcalendar', html)

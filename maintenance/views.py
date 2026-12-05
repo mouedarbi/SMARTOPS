@@ -643,6 +643,45 @@ def _parse_calendar_bound(value):
 
 @login_required
 @user_passes_test(is_management_staff)
+def _resource_events(request, technician_ids, range_start, range_end):
+    """
+    Événements de plusieurs techniciens pour la vue « ressources » (une ligne par technicien) :
+    la copie de chaque ticket dans le calendrier de chacun, aux heures de cette copie,
+    avec `resourceId` = numéro du technicien. `busy` : l'intervention occupe encore le créneau
+    (en attente, planifiée, en cours) ; une intervention terminée ou annulée reste affichée sans bloquer.
+    """
+    ids = [int(pk) for pk in technician_ids.split(',') if pk.strip().isdigit()][:100]
+    exclude_id = request.GET.get('exclude')
+    events = []
+    for technician in Technician.objects.filter(pk__in=ids).select_related('user'):
+        copies = assigned_ticket_ids(get_technician_calendar(technician))
+        if range_start and range_end:
+            copies = copies.filter(event__start__lt=range_end, event__end__gt=range_start)
+        if exclude_id and exclude_id.isdigit():
+            copies = copies.exclude(object_id=int(exclude_id))
+        bounds = {row['object_id']: (row['event__start'], row['event__end'])
+                  for row in copies.values('object_id', 'event__start', 'event__end')}
+        tickets = MaintenanceTicket.objects.filter(pk__in=bounds).select_related(
+            'equipment', 'equipment__building', 'equipment__building__client')
+        for ticket in tickets:
+            start, end = bounds[ticket.pk]
+            events.append({
+                'id': f"{ticket.id}-{technician.pk}",
+                'title': f"#{ticket.id} {ticket.equipment.building.client.name} · {ticket.equipment.name}",
+                'start': start.isoformat(),
+                'end': end.isoformat(),
+                'url': reverse('ticket_detail', args=[ticket.pk]),
+                'extendedProps': {
+                    'resourceId': technician.pk,
+                    'ticketId': ticket.id,
+                    'status': ticket.get_status_display(),
+                    'busy': ticket.status in ('pending', 'planned', 'in_progress'),
+                },
+                'classNames': ['smo-tile', f'smo-type-{ticket.type}', f'smo-status-{ticket.status}'],
+            })
+    return events
+
+
 def api_events(request):
     """
     Retourne les tickets au format JSON pour FullCalendar.
@@ -655,6 +694,10 @@ def api_events(request):
     range_start = _parse_calendar_bound(request.GET.get('start'))
     range_end = _parse_calendar_bound(request.GET.get('end'))
     in_range = range_start and range_end
+
+    technician_ids = request.GET.get('technicians')
+    if technician_ids is not None:
+        return JsonResponse(_resource_events(request, technician_ids, range_start, range_end), safe=False)
 
     technician_id = request.GET.get('technician')
     if technician_id:
