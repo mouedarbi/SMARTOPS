@@ -20,7 +20,10 @@ from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
-from .calendars import ASSIGNMENT, OWNER, TICKET, assignment_events, get_global_calendar, get_technician_calendar, ticket_event_bounds
+from .calendars import (
+    ASSIGNMENT, OWNER, TICKET, assignment_events, get_global_calendar, get_technician_calendar, member_event_bounds,
+    ticket_event_bounds,
+)
 
 
 class Technician(models.Model):
@@ -74,7 +77,15 @@ class MaintenanceTicket(models.Model):
         ("emergency", _("Urgence")),
     ]
 
+    KIND_CHOICES = [
+        ("individual", _("Individuelle")),
+        ("team", _("Équipe")),
+    ]
+
     equipment = models.ForeignKey(Equipment, on_delete=models.PROTECT, related_name="maintenance_tickets", verbose_name=_("Équipement"))
+    # Individuelle : un technicien (champ technician). Équipe : plusieurs techniciens (TeamMember),
+    # chacun avec sa session ; le champ technician reste vide.
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="individual", verbose_name=_("Type de ticket"))
     technician = models.ForeignKey(Technician, null=True, blank=True, on_delete=models.PROTECT, related_name="tickets", verbose_name=_("Technicien"))
     type = models.CharField(max_length=50, choices=TYPE_CHOICES, default="maintenance", verbose_name=_("Type d'intervention"))
 
@@ -122,11 +133,27 @@ class MaintenanceTicket(models.Model):
         (en cours, terminé, à replanifier) et l'annulation ne sont jamais recalculés.
         """
         if self.status in NOT_STARTED:
-            self.status = 'planned' if self.technician_id else 'pending'
+            self.status = 'planned' if self.technician_id or self.has_team else 'pending'
             update_fields = kwargs.get('update_fields')
             if update_fields is not None and 'technician' in update_fields:
                 kwargs['update_fields'] = {*update_fields, 'status'}
         super().save(*args, **kwargs)
+
+    @property
+    def is_team(self):
+        """Vrai pour une intervention d'équipe (plusieurs techniciens, une session chacun)."""
+        return self.kind == 'team'
+
+    @property
+    def has_team(self):
+        """Vrai pour une intervention d'équipe qui a au moins un technicien."""
+        return self.is_team and self.pk is not None and self.members.exists()
+
+    def assigned_technicians(self):
+        """Techniciens de l'intervention : le technicien, ou les membres de l'équipe."""
+        if self.is_team:
+            return [member.technician for member in self.members.select_related('technician__user')]
+        return [self.technician] if self.technician_id else []
 
     @property
     def is_deletable(self):
@@ -193,6 +220,76 @@ class InterventionPhoto(models.Model):
         ordering = ["uploaded_at"]
 
 
+class TeamMember(models.Model):
+    """
+    Technicien d'une intervention d'équipe et sa session : ses périodes de travail (WorkPeriod)
+    et, quand il a arrêté, l'heure de son départ. Le ticket se clôture quand plus personne n'est
+    au travail ni en pause.
+    """
+    ticket = models.ForeignKey(MaintenanceTicket, on_delete=models.CASCADE, related_name="members", verbose_name=_("Intervention"))
+    technician = models.ForeignKey(Technician, on_delete=models.PROTECT, related_name="team_memberships", verbose_name=_("Technicien"))
+    finished_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Arrêt de la session"))
+
+    def __str__(self):
+        return f"{self.technician} - Intervention #{self.ticket_id}"
+
+    class Meta:
+        verbose_name = _("Membre de l'équipe")
+        verbose_name_plural = _("Membres de l'équipe")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["ticket", "technician"], name="team_member_unique_technician"),
+        ]
+
+
+class WorkPeriod(models.Model):
+    """
+    Période de travail d'un technicien dans une intervention d'équipe (entre un démarrage ou une
+    reprise et une pause ou un arrêt). Une heure saisie après coup est marquée « déclarée ».
+    """
+    member = models.ForeignKey(TeamMember, on_delete=models.CASCADE, related_name="periods", verbose_name=_("Membre"))
+    started_at = models.DateTimeField(verbose_name=_("Début"))
+    ended_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Fin"))
+    start_declared = models.BooleanField(default=False, verbose_name=_("Début déclaré"))
+    end_declared = models.BooleanField(default=False, verbose_name=_("Fin déclarée"))
+    start_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name=_("Latitude de début"))
+    start_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, verbose_name=_("Longitude de début"))
+    # Moments réels des saisies, pour comparer avec une heure déclarée.
+    started_recorded_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Début enregistré le"))
+    ended_recorded_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Fin enregistrée le"))
+    ended_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="+", verbose_name=_("Fin saisie par"),
+    )
+
+    class Meta:
+        verbose_name = _("Période de travail")
+        verbose_name_plural = _("Périodes de travail")
+        ordering = ["started_at", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(ended_at__isnull=True) | models.Q(ended_at__gt=models.F("started_at")),
+                name="work_period_end_after_start",
+            ),
+        ]
+
+
+class TicketComment(models.Model):
+    """Commentaire d'un technicien ou d'un gestionnaire sur une intervention (nom, date et heure)."""
+    ticket = models.ForeignKey(MaintenanceTicket, on_delete=models.CASCADE, related_name="comments", verbose_name=_("Intervention"))
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL,
+        related_name="ticket_comments", verbose_name=_("Auteur"),
+    )
+    text = models.TextField(verbose_name=_("Commentaire"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Date"))
+
+    class Meta:
+        verbose_name = _("Commentaire d'intervention")
+        verbose_name_plural = _("Commentaires d'intervention")
+        ordering = ["created_at", "pk"]
+
+
 @receiver(post_delete, sender=InterventionPhoto)
 def delete_intervention_photo_file(sender, instance, **kwargs):
     """Supprime le fichier physique lorsque la photo est retirée."""
@@ -207,15 +304,11 @@ def sync_maintenance_event(sender, instance, created, **kwargs):
     """
     Tient à jour les événements du ticket :
     - l'événement global (créneau prévu), toujours dans le calendrier global ;
-    - sa copie dans le calendrier du technicien assigné (heures réelles dès qu'elles existent).
+    - sa copie dans le calendrier du technicien assigné, ou de chaque technicien de l'équipe
+      (heures réelles dès qu'elles existent).
     Retirer ou changer le technicien supprime la copie chez l'ancien.
     """
-    # Titre dynamique avec statut
-    status_label = instance.get_status_display().upper()
-    fields = {
-        'title': f"[{status_label}] INT-{instance.id}: {instance.equipment.name}",
-        'description': f"Type: {instance.get_type_display()}\nTechnicien: {instance.technician}\nStatut: {status_label}",
-    }
+    fields = ticket_event_fields(instance)
 
     global_calendar = get_global_calendar()
     if created or not instance.event:
@@ -229,20 +322,54 @@ def sync_maintenance_event(sender, instance, created, **kwargs):
     else:
         _update_event(instance.event, instance.planned_start, instance.planned_end, global_calendar, fields)
 
-    copies = assignment_events(instance)
-    # Sans technicien, ou annulé : plus rien dans le calendrier d'un technicien.
-    if instance.technician_id is None or instance.status == 'canceled':
-        copies.delete()
-        return
-    calendar = get_technician_calendar(instance.technician)
-    copies.exclude(calendar=calendar).delete()
-    start, end = ticket_event_bounds(instance)
-    copy = copies.filter(calendar=calendar).first()
-    if copy:
-        _update_event(copy, start, end, calendar, fields)
-    else:
-        copy = Event.objects.create(start=start, end=end, calendar=calendar, **fields)
-        EventRelation.objects.create_relation(copy, instance, ASSIGNMENT)
+    sync_technician_copies(instance, fields)
+
+
+def technician_copy_bounds(ticket):
+    """
+    Créneau de la copie de l'intervention dans le calendrier de chaque technicien : {technicien: (début, fin)}.
+    Rien pour une intervention annulée ou sans technicien.
+    """
+    if ticket.status == 'canceled':
+        return {}
+    if ticket.is_team:
+        return {
+            member.technician: member_event_bounds(ticket, member)
+            for member in ticket.members.select_related('technician__user').prefetch_related('periods')
+        }
+    if ticket.technician_id is None:
+        return {}
+    return {ticket.technician: ticket_event_bounds(ticket)}
+
+
+def sync_technician_copies(ticket, fields=None):
+    """
+    Met les copies de l'événement dans les calendriers des techniciens en accord avec le ticket :
+    une copie par technicien (ses heures à lui pour une équipe), aucune chez un technicien retiré.
+    """
+    if fields is None:
+        fields = ticket_event_fields(ticket)
+    copies = assignment_events(ticket)
+    wanted = {get_technician_calendar(technician).pk: bounds for technician, bounds in technician_copy_bounds(ticket).items()}
+    copies.exclude(calendar_id__in=wanted).delete()
+    existing = {copy.calendar_id: copy for copy in copies.filter(calendar_id__in=wanted)}
+    for calendar_id, (start, end) in wanted.items():
+        copy = existing.get(calendar_id)
+        if copy:
+            _update_event(copy, start, end, copy.calendar, fields)
+        else:
+            copy = Event.objects.create(start=start, end=end, calendar_id=calendar_id, **fields)
+            EventRelation.objects.create_relation(copy, ticket, ASSIGNMENT)
+
+
+def ticket_event_fields(ticket):
+    """Titre et description des événements d'un ticket (statut et technicien ou équipe)."""
+    status_label = ticket.get_status_display().upper()
+    technicians = ", ".join(str(technician) for technician in ticket.assigned_technicians()) or "None"
+    return {
+        'title': f"[{status_label}] INT-{ticket.id}: {ticket.equipment.name}",
+        'description': f"Type: {ticket.get_type_display()}\nTechnicien: {technicians}\nStatut: {status_label}",
+    }
 
 
 def _update_event(event, start, end, calendar, fields):

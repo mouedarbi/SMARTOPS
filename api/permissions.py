@@ -40,6 +40,7 @@ class IsTechnicianOwner(BasePermission):
         if request.user.role in ('admin', 'manager'):
             return True
         try:
-            return obj.technician == request.user.technician_profile
+            technician = request.user.technician_profile
+            return obj.technician == technician or obj.members.filter(technician=technician).exists()
         except Exception:
             return False

@@ -55,7 +55,11 @@ class CustomUser(AbstractUser):
     def open_ticket_count(self):
         """Interventions planifiées ou en cours assignées à ce compte (via son profil technicien)."""
         from maintenance.models import OPEN_ASSIGNED_STATUSES, MaintenanceTicket
-        return MaintenanceTicket.objects.filter(technician__user_id=self.pk, status__in=OPEN_ASSIGNED_STATUSES).count()
+        from maintenance.team import assigned_to
+        technician = getattr(self, 'technician_profile', None) if self.pk else None
+        if technician is None:
+            return 0
+        return MaintenanceTicket.objects.filter(assigned_to(technician), status__in=OPEN_ASSIGNED_STATUSES).count()
 
     def clean(self):
         """

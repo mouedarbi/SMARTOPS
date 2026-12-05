@@ -22,6 +22,11 @@ from .models import MaintenanceTicket, Technician, InterventionPhoto
 from .forms import MaintenanceTicketForm, InterventionPhotoForm
 from .calendars import assigned_ticket_ids, get_technician_calendar, ticket_event_bounds
 from .services import FOLLOW_UP_PREFIX, local_day_range, older_late_count, tickets_to_plan
+from .team import (
+    FINISHED, NOT_STARTED, PAUSED, WORKING, TeamError, assigned_to, close_team_ticket, declare_end, member_minutes,
+    member_state,
+)
+from .models import TeamMember
 from accounts.views import is_management_staff
 
 # Colonnes triables de la liste des interventions.
@@ -43,7 +48,7 @@ def ticket_list(request):
 
     tickets = MaintenanceTicket.objects.select_related(
         'equipment', 'equipment__building', 'equipment__building__client', 'technician__user'
-    ).order_by('-planned_start')
+    ).prefetch_related('members__technician__user').order_by('-planned_start')
     all_tickets = tickets
 
     # Tri par en-tête de colonne ; par défaut, le dernier ticket créé en premier.
@@ -58,9 +63,9 @@ def ticket_list(request):
     client_id = request.GET.get('client') or ''
 
     if technician_id == 'none':
-        tickets = tickets.filter(technician__isnull=True)
-    elif technician_id:
-        tickets = tickets.filter(technician_id=technician_id)
+        tickets = tickets.filter(technician__isnull=True).exclude(pk__in=TeamMember.objects.values('ticket_id'))
+    elif technician_id.isdigit():
+        tickets = tickets.filter(assigned_to(int(technician_id)))
     if date_filter:
         try:
             day_start, day_end = local_day_range(datetime.date.fromisoformat(date_filter))
@@ -167,6 +172,10 @@ def ticket_detail(request, pk):
                 photo.delete()
                 messages.success(request, _("Photo supprimée."))
 
+        elif action in ('declare_end', 'close_team') and ticket.is_team:
+            _team_manager_action(request, ticket, action)
+            return redirect(reverse('ticket_detail', kwargs={'pk': ticket.id}) + '#equipe')
+
         return redirect(reverse('ticket_detail', kwargs={'pk': ticket.id}) + '#photos')
 
     context = {
@@ -175,12 +184,54 @@ def ticket_detail(request, pk):
         'closure': _build_closure_summary(ticket),
         'photos': ticket.photos.select_related('uploaded_by').all(),
         'timeline': _build_ticket_timeline(ticket),
+        **_team_detail_context(ticket),
         # Clôturée « à replanifier » : le ticket de suite transmis au dispatching.
         'follow_up': MaintenanceTicket.objects.filter(
             description__startswith=f"{FOLLOW_UP_PREFIX}{ticket.id} ",
         ).first() if ticket.status == 'to_reschedule' else None,
     }
     return render(request, 'maintenance/ticket_detail.html', context)
+
+
+def _team_manager_action(request, ticket, action):
+    """Gestionnaire, intervention d'équipe : déclarer l'heure de départ d'un oubli, ou clôturer."""
+    try:
+        if action == 'declare_end':
+            technician = Technician.objects.filter(pk=request.POST.get('technician_id')).first()
+            declared = parse_datetime(request.POST.get('declared_at') or '')
+            declare_end(ticket, technician, declared, request.user)
+            messages.success(request, _("Heure de départ de %(name)s déclarée.") % {'name': technician})
+        else:
+            follow_up = close_team_ticket(
+                ticket, request.POST.get('final_status'), request.POST.get('intervention_report'), user=request.user,
+            )
+            if follow_up:
+                messages.success(request, _("Intervention clôturée, ticket de suite #%(id)s créé.") % {'id': follow_up.id})
+            else:
+                messages.success(request, _("Intervention #%(id)s clôturée.") % {'id': ticket.id})
+    except TeamError as error:
+        messages.error(request, str(error))
+
+
+def _team_detail_context(ticket):
+    """Fiche d'une intervention d'équipe : sessions (état, périodes, durée, retard) et commentaires."""
+    if not ticket.is_team:
+        return {}
+    labels = {NOT_STARTED: _("Pas démarré"), WORKING: _("Au travail"), PAUSED: _("En pause"), FINISHED: _("Arrêté")}
+    members = list(ticket.members.select_related('technician__user').prefetch_related('periods__ended_by'))
+    for member in members:
+        member.state = member_state(member)
+        member.state_label = labels[member.state]
+        member.minutes = member_minutes(member)
+        member.duration_label = _fmt_duration(member.minutes)
+        periods = list(member.periods.all())
+        late = (periods[0].started_at - ticket.planned_start).total_seconds() / 60 if periods else 0
+        member.late_minutes = int(late) if late >= 1 else 0
+    return {
+        'team_members': members,
+        'team_needs_closing': ticket.status == 'in_progress' and not any(m.state in (WORKING, PAUSED) for m in members),
+        'comments': ticket.comments.select_related('author'),
+    }
 
 
 def _build_ticket_timeline(ticket):
@@ -419,7 +470,7 @@ def technician_detail(request, pk):
     technician = get_object_or_404(Technician, pk=pk)
     tab = request.GET.get('tab')
     tab = tab if tab in TECHNICIAN_TABS else 'planning'
-    tickets = technician.tickets.all()
+    tickets = MaintenanceTicket.objects.filter(assigned_to(technician))
     
     # Calcul des statistiques
     total_tickets = tickets.count()
@@ -614,7 +665,12 @@ def api_events(request):
         if in_range:
             ticket_ids = ticket_ids.filter(event__start__lt=range_end, event__end__gt=range_start)
         tickets = MaintenanceTicket.objects.filter(pk__in=ticket_ids)
-        bounds = ticket_event_bounds
+        # Heures de la copie dans le calendrier du technicien : pour une équipe, ses heures à lui.
+        copy_bounds = {
+            row['object_id']: (row['event__start'], row['event__end'])
+            for row in ticket_ids.values('object_id', 'event__start', 'event__end')
+        }
+        bounds = lambda ticket: copy_bounds.get(ticket.pk) or ticket_event_bounds(ticket)
     else:
         tickets = MaintenanceTicket.objects.all()
         if in_range:
@@ -637,7 +693,7 @@ def api_events(request):
             'start': display_start.isoformat(),
             'end': display_end.isoformat(),
             'extendedProps': {
-                'technician': str(ticket.technician),
+                'technician': ", ".join(str(t) for t in ticket.assigned_technicians()) or str(None),
                 'client': ticket.equipment.building.client.name,
                 'building': ticket.equipment.building.name,
                 'status': ticket.get_status_display(),

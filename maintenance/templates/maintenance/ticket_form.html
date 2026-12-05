@@ -128,9 +128,24 @@
 
                 <div class="space-y-3">
                     {% if mode != 'description' %}
-                    <div>
+                    <!-- Individuelle : un technicien. Équipe : plusieurs, chacun avec sa session. -->
+                    <div class="flex gap-4 text-sm font-bold" id="kind-choice">
+                        {% for radio in form.kind %}
+                        <label class="flex items-center gap-2 cursor-pointer">{{ radio.tag }} {{ radio.choice_label }}</label>
+                        {% endfor %}
+                    </div>
+                    <div id="technician-block">
                         <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Technicien assigné" %}</label>
                         {{ form.technician }}
+                    </div>
+                    <div id="team-block" hidden>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Équipe" %}</label>
+                        <div class="max-h-48 overflow-y-auto p-3 rounded-xl bg-white text-slate-900 grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
+                            {% for checkbox in form.team %}
+                            <label class="flex items-center gap-2 cursor-pointer">{{ checkbox.tag }} <span class="team-name">{{ checkbox.choice_label }}</span></label>
+                            {% endfor %}
+                        </div>
+                        <p class="mt-1 text-[10px] text-blue-100">{% trans "Le planning affiché est celui du dernier technicien coché." %}</p>
                     </div>
                     {% endif %}
                     <div>
@@ -397,13 +412,37 @@ document.addEventListener('DOMContentLoaded', function() {
         statusLabel.className = 'text-sm font-bold ' + (overlapAllowed ? 'text-amber-600' : (conflict ? 'text-rose-600' : 'text-emerald-600'));
     }
 
+    // Individuelle : le technicien choisi. Équipe : le dernier technicien coché (sinon le premier coché).
+    const kindRadios = [...document.querySelectorAll('input[name="kind"]')];
+    const teamBoxes = [...document.querySelectorAll('input[name="team"]')];
+    let lastTeamBox = null;
+    function isTeam() {
+        const checked = kindRadios.find(r => r.checked);
+        return checked && checked.value === 'team';
+    }
+    function previewTechnician() {
+        if (isTeam()) {
+            const box = (lastTeamBox && lastTeamBox.checked) ? lastTeamBox : teamBoxes.find(b => b.checked);
+            return box ? {id: box.value, name: box.closest('label').querySelector('.team-name').textContent} : null;
+        }
+        if (!technicianSelect.value) return null;
+        return {id: technicianSelect.value, name: technicianSelect.options[technicianSelect.selectedIndex].text};
+    }
+    function showKind() {
+        const team = isTeam();
+        const technicianBlock = document.getElementById('technician-block');
+        const teamBlock = document.getElementById('team-block');
+        if (technicianBlock) technicianBlock.hidden = team;
+        if (teamBlock) teamBlock.hidden = !team;
+    }
+
     function showPlanning() {
-        const technicianId = technicianSelect.value;
-        section.hidden = !technicianId;
-        if (!technicianId) return;
+        const technician = previewTechnician();
+        section.hidden = !technician;
+        if (!technician) return;
+        const technicianId = technician.id;
         // Nom du technicien sur le planning : on voit quel calendrier est chargé, même vide.
-        document.getElementById('dispatch-technician-name').textContent =
-            technicianSelect.options[technicianSelect.selectedIndex].text;
+        document.getElementById('dispatch-technician-name').textContent = technician.name;
         const url = section.dataset.eventsUrl + '?technician=' + technicianId + '&exclude=' + section.dataset.ticketId;
         if (!calendar) {
             calendar = new FullCalendar.Calendar(document.getElementById('dispatch-planning'), {
@@ -470,6 +509,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     technicianSelect.addEventListener('change', showPlanning);
+    kindRadios.forEach(r => r.addEventListener('change', function() { showKind(); showPlanning(); }));
+    teamBoxes.forEach(b => b.addEventListener('change', function() { lastTeamBox = b; showPlanning(); }));
+    showKind();
     // Écran « Réassigner » : le curseur va directement sur le choix du technicien.
     if ('focusTechnician' in section.dataset) technicianSelect.focus();
     const typeField = document.getElementById('id_type');

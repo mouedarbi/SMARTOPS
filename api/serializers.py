@@ -228,7 +228,7 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         model = MaintenanceTicket
         fields = [
             'id', 'equipment', 'equipment_name', 'equipment_detail',
-            'technician', 'technician_name',
+            'kind', 'technician', 'technician_name',
             'type', 'type_display',
             'planned_start', 'planned_end',
             'effective_start', 'effective_end',
@@ -239,7 +239,8 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
             'created_at', 'updated_at',
         ]
         # Le statut est fixé par le système (assignation) ou par le technicien (start / stop).
-        read_only_fields = ['id', 'status', 'effective_start', 'effective_end', 'created_at', 'updated_at']
+        # `kind` : « team » pour une intervention d'équipe, créée depuis l'interface web.
+        read_only_fields = ['id', 'kind', 'status', 'effective_start', 'effective_end', 'created_at', 'updated_at']
 
     def validate(self, attrs):
         """

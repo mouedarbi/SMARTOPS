@@ -2,6 +2,44 @@
 {% load ticket_links i18n %}
 
 {% block content %}
+{% if ticket.is_team %}
+<!-- Intervention d'équipe : chaque technicien démarre, met en pause et arrête sa propre session -->
+{% if my_member and ticket.status == 'planned' or my_member and ticket.status == 'in_progress' %}
+<div class="fixed bottom-6 left-0 right-0 px-6 z-20 flex gap-3">
+    {% if team_needs_closing %}
+    <a href="{% url 'stop_intervention' ticket.id %}" class="flex-1 bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-emerald-300 flex items-center justify-center gap-3 active:scale-[0.98] transition-all">
+        <i class="fas fa-file-signature text-xs"></i>
+        <span>{% trans "CLÔTURER (RAPPORT)" %}</span>
+    </a>
+    {% elif my_state == 'working' %}
+    <form method="post" action="{% url 'pause_intervention' ticket.id %}" class="flex-1">
+        {% csrf_token %}
+        <button type="submit" class="w-full bg-amber-500 text-white py-4 rounded-2xl font-black shadow-2xl shadow-amber-200 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+            <i class="fas fa-pause text-xs"></i><span>{% trans "PAUSE" %}</span>
+        </button>
+    </form>
+    <a href="{% url 'stop_intervention' ticket.id %}" class="flex-1 bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-emerald-300 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+        <i class="fas fa-stop text-xs"></i><span>{% trans "ARRÊTER" %}</span>
+    </a>
+    {% else %}
+    <form id="start-intervention-form" method="post" action="{% url 'start_intervention' ticket.id %}" class="flex-1">
+        {% csrf_token %}
+        <input type="hidden" name="latitude" id="start-latitude">
+        <input type="hidden" name="longitude" id="start-longitude">
+        <button type="button" id="start-intervention-btn" onclick="startIntervention()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-blue-300 flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-70">
+            <i class="fas fa-play text-xs"></i>
+            <span>{% if my_state == 'not_started' %}{% trans "DÉMARRER MA SESSION" %}{% else %}{% trans "REPRENDRE" %}{% endif %}</span>
+        </button>
+    </form>
+    {% if my_state == 'paused' %}
+    <a href="{% url 'stop_intervention' ticket.id %}" class="flex-1 bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-emerald-300 flex items-center justify-center gap-2 active:scale-[0.98] transition-all">
+        <i class="fas fa-stop text-xs"></i><span>{% trans "ARRÊTER" %}</span>
+    </a>
+    {% endif %}
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
 <!-- Floating Action Button (Démarrer) : uniquement sur ses propres tickets -->
 {% if is_own and ticket.status == 'pending' or is_own and ticket.status == 'planned' %}
 <div class="fixed bottom-6 left-0 right-0 px-6 z-20">
@@ -25,6 +63,7 @@
         <span>{% trans "CLÔTURER (RAPPORT)" %}</span>
     </a>
 </div>
+{% endif %}
 {% endif %}
 
 <div class="px-4 py-6">
@@ -85,6 +124,45 @@
 
     <!-- Single Page Sections -->
     <div class="space-y-6">
+        {% if ticket.is_team %}
+        <!-- Section: Équipe (session de chaque technicien) -->
+        <section>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Équipe" %} ({{ team_members|length }})</h3>
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                <ul class="divide-y divide-slate-50">
+                    {% for member in team_members %}
+                    <li class="py-3 first:pt-0 last:pb-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-sm font-bold text-slate-700">{{ member.technician }}{% if member == my_member %} <span class="text-slate-400 font-normal">({% trans "vous" %})</span>{% endif %}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full
+                                {% if member.state == 'working' %}bg-blue-50 text-blue-600{% elif member.state == 'paused' %}bg-amber-50 text-amber-600{% elif member.state == 'finished' %}bg-emerald-50 text-emerald-600{% else %}bg-slate-100 text-slate-500{% endif %}">
+                                {% for key, label in state_labels.items %}{% if key == member.state %}{{ label }}{% endif %}{% endfor %}
+                            </span>
+                        </div>
+                        {% for period in member.periods.all %}
+                        <p class="text-xs text-slate-500 mt-1">
+                            {{ period.started_at|date:"d/m H:i" }}{% if period.start_declared %} <span class="text-amber-600">({% trans "déclaré" %})</span>{% endif %}
+                            → {% if period.ended_at %}{{ period.ended_at|date:"H:i" }}{% if period.end_declared %} <span class="text-amber-600">({% trans "déclaré" %})</span>{% endif %}{% else %}…{% endif %}
+                        </p>
+                        {% endfor %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% if my_member and my_state != 'working' and ticket.status == 'planned' or my_member and my_state != 'working' and ticket.status == 'in_progress' and not team_needs_closing %}
+                <details class="mt-4 pt-4 border-t border-slate-50">
+                    <summary class="text-xs font-bold text-slate-500 cursor-pointer">{% trans "J'ai oublié de démarrer : indiquer mon heure d'arrivée" %}</summary>
+                    <form method="post" action="{% url 'start_intervention' ticket.id %}" class="mt-3 flex gap-2">
+                        {% csrf_token %}
+                        <input type="datetime-local" name="declared_at" required class="flex-1 text-xs rounded-xl border border-slate-200 px-3 py-2">
+                        <button type="submit" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">{% trans "Valider" %}</button>
+                    </form>
+                    <p class="mt-2 text-[10px] text-slate-400">{% trans "L'heure sera marquée « déclarée » sur la fiche." %}</p>
+                </details>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
         <!-- Section: Équipement (type, installation, client, caractéristiques) -->
         {% with equipment=ticket.equipment %}
         {% if equipment.equipment_type or equipment.installed_at or characteristics %}

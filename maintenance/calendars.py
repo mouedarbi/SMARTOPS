@@ -57,6 +57,23 @@ def assigned_ticket_ids(calendar):
     ).values('object_id')
 
 
+def member_event_bounds(ticket, member):
+    """
+    Début et fin d'une intervention d'équipe dans le calendrier d'un de ses techniciens : ses
+    propres heures (premier démarrage, dernier arrêt). Au travail ou en pause, la fin est au
+    moins le début + la durée prévue. Pas encore démarré : le créneau prévu.
+    """
+    periods = list(member.periods.all())
+    if not periods:
+        return ticket.planned_start, ticket.planned_end
+    start = periods[0].started_at
+    ends = [period.ended_at for period in periods if period.ended_at]
+    if member.finished_at and ends:
+        return start, max(ends)
+    end = start + (ticket.planned_end - ticket.planned_start)
+    return start, max([end, *ends])
+
+
 def ticket_event_bounds(ticket):
     """
     Début et fin affichés : le réel prime sur le prévu. Une intervention en cours sans fin réelle

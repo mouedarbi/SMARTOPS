@@ -20,6 +20,7 @@ from django.utils import timezone
 
 from .calendars import assigned_ticket_ids, get_technician_calendar
 from .models import NOT_STARTED, MaintenanceTicket, InterventionPhoto
+from .team import assigned_to
 from .templatetags.ticket_links import referenced_ticket_ids
 
 
@@ -49,7 +50,7 @@ def related_ticket_ids(technician):
     d'un ticket de suite qui lui est confié, ou la suite d'une intervention qu'il a clôturée.
     """
     ids = set()
-    for description in MaintenanceTicket.objects.filter(technician=technician).values_list('description', flat=True):
+    for description in MaintenanceTicket.objects.filter(assigned_to(technician)).values_list('description', flat=True):
         ids |= referenced_ticket_ids(description)
     return ids
 
@@ -116,6 +117,8 @@ def reschedule_ticket(ticket, report=None, ended_at=None):
         follow_up = MaintenanceTicket.objects.create(
             equipment=ticket.equipment,
             technician=None,
+            # Une suite d'intervention d'équipe reste d'équipe ; l'équipe se choisit au dispatching.
+            kind=ticket.kind,
             type=ticket.type,
             status='pending',
             planned_start=ticket.planned_start,
@@ -203,7 +206,7 @@ def find_schedule_conflict(technician, start, end, exclude_pk=None):
     """
     if technician is None or start is None or end is None:
         return None
-    candidates = MaintenanceTicket.objects.filter(technician=technician).filter(
+    candidates = MaintenanceTicket.objects.filter(assigned_to(technician)).filter(
         Q(status__in=NOT_STARTED, planned_start__lt=end, planned_end__gt=start)
         | Q(status='in_progress', effective_start__lt=end)
     ).exclude(pk=exclude_pk).select_related('equipment', 'equipment__building', 'technician__user').order_by('planned_start')
@@ -211,6 +214,7 @@ def find_schedule_conflict(technician, start, end, exclude_pk=None):
         interval = occupied_interval(ticket)
         if interval and interval[0] < end and interval[1] > start:
             ticket.busy_start, ticket.busy_end = interval
+            ticket.busy_technician = technician
             return ticket
     return None
 
@@ -225,4 +229,4 @@ def schedule_conflict_message(conflict):
         when = _("du %(start)s au %(end)s") % {'start': f"{start:%d/%m %H:%M}", 'end': f"{end:%d/%m %H:%M}"}
     place = f"{conflict.equipment.name} – {conflict.equipment.building.name}"
     return _("%(technician)s est déjà affecté à l'intervention #%(id)s (%(place)s) %(when)s.") % {
-        'technician': conflict.technician, 'id': conflict.pk, 'place': place, 'when': when}
+        'technician': getattr(conflict, 'busy_technician', conflict.technician), 'id': conflict.pk, 'place': place, 'when': when}

@@ -28,7 +28,20 @@
                         </div>
                     </td>
                     <td class="px-6 py-4">
-                        {% if ticket.technician %}
+                        {% if ticket.is_team %}
+                        {% with team=ticket.members.all %}
+                        {% if team %}
+                        <div class="flex items-center gap-2">
+                            <div class="h-6 w-6 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center text-[10px]">
+                                <i class="las la-users"></i>
+                            </div>
+                            <span class="font-medium text-slate-600">{% for member in team %}{{ member.technician.user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                        </div>
+                        {% else %}
+                        <span class="text-slate-300 italic text-sm">{% trans "Équipe à choisir" %}</span>
+                        {% endif %}
+                        {% endwith %}
+                        {% elif ticket.technician %}
                         <div class="flex items-center gap-2">
                             <div class="h-6 w-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-black">
                                 {{ ticket.technician.user.username|slice:":1"|upper }}

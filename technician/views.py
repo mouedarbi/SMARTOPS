@@ -16,7 +16,7 @@ from django.conf import settings
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from django.utils import timezone
-from django.utils.dateparse import parse_date
+from django.utils.dateparse import parse_date, parse_datetime
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import Http404
@@ -27,6 +27,10 @@ from maintenance.forms import InterventionPhotoForm
 from maintenance.services import (
     equipment_characteristics, equipment_history, related_ticket_ids, reschedule_ticket, technician_tickets,
     with_display_start,
+)
+from maintenance.team import (
+    FINISHED, NOT_STARTED, PAUSED, WORKING, TeamError, assigned_to, close_team_ticket, finish_work, get_member,
+    member_minutes, member_state, pause_work, present_members, start_work,
 )
 from maintenance.templatetags.ticket_links import referenced_ticket_ids
 
@@ -133,7 +137,7 @@ def technician_history(request):
 
     tickets = (
         with_display_start(MaintenanceTicket.objects)
-        .filter(technician=tech_profile, status__in=['done', 'to_reschedule', 'canceled'])
+        .filter(assigned_to(tech_profile), status__in=['done', 'to_reschedule', 'canceled'])
         .select_related('equipment', 'equipment__building')
         .order_by('-display_start', '-id')
     )
@@ -163,7 +167,7 @@ def technician_profile(request):
         request.user.save(update_fields=['language'])
         return redirect('technician_profile')
 
-    stats = MaintenanceTicket.objects.filter(technician=tech_profile).aggregate(
+    stats = MaintenanceTicket.objects.filter(assigned_to(tech_profile)).aggregate(
         done=Count('id', filter=Q(status='done')),
         in_progress=Count('id', filter=Q(status='in_progress')),
         upcoming=Count('id', filter=Q(status__in=['pending', 'planned'])),
@@ -194,7 +198,8 @@ def technician_ticket_detail(request, pk):
     ticket = get_object_or_404(
         MaintenanceTicket.objects.select_related('equipment__equipment_type', 'equipment__building__client'), pk=pk,
     )
-    is_own = ticket.technician_id == tech_profile.pk
+    member = get_member(ticket, tech_profile)
+    is_own = ticket.technician_id == tech_profile.pk or member is not None
     related_ids = related_ticket_ids(tech_profile)
     if not is_own and ticket.pk not in related_ids:
         raise Http404
@@ -239,9 +244,10 @@ def technician_ticket_detail(request, pk):
         'now': timezone.now(),
         'photos': ticket.photos.all(),
         'is_own': is_own,
+        **_team_context(ticket, member),
         # Liens vers les tickets cités dans la description, limités à ceux qu'il peut ouvrir
         'linkable_ids': set(MaintenanceTicket.objects.filter(
-            Q(technician=tech_profile) | Q(pk__in=related_ids),
+            assigned_to(tech_profile) | Q(pk__in=related_ids),
             pk__in=referenced_ticket_ids(ticket.description),
         ).values_list('pk', flat=True)),
     }
@@ -261,7 +267,19 @@ def start_intervention(request, pk):
         messages.error(request, _("Profil technicien introuvable."))
         return redirect('technician_dashboard')
 
-    ticket = get_object_or_404(MaintenanceTicket, pk=pk, technician=tech_profile)
+    ticket = get_object_or_404(MaintenanceTicket.objects.filter(assigned_to(tech_profile)), pk=pk)
+
+    if ticket.is_team:
+        try:
+            start_work(
+                ticket, tech_profile, declared=_declared_time(request),
+                latitude=_coordinate(request.POST.get('latitude')), longitude=_coordinate(request.POST.get('longitude')),
+            )
+        except TeamError as error:
+            messages.error(request, str(error))
+        else:
+            messages.success(request, _("Session démarrée. Bon travail !"))
+        return redirect('technician_ticket_detail', pk=pk)
 
     if ticket.status in ['pending', 'planned']:
         ticket.status = 'in_progress'
@@ -299,11 +317,13 @@ def stop_intervention(request, pk):
         messages.error(request, _("Profil technicien introuvable."))
         return redirect('technician_dashboard')
 
-    ticket = get_object_or_404(MaintenanceTicket, pk=pk, technician=tech_profile)
+    ticket = get_object_or_404(MaintenanceTicket.objects.filter(assigned_to(tech_profile)), pk=pk)
 
     if ticket.status != 'in_progress':
         messages.warning(request, _("Cette intervention n'est pas en cours."))
         return redirect('technician_ticket_detail', pk=pk)
+    if ticket.is_team:
+        return _team_stop(request, ticket, tech_profile)
 
     if request.method == 'POST':
         report = (request.POST.get('intervention_report') or '').strip()
@@ -342,6 +362,116 @@ def stop_intervention(request, pk):
         'report_value': ticket.intervention_report,
         'final_status': 'done',
     })
+
+@login_required(login_url='technician_login')
+@user_passes_test(is_technician, login_url='technician_login')
+@require_POST
+def pause_intervention(request, pk):
+    """Intervention d'équipe : met la session du technicien en pause (il reste présent)."""
+    tech_profile = getattr(request.user, 'technician_profile', None)
+    if tech_profile is None:
+        raise Http404
+    ticket = get_object_or_404(MaintenanceTicket.objects.filter(assigned_to(tech_profile)), pk=pk)
+    try:
+        pause_work(ticket, tech_profile, declared=_declared_time(request), user=request.user)
+    except TeamError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, _("Session en pause."))
+    return redirect('technician_ticket_detail', pk=pk)
+
+
+def _team_stop(request, ticket, tech_profile):
+    """
+    Intervention d'équipe. Session en cours ou en pause : arrêt avec commentaire (et heure de départ
+    si oubli) ; si plus personne n'est présent ensuite, ce technicien clôture l'intervention dans le
+    même formulaire. Session déjà arrêtée et plus personne présent : clôture seule.
+    """
+    member = get_member(ticket, tech_profile)
+    state = member_state(member)
+    present = present_members(ticket)
+    stopping = state in (WORKING, PAUSED)
+    # Il clôture s'il est le dernier présent, ou si tout le monde est déjà parti.
+    closing = (stopping and [m.pk for m in present] == [member.pk]) or not present
+    if not stopping and not closing:
+        messages.warning(request, _("Votre session n'est pas en cours."))
+        return redirect('technician_ticket_detail', pk=ticket.pk)
+
+    values = {
+        'comment': (request.POST.get('comment') or '').strip(),
+        'report': (request.POST.get('intervention_report') or '').strip(),
+        'final_status': request.POST.get('final_status') if request.POST.get('final_status') == 'to_reschedule' else 'done',
+        'declared_at': request.POST.get('declared_at') or '',
+    }
+    if request.method == 'POST':
+        try:
+            if closing and not values['report']:
+                raise TeamError(_("Le rapport d'intervention est obligatoire pour clôturer."))
+            nobody_left = True
+            if stopping:
+                nobody_left = finish_work(
+                    ticket, tech_profile, declared=_declared_time(request), comment=values['comment'], user=request.user,
+                )
+            if closing and nobody_left:
+                follow_up = close_team_ticket(ticket, values['final_status'], values['report'], user=request.user)
+                if follow_up:
+                    messages.success(request, _("Rapport enregistré. Intervention clôturée, ticket de suite #%(id)s transmis au dispatching.") % {'id': follow_up.id})
+                else:
+                    messages.success(request, _("Intervention clôturée. Merci et bon travail !"))
+            else:
+                messages.success(request, _("Session arrêtée. L'intervention reste en cours pour le reste de l'équipe."))
+            return redirect('technician_ticket_detail', pk=ticket.pk)
+        except TeamError as error:
+            messages.error(request, str(error))
+
+    return render(request, 'technician/team_stop.html', {
+        'page_title': _("Rapport #%(id)s") % {'id': ticket.id},
+        'ticket': ticket,
+        'now': timezone.now(),
+        'stopping': stopping,
+        'closing': closing,
+        'others_present': [m for m in present if m.pk != member.pk],
+        **values,
+    })
+
+
+def _team_context(ticket, member):
+    """Équipe affichée sur la fiche : état de chaque session, et celle du technicien connecté."""
+    if not ticket.is_team:
+        return {}
+    members = list(ticket.members.select_related('technician__user').prefetch_related('periods'))
+    for team_member in members:
+        team_member.state = member_state(team_member)
+        team_member.minutes = round(member_minutes(team_member))
+    present = [m for m in members if m.state in (WORKING, PAUSED)]
+    return {
+        'team_members': members,
+        'my_member': member,
+        'my_state': member_state(member) if member else None,
+        # Tout le monde est parti mais l'intervention n'est pas clôturée : un membre peut la clôturer.
+        'team_needs_closing': ticket.status == 'in_progress' and not present,
+        'state_labels': {NOT_STARTED: _("Pas démarré"), WORKING: _("Au travail"), PAUSED: _("En pause"), FINISHED: _("Arrêté")},
+    }
+
+
+def _declared_time(request):
+    """Heure saisie par le technicien (oubli de démarrer ou d'arrêter), ou None."""
+    value = request.POST.get('declared_at')
+    if not value:
+        return None
+    parsed = parse_datetime(value)
+    if parsed is None:
+        raise TeamError(_("Heure indiquée invalide."))
+    return parsed
+
+
+def _coordinate(value):
+    """Coordonnée GPS envoyée par le navigateur, ou None."""
+    try:
+        return Decimal(value) if value else None
+    except InvalidOperation:
+        return None
+
 
 def technician_logout(request):
     """Déconnecte le technicien et revient à l'écran de connexion."""

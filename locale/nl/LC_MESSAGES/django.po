@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SMARTOPS Core\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 22:36+0200\n"
+"POT-Creation-Date: 2026-12-05 21:04+0100\n"
 "PO-Revision-Date: 2026-10-12 16:35+0200\n"
 "Last-Translator: Mohamed Ouedarbi\n"
 "Language-Team: Nederlands\n"
@@ -15,62 +15,92 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: accounts/models.py:22
+#: accounts/models.py:23
 msgid "Administrateur"
 msgstr "Beheerder"
 
-#: accounts/models.py:23
+#: accounts/models.py:24
 msgid "Gestionnaire"
 msgstr "Planner"
 
-#: accounts/models.py:24
-#: inventory/templates/inventory/equipment_detail.html:106
-#: maintenance/models.py:44 maintenance/models.py:73
+#: accounts/models.py:25
+#: inventory/templates/inventory/equipment_detail.html:109
+#: maintenance/models.py:47 maintenance/models.py:89 maintenance/models.py:230
 #: maintenance/templates/maintenance/_ticket_table.html:9
 #: maintenance/templates/maintenance/technician_list.html:30
-#: maintenance/templates/maintenance/ticket_list.html:48
+#: maintenance/templates/maintenance/ticket_list.html:35
 #: system/templates/system/dashboard.html:93
 msgid "Technicien"
 msgstr "Technicus"
 
-#: accounts/models.py:30 accounts/templates/accounts/user_list.html:22
+#: accounts/models.py:31 accounts/templates/accounts/user_list.html:22
 msgid "Rôle"
 msgstr "Rol"
 
-#: accounts/models.py:37 accounts/templates/accounts/profile.html:64
-#: accounts/templates/accounts/user_form.html:45
+#: accounts/models.py:38 accounts/templates/accounts/profile.html:64
+#: accounts/templates/accounts/user_form.html:54
 #: technician/templates/technician/profile.html:49
 msgid "Langue"
 msgstr "Taal"
 
-#: accounts/models.py:41
+#: accounts/models.py:42
 msgid "Est supprimé"
 msgstr "Verwijderd"
 
-#: accounts/models.py:46
+#: accounts/models.py:47
 msgid "Date de suppression"
 msgstr "Verwijderingsdatum"
 
-#: accounts/models.py:80 accounts/templates/accounts/user_list.html:21
-#: maintenance/models.py:35
+#: accounts/models.py:82
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de changer son rôle."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de changer son rôle."
+msgstr[0] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
+"opnieuw toe voordat u de rol wijzigt."
+msgstr[1] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
+"opnieuw toe voordat u de rol wijzigt."
+
+#: accounts/models.py:87
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de désactiver son compte."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de désactiver son compte."
+msgstr[0] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
+"opnieuw toe voordat u het account deactiveert."
+msgstr[1] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
+"opnieuw toe voordat u het account deactiveert."
+
+#: accounts/models.py:128 accounts/templates/accounts/user_list.html:21
+#: maintenance/models.py:38
 msgid "Utilisateur"
 msgstr "Gebruiker"
 
-#: accounts/models.py:81
+#: accounts/models.py:129
 msgid "Utilisateurs"
 msgstr "Gebruikers"
 
 #: accounts/templates/accounts/profile.html:4
 #: accounts/templates/accounts/profile.html:5 system/templates/base.html:233
 #: technician/templates/technician/base_technician.html:64
-#: technician/views.py:169
+#: technician/views.py:177
 msgid "Mon profil"
 msgstr "Mijn profiel"
 
 #: accounts/templates/accounts/profile.html:23
 #: accounts/templates/accounts/profile.html:59
-#: accounts/templates/accounts/user_form.html:37
-#: inventory/templates/inventory/client_list.html:57
+#: accounts/templates/accounts/user_form.html:46
+#: inventory/templates/inventory/client_list.html:58
 #: maintenance/templates/maintenance/technician_list.html:33
 msgid "E-mail"
 msgstr "E-mail"
@@ -93,17 +123,17 @@ msgid "Mes informations"
 msgstr "Mijn gegevens"
 
 #: accounts/templates/accounts/profile.html:49
-#: accounts/templates/accounts/user_form.html:29
+#: accounts/templates/accounts/user_form.html:38
 msgid "Prénom"
 msgstr "Voornaam"
 
 #: accounts/templates/accounts/profile.html:54
-#: accounts/templates/accounts/user_form.html:33
+#: accounts/templates/accounts/user_form.html:42
 msgid "Nom"
 msgstr "Naam"
 
 #: accounts/templates/accounts/profile.html:71
-#: accounts/templates/accounts/user_form.html:64
+#: accounts/templates/accounts/user_form.html:73
 #: inventory/templates/inventory/building_form.html:41
 #: inventory/templates/inventory/client_form.html:19
 #: inventory/templates/inventory/equipment_form.html:36
@@ -137,27 +167,27 @@ msgstr "Wachtwoord wijzigen"
 msgid "Définissez l'identité et les droits d'accès."
 msgstr "Bepaal de identiteit en de toegangsrechten."
 
-#: accounts/templates/accounts/user_form.html:25
+#: accounts/templates/accounts/user_form.html:34
 msgid "Nom d'utilisateur"
 msgstr "Gebruikersnaam"
 
-#: accounts/templates/accounts/user_form.html:41
+#: accounts/templates/accounts/user_form.html:50
 msgid "Rôle Système"
 msgstr "Systeemrol"
 
-#: accounts/templates/accounts/user_form.html:50
+#: accounts/templates/accounts/user_form.html:59
 msgid "Utilisateur Actif"
 msgstr "Actieve gebruiker"
 
-#: accounts/templates/accounts/user_form.html:55
+#: accounts/templates/accounts/user_form.html:64
 msgid "Mot de passe initial"
 msgstr "Initieel wachtwoord"
 
-#: accounts/templates/accounts/user_form.html:67
+#: accounts/templates/accounts/user_form.html:76
 #: inventory/templates/inventory/building_form.html:38
 #: inventory/templates/inventory/client_form.html:16
 #: inventory/templates/inventory/equipment_form.html:33
-#: maintenance/templates/maintenance/ticket_form.html:174
+#: maintenance/templates/maintenance/ticket_form.html:203
 msgid "Annuler"
 msgstr "Annuleren"
 
@@ -166,34 +196,34 @@ msgstr "Annuleren"
 msgid "Utilisateurs du système"
 msgstr "Systeemgebruikers"
 
-#: accounts/templates/accounts/user_list.html:13 accounts/views.py:56
+#: accounts/templates/accounts/user_list.html:13 accounts/views.py:57
 msgid "Nouvel Utilisateur"
 msgstr "Nieuwe gebruiker"
 
 #: accounts/templates/accounts/user_list.html:23
-#: inventory/templates/inventory/equipment_detail.html:105
-#: licensing/templates/licensing/plugin_list.html:72 maintenance/models.py:88
+#: inventory/templates/inventory/equipment_detail.html:108
+#: licensing/templates/licensing/plugin_list.html:72 maintenance/models.py:104
 #: maintenance/templates/maintenance/_planning_legend.html:14
 #: maintenance/templates/maintenance/_ticket_table.html:13
 #: maintenance/templates/maintenance/technician_list.html:42
-#: maintenance/templates/maintenance/ticket_list.html:62
+#: maintenance/templates/maintenance/ticket_list.html:49
 #: system/templates/system/dashboard.html:94
 msgid "Statut"
 msgstr "Status"
 
 #: accounts/templates/accounts/user_list.html:25
-#: inventory/templates/inventory/building_detail.html:86
-#: inventory/templates/inventory/building_list.html:69
-#: inventory/templates/inventory/client_detail.html:103
-#: inventory/templates/inventory/client_list.html:73
-#: inventory/templates/inventory/equipment_list.html:97
+#: inventory/templates/inventory/building_detail.html:89
+#: inventory/templates/inventory/building_list.html:70
+#: inventory/templates/inventory/client_detail.html:106
+#: inventory/templates/inventory/client_list.html:74
+#: inventory/templates/inventory/equipment_list.html:98
 #: inventory/templates/inventory/equipment_type_list.html:26
 msgid "Actions"
 msgstr "Acties"
 
-#: accounts/templates/accounts/user_list.html:51
-#: inventory/templates/inventory/client_detail.html:16
-#: licensing/templates/licensing/plugin_list.html:100 maintenance/models.py:38
+#: accounts/templates/accounts/user_list.html:51 inventory/models.py:49
+#: inventory/models.py:131 inventory/templates/inventory/client_detail.html:16
+#: licensing/templates/licensing/plugin_list.html:100 maintenance/models.py:41
 #: maintenance/templates/maintenance/technician_detail.html:25
 #: maintenance/templates/maintenance/technician_detail.html:161
 #: maintenance/templates/maintenance/technician_list.html:75
@@ -214,50 +244,101 @@ msgstr "Nooit"
 msgid "Êtes-vous sûr de vouloir supprimer cet utilisateur ?"
 msgstr "Weet u zeker dat u deze gebruiker wilt verwijderen?"
 
-#: accounts/views.py:49
+#: accounts/views.py:50
 #, python-format
 msgid "Utilisateur %(username)s créé avec succès."
 msgstr "Gebruiker %(username)s aangemaakt."
 
-#: accounts/views.py:71
+#: accounts/views.py:72
 #, python-format
 msgid "Utilisateur %(username)s mis à jour."
 msgstr "Gebruiker %(username)s bijgewerkt."
 
-#: accounts/views.py:79
+#: accounts/views.py:80
 #, python-format
 msgid "Modifier %(username)s"
 msgstr "%(username)s wijzigen"
 
-#: accounts/views.py:91
+#: accounts/views.py:95
 msgid "Vous ne pouvez pas vous supprimer vous-même."
 msgstr "U kunt uzelf niet verwijderen."
 
-#: accounts/views.py:94
+#: accounts/views.py:98
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de supprimer son compte."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de supprimer son compte."
+msgstr[0] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
+"opnieuw toe voordat u het account verwijdert."
+msgstr[1] ""
+"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
+"opnieuw toe voordat u het account verwijdert."
+
+#: accounts/views.py:104
 #, python-format
 msgid "Utilisateur %(username)s supprimé."
 msgstr "Gebruiker %(username)s verwijderd."
 
-#: accounts/views.py:118
+#: accounts/views.py:128
 msgid "Mot de passe modifié."
 msgstr "Wachtwoord gewijzigd."
 
-#: accounts/views.py:124
+#: accounts/views.py:134
 msgid "Profil mis à jour."
 msgstr "Profiel bijgewerkt."
 
-#: api/serializers.py:224
+#: api/serializers.py:262
+msgid "Cet appareil est archivé."
+msgstr "Dit toestel is gearchiveerd."
+
+#: api/serializers.py:267
+msgid "Ce technicien n'est plus actif."
+msgstr "Deze technicus is niet meer actief."
+
+#: api/serializers.py:315
 msgid "L'heure envoyée est dans le futur."
 msgstr "Het verzonden tijdstip ligt in de toekomst."
 
-#: api/serializers.py:226
+#: api/serializers.py:317
 msgid "L'heure envoyée date de plus de 7 jours."
 msgstr "Het verzonden tijdstip is meer dan 7 dagen oud."
 
-#: api/serializers.py:269
+#: api/serializers.py:360
 msgid ""
 "L'heure de fin doit être postérieure à l'heure de début de l'intervention."
 msgstr "Het eindtijdstip moet na het starttijdstip van de interventie liggen."
+
+#: api/views.py:127
+msgid "Ce client a encore des lieux : supprimez-les d'abord."
+msgstr "Deze klant heeft nog locaties: verwijder die eerst."
+
+#: api/views.py:136
+msgid "Ce lieu a encore des appareils : supprimez-les d'abord."
+msgstr "Deze locatie heeft nog toestellen: verwijder die eerst."
+
+#: api/views.py:152
+msgid "Ce type est encore utilisé par des appareils."
+msgstr "Dit type wordt nog door toestellen gebruikt."
+
+#: api/views.py:161
+msgid ""
+"Cet appareil a des interventions : il ne peut pas être supprimé tant "
+"qu'elles existent."
+msgstr ""
+"Dit toestel heeft interventies: het kan niet worden verwijderd zolang die "
+"bestaan."
+
+#: api/views.py:217 maintenance/views.py:436
+msgid ""
+"Une intervention démarrée ou clôturée ne peut pas être supprimée : elle "
+"reste dans l'historique."
+msgstr ""
+"Een gestarte of afgesloten interventie kan niet worden verwijderd: ze blijft "
+"in de geschiedenis."
 
 #: inventory/addresses.py:27
 msgid "Belgique"
@@ -279,36 +360,36 @@ msgstr "Luxemburg"
 msgid "Allemagne"
 msgstr "Duitsland"
 
-#: inventory/forms.py:42
+#: inventory/forms.py:41
 msgid "Rue de la Loi"
 msgstr "Wetstraat"
 
-#: inventory/forms.py:46
+#: inventory/forms.py:45
 msgid "Bruxelles"
 msgstr "Brussel"
 
-#: inventory/forms.py:49
+#: inventory/forms.py:48
 msgid "Ex. : 2e étage, code porte 1234, entrée par le quai de livraison"
 msgstr "Bv.: 2e verdieping, deurcode 1234, ingang via de laadkaai"
 
-#: inventory/forms.py:61
+#: inventory/forms.py:60
 msgid "Code postal invalide (4 ou 5 chiffres)."
 msgstr "Ongeldige postcode (4 of 5 cijfers)."
 
-#: inventory/forms.py:130
+#: inventory/forms.py:129
 msgid "Ce champ est requis pour ce type d'équipement."
 msgstr "Dit veld is verplicht voor dit toesteltype."
 
-#: inventory/models.py:19 inventory/templates/inventory/client_list.html:45
+#: inventory/models.py:19 inventory/templates/inventory/client_list.html:46
 msgid "Nom du Client"
 msgstr "Naam van de klant"
 
-#: inventory/models.py:20 inventory/templates/inventory/building_list.html:68
-#: inventory/templates/inventory/client_detail.html:101
+#: inventory/models.py:20 inventory/templates/inventory/building_list.html:69
+#: inventory/templates/inventory/client_detail.html:104
 msgid "Adresse"
 msgstr "Adres"
 
-#: inventory/models.py:21
+#: inventory/models.py:21 maintenance/templates/maintenance/ticket_form.html:76
 msgid "Contact"
 msgstr "Contactpersoon"
 
@@ -316,13 +397,14 @@ msgstr "Contactpersoon"
 msgid "Email"
 msgstr "E-mail"
 
-#: inventory/models.py:23 inventory/templates/inventory/client_detail.html:66
-#: inventory/templates/inventory/client_list.html:58
+#: inventory/models.py:23 inventory/templates/inventory/client_detail.html:69
+#: inventory/templates/inventory/client_list.html:59
+#: maintenance/templates/maintenance/ticket_form.html:75
 #: system/templates/system/config_detail.html:85
 msgid "Téléphone"
 msgstr "Telefoon"
 
-#: inventory/models.py:24 inventory/templates/inventory/client_detail.html:77
+#: inventory/models.py:24 inventory/templates/inventory/client_detail.html:80
 #: system/templates/system/config_detail.html:103
 msgid "Numéro de TVA"
 msgstr "Btw-nummer"
@@ -331,15 +413,16 @@ msgstr "Btw-nummer"
 msgid "Est Actif"
 msgstr "Actief"
 
-#: inventory/models.py:26 maintenance/models.py:95
+#: inventory/models.py:26 maintenance/models.py:111
 msgid "Date de création"
 msgstr "Aanmaakdatum"
 
 #: inventory/models.py:29 inventory/models.py:39
 #: inventory/templates/inventory/building_form.html:12
 #: inventory/templates/inventory/equipment_detail.html:26
-#: maintenance/templates/maintenance/ticket_detail.html:105
-#: maintenance/templates/maintenance/ticket_list.html:80
+#: maintenance/templates/maintenance/ticket_detail.html:107
+#: maintenance/templates/maintenance/ticket_list.html:67
+#: technician/templates/technician/ticket_detail.html:182
 msgid "Client"
 msgstr "Klant"
 
@@ -348,8 +431,8 @@ msgstr "Klant"
 msgid "Clients"
 msgstr "Klanten"
 
-#: inventory/models.py:40 inventory/templates/inventory/building_list.html:42
-#: inventory/templates/inventory/client_detail.html:100
+#: inventory/models.py:40 inventory/templates/inventory/building_list.html:43
+#: inventory/templates/inventory/client_detail.html:103
 msgid "Nom du lieu"
 msgstr "Naam van de locatie"
 
@@ -377,132 +460,196 @@ msgstr "Gemeente"
 msgid "Pays"
 msgstr "Land"
 
-#: inventory/models.py:48 inventory/templates/inventory/building_detail.html:53
+#: inventory/models.py:50 inventory/templates/inventory/building_detail.html:56
+#: maintenance/templates/maintenance/ticket_form.html:85
 msgid "Accès / complément"
 msgstr "Toegang / aanvulling"
 
-#: inventory/models.py:49
+#: inventory/models.py:51
 msgid "Étage, code de porte, entrée, consignes d'accès."
 msgstr "Verdieping, deurcode, ingang, toegangsinstructies."
 
-#: inventory/models.py:52 inventory/templates/inventory/building_detail.html:46
+#: inventory/models.py:54 inventory/templates/inventory/building_detail.html:49
+#: maintenance/templates/maintenance/ticket_form.html:74
 msgid "Adresse du lieu"
 msgstr "Adres van de locatie"
 
-#: inventory/models.py:55 inventory/models.py:120
+#: inventory/models.py:57 inventory/models.py:122
 #: inventory/templates/inventory/equipment_form.html:12
-#: maintenance/templates/maintenance/ticket_detail.html:109
-#: maintenance/templates/maintenance/ticket_list.html:71
+#: maintenance/templates/maintenance/ticket_detail.html:111
+#: maintenance/templates/maintenance/ticket_form.html:82
+#: maintenance/templates/maintenance/ticket_form.html:109
+#: maintenance/templates/maintenance/ticket_list.html:58
 msgid "Lieu"
 msgstr "Locatie"
 
-#: inventory/models.py:56 inventory/templates/inventory/client_detail.html:39
+#: inventory/models.py:58 inventory/templates/inventory/client_detail.html:42
 #: system/templates/base.html:134 system/templates/system/dashboard.html:57
 msgid "Lieux"
 msgstr "Locaties"
 
-#: inventory/models.py:82
+#: inventory/models.py:84
 #: inventory/templates/inventory/equipment_type_list.html:25
 msgid "Nom du type"
 msgstr "Naam van het type"
 
-#: inventory/models.py:85
+#: inventory/models.py:87
+#: technician/templates/technician/ticket_detail.html:174
 msgid "Type d'équipement"
 msgstr "Toesteltype"
 
-#: inventory/models.py:86
+#: inventory/models.py:88
 #: inventory/templates/inventory/equipment_type_list.html:4
 #: inventory/templates/inventory/equipment_type_list.html:5
 #: system/templates/base.html:154
 msgid "Types d'équipement"
 msgstr "Toesteltypes"
 
-#: inventory/models.py:96
+#: inventory/models.py:98
 msgid "Texte"
 msgstr "Tekst"
 
-#: inventory/models.py:97
+#: inventory/models.py:99
 msgid "Nombre"
 msgstr "Getal"
 
-#: inventory/models.py:98 maintenance/templates/maintenance/ticket_list.html:58
+#: inventory/models.py:100 maintenance/models.py:285
+#: maintenance/templates/maintenance/ticket_list.html:45
 msgid "Date"
 msgstr "Datum"
 
-#: inventory/models.py:100 inventory/models.py:122
-#: inventory/templates/inventory/equipment_detail.html:103
+#: inventory/models.py:102 inventory/models.py:124
+#: inventory/templates/inventory/equipment_detail.html:106
 #: maintenance/templates/maintenance/_planning_legend.html:8
 #: maintenance/templates/maintenance/_ticket_table.html:10
-#: maintenance/templates/maintenance/ticket_detail.html:132
-#: maintenance/templates/maintenance/ticket_form.html:112
-#: technician/templates/technician/ticket_detail.html:73
+#: maintenance/templates/maintenance/ticket_detail.html:134
+#: maintenance/templates/maintenance/ticket_form.html:106
+#: maintenance/templates/maintenance/ticket_form.html:182
+#: technician/templates/technician/ticket_detail.html:112
 msgid "Type"
 msgstr "Type"
 
-#: inventory/models.py:101
+#: inventory/models.py:103
 msgid "Nom du champ"
 msgstr "Naam van het veld"
 
-#: inventory/models.py:102
+#: inventory/models.py:104
 msgid "Type de champ"
 msgstr "Veldtype"
 
-#: inventory/models.py:103
+#: inventory/models.py:105
 #: inventory/templates/inventory/equipment_type_detail.html:26
 msgid "Requis"
 msgstr "Verplicht"
 
-#: inventory/models.py:106
+#: inventory/models.py:108
 msgid "Champ personnalisé"
 msgstr "Aangepast veld"
 
-#: inventory/models.py:107 inventory/models.py:127
+#: inventory/models.py:109 inventory/models.py:129
 msgid "Champs personnalisés"
 msgstr "Aangepaste velden"
 
-#: inventory/models.py:121
+#: inventory/models.py:123
+#: maintenance/templates/maintenance/ticket_form.html:105
 msgid "Nom de l'équipement"
 msgstr "Naam van het toestel"
 
-#: inventory/models.py:123 inventory/templates/inventory/equipment_list.html:56
+#: inventory/models.py:125 inventory/templates/inventory/equipment_list.html:57
+#: maintenance/templates/maintenance/ticket_form.html:107
 msgid "Numéro de série"
 msgstr "Serienummer"
 
-#: inventory/models.py:124
-#: inventory/templates/inventory/equipment_detail.html:62
+#: inventory/models.py:126
+#: inventory/templates/inventory/equipment_detail.html:65
 #: licensing/templates/licensing/plugin_list.html:71
+#: maintenance/templates/maintenance/ticket_form.html:108
+#: technician/templates/technician/ticket_detail.html:178
 msgid "Date d'installation"
 msgstr "Installatiedatum"
 
-#: inventory/models.py:142
+#: inventory/models.py:146
 msgid "Les champs personnalisés doivent être un objet JSON valide."
 msgstr "De aangepaste velden moeten een geldig JSON-object zijn."
 
-#: inventory/models.py:153
+#: inventory/models.py:157
 #, python-format
 msgid "Le champ personnalisé '%(name)s' est requis pour ce type d'équipement."
 msgstr "Het aangepaste veld '%(name)s' is verplicht voor dit toesteltype."
 
-#: inventory/models.py:161
+#: inventory/models.py:165
 #, python-format
 msgid "Le champ '%(name)s' doit être numérique."
 msgstr "Het veld '%(name)s' moet numeriek zijn."
 
-#: inventory/models.py:168 inventory/models.py:170
+#: inventory/models.py:172 inventory/models.py:174
 #, python-format
 msgid "Le champ '%(name)s' doit être une date valide au format AAAA-MM-JJ."
 msgstr ""
 "Het veld '%(name)s' moet een geldige datum zijn in het formaat JJJJ-MM-DD."
 
-#: inventory/models.py:176 maintenance/models.py:72
+#: inventory/models.py:180 maintenance/models.py:85
 #: system/templates/system/dashboard.html:92
+#: technician/templates/technician/ticket_detail.html:170
 msgid "Équipement"
 msgstr "Toestel"
 
-#: inventory/models.py:177 system/templates/base.html:139
+#: inventory/models.py:181 system/templates/base.html:139
 #: system/templates/system/dashboard.html:46
 msgid "Équipements"
 msgstr "Toestellen"
+
+#: inventory/services.py:50
+#, python-format
+msgid ""
+"Archivage impossible : %(count)s intervention est encore en attente, "
+"planifiée ou en cours. Terminez-la ou annulez-la d'abord."
+msgid_plural ""
+"Archivage impossible : %(count)s interventions sont encore en attente, "
+"planifiées ou en cours. Terminez-les ou annulez-les d'abord."
+msgstr[0] ""
+"Archiveren niet mogelijk: %(count)s interventie is nog in afwachting, "
+"gepland of bezig. Rond ze eerst af of annuleer ze."
+msgstr[1] ""
+"Archiveren niet mogelijk: %(count)s interventies zijn nog in afwachting, "
+"gepland of bezig. Rond ze eerst af of annuleer ze."
+
+#: inventory/services.py:70
+msgid "Réactivez d'abord le client de ce lieu."
+msgstr "Heractiveer eerst de klant van deze locatie."
+
+#: inventory/services.py:72
+msgid "Réactivez d'abord le lieu de cet appareil."
+msgstr "Heractiveer eerst de locatie van dit toestel."
+
+#: inventory/templates/inventory/_archive_button.html:7
+msgid "Archiver"
+msgstr "Archiveren"
+
+#: inventory/templates/inventory/_archive_button.html:14
+msgid "Réactiver"
+msgstr "Heractiveren"
+
+#: inventory/templates/inventory/_archived_badge.html:1
+#: inventory/templates/inventory/client_detail.html:18
+msgid "Archivé"
+msgstr "Gearchiveerd"
+
+#: inventory/templates/inventory/_archived_filter.html:4
+msgid "Actifs"
+msgstr "Actief"
+
+#: inventory/templates/inventory/_archived_filter.html:5
+msgid "Archivés"
+msgstr "Gearchiveerd"
+
+#: inventory/templates/inventory/_archived_filter.html:6
+#: maintenance/templates/maintenance/ticket_list.html:37
+#: maintenance/templates/maintenance/ticket_list.html:51
+#: maintenance/templates/maintenance/ticket_list.html:60
+#: maintenance/templates/maintenance/ticket_list.html:69
+msgid "Tous"
+msgstr "Alle"
 
 #: inventory/templates/inventory/building_detail.html:4
 #: inventory/templates/inventory/building_detail.html:5
@@ -515,7 +662,7 @@ msgid "Lieu d'intervention"
 msgstr "Interventielocatie"
 
 #: inventory/templates/inventory/building_detail.html:16
-#: inventory/templates/inventory/building_list.html:56
+#: inventory/templates/inventory/building_list.html:57
 msgid "Client propriétaire"
 msgstr "Eigenaar (klant)"
 
@@ -530,55 +677,63 @@ msgid "Fiche Client"
 msgstr "Klantfiche"
 
 #: inventory/templates/inventory/building_detail.html:30
-#: inventory/templates/inventory/building_list.html:91
+#: inventory/templates/inventory/building_list.html:92
 #: inventory/templates/inventory/client_detail.html:28
-#: inventory/templates/inventory/client_detail.html:121
-#: inventory/templates/inventory/client_list.html:92
+#: inventory/templates/inventory/client_detail.html:124
+#: inventory/templates/inventory/client_list.html:93
 msgid "Modifier"
 msgstr "Wijzigen"
 
-#: inventory/templates/inventory/building_detail.html:42
+#: inventory/templates/inventory/building_detail.html:32
+msgid ""
+"Archiver ce lieu et tous ses appareils ? Leur historique reste consultable."
+msgstr ""
+"Deze locatie en al haar toestellen archiveren? De geschiedenis blijft "
+"raadpleegbaar."
+
+#: inventory/templates/inventory/building_detail.html:45
 #: inventory/templates/inventory/equipment_detail.html:21
-#: technician/templates/technician/ticket_detail.html:90
+#: technician/templates/technician/ticket_detail.html:206
 msgid "Localisation"
 msgstr "Ligging"
 
-#: inventory/templates/inventory/building_detail.html:48
-#: inventory/templates/inventory/building_list.html:85
-#: inventory/templates/inventory/client_detail.html:114
+#: inventory/templates/inventory/building_detail.html:51
+#: inventory/templates/inventory/building_list.html:86
+#: inventory/templates/inventory/client_detail.html:117
 msgid "Adresse à compléter"
 msgstr "Adres aan te vullen"
 
-#: inventory/templates/inventory/building_detail.html:61
+#: inventory/templates/inventory/building_detail.html:64
+#: maintenance/templates/maintenance/ticket_form.html:79
 msgid "Itinéraire"
 msgstr "Route"
 
-#: inventory/templates/inventory/building_detail.html:72
+#: inventory/templates/inventory/building_detail.html:75
 msgid "Appareils installés"
 msgstr "Geïnstalleerde toestellen"
 
-#: inventory/templates/inventory/building_detail.html:75
+#: inventory/templates/inventory/building_detail.html:78
 msgid "Nouvel Appareil"
 msgstr "Nieuw toestel"
 
-#: inventory/templates/inventory/building_detail.html:83
-#: inventory/templates/inventory/equipment_list.html:42
+#: inventory/templates/inventory/building_detail.html:86
+#: inventory/templates/inventory/equipment_list.html:43
 msgid "Nom de l'appareil"
 msgstr "Naam van het toestel"
 
-#: inventory/templates/inventory/building_detail.html:84
+#: inventory/templates/inventory/building_detail.html:87
 msgid "Catégorie"
 msgstr "Categorie"
 
-#: inventory/templates/inventory/building_detail.html:85
+#: inventory/templates/inventory/building_detail.html:88
 msgid "N° de Série"
 msgstr "Serienr."
 
-#: inventory/templates/inventory/building_detail.html:105
+#: inventory/templates/inventory/building_detail.html:108
 msgid "Fiche technique"
 msgstr "Technische fiche"
 
-#: inventory/templates/inventory/building_detail.html:112
+#: inventory/templates/inventory/building_detail.html:115
 msgid "Aucun appareil répertorié sur ce lieu."
 msgstr "Geen toestellen geregistreerd op deze locatie."
 
@@ -596,72 +751,63 @@ msgstr "Interventieadres"
 msgid "Gestion des lieux"
 msgstr "Locatiebeheer"
 
-#: inventory/templates/inventory/building_list.html:18
+#: inventory/templates/inventory/building_list.html:19
 msgid "Rechercher un lieu (nom, adresse, client)..."
 msgstr "Een locatie zoeken (naam, adres, klant)..."
 
-#: inventory/templates/inventory/building_list.html:23
-#: inventory/templates/inventory/client_list.html:23
-#: inventory/templates/inventory/equipment_list.html:23
-#: maintenance/templates/maintenance/ticket_list.html:93
+#: inventory/templates/inventory/building_list.html:24
+#: inventory/templates/inventory/client_list.html:24
+#: inventory/templates/inventory/equipment_list.html:24
+#: maintenance/templates/maintenance/ticket_list.html:80
 msgid "Réinitialiser les filtres"
 msgstr "Filters wissen"
 
-#: inventory/templates/inventory/building_list.html:29
-#: inventory/templates/inventory/client_list.html:29
-#: inventory/templates/inventory/equipment_list.html:29
+#: inventory/templates/inventory/building_list.html:30
+#: inventory/templates/inventory/client_list.html:30
+#: inventory/templates/inventory/equipment_list.html:30
 msgid "Rechercher"
 msgstr "Zoeken"
 
-#: inventory/templates/inventory/building_list.html:88
-#: inventory/templates/inventory/client_list.html:89
-#: inventory/templates/inventory/equipment_list.html:135
+#: inventory/templates/inventory/building_list.html:89
+#: inventory/templates/inventory/client_list.html:90
+#: inventory/templates/inventory/equipment_list.html:136
 msgid "Détails"
 msgstr "Details"
 
-#: inventory/templates/inventory/building_list.html:98
+#: inventory/templates/inventory/building_list.html:99
 msgid "Aucun lieu trouvé."
 msgstr "Geen locaties gevonden."
 
-#: inventory/templates/inventory/building_list.html:110
-#: inventory/templates/inventory/client_list.html:111
-#: inventory/templates/inventory/equipment_list.html:154
+#: inventory/templates/inventory/building_list.html:111
+#: inventory/templates/inventory/client_list.html:112
+#: inventory/templates/inventory/equipment_list.html:155
 #, python-format
 msgid "Page %(number)s sur %(total)s"
 msgstr "Pagina %(number)s van %(total)s"
 
-#: inventory/templates/inventory/building_list.html:115
-#: inventory/templates/inventory/client_list.html:116
-#: inventory/templates/inventory/equipment_list.html:159
+#: inventory/templates/inventory/building_list.html:116
+#: inventory/templates/inventory/client_list.html:117
+#: inventory/templates/inventory/equipment_list.html:160
 msgid "Première page"
 msgstr "Eerste pagina"
 
-#: inventory/templates/inventory/building_list.html:119
-#: inventory/templates/inventory/client_list.html:120
-#: inventory/templates/inventory/equipment_list.html:163
+#: inventory/templates/inventory/building_list.html:120
+#: inventory/templates/inventory/client_list.html:121
+#: inventory/templates/inventory/equipment_list.html:164
 msgid "Précédent"
 msgstr "Vorige"
 
-#: inventory/templates/inventory/building_list.html:137
-#: inventory/templates/inventory/client_list.html:138
-#: inventory/templates/inventory/equipment_list.html:181
+#: inventory/templates/inventory/building_list.html:138
+#: inventory/templates/inventory/client_list.html:139
+#: inventory/templates/inventory/equipment_list.html:182
 msgid "Suivant"
 msgstr "Volgende"
 
-#: inventory/templates/inventory/building_list.html:139
-#: inventory/templates/inventory/client_list.html:140
-#: inventory/templates/inventory/equipment_list.html:183
+#: inventory/templates/inventory/building_list.html:140
+#: inventory/templates/inventory/client_list.html:141
+#: inventory/templates/inventory/equipment_list.html:184
 msgid "Dernière page"
 msgstr "Laatste pagina"
-
-#: inventory/templates/inventory/client_detail.html:18
-#: licensing/templates/licensing/plugin_list.html:108
-#: maintenance/templates/maintenance/technician_detail.html:27
-#: maintenance/templates/maintenance/technician_detail.html:157
-#: maintenance/templates/maintenance/technician_list.html:77
-#: technician/templates/technician/profile.html:15
-msgid "Inactif"
-msgstr "Inactief"
 
 #: inventory/templates/inventory/client_detail.html:21
 #, python-format
@@ -673,48 +819,56 @@ msgstr "Aangemaakt op %(day)s"
 msgid "Retour"
 msgstr "Terug"
 
-#: inventory/templates/inventory/client_detail.html:36
+#: inventory/templates/inventory/client_detail.html:30
+msgid ""
+"Archiver ce client, tous ses lieux et tous ses appareils ? Leur historique "
+"reste consultable."
+msgstr ""
+"Deze klant, al zijn locaties en al zijn toestellen archiveren? De "
+"geschiedenis blijft raadpleegbaar."
+
+#: inventory/templates/inventory/client_detail.html:39
 msgid "Informations Générales"
 msgstr "Algemene gegevens"
 
-#: inventory/templates/inventory/client_detail.html:50
+#: inventory/templates/inventory/client_detail.html:53
 msgid "Fiche de Contact"
 msgstr "Contactfiche"
 
-#: inventory/templates/inventory/client_detail.html:56
+#: inventory/templates/inventory/client_detail.html:59
 msgid "Responsable de contact"
 msgstr "Contactpersoon"
 
-#: inventory/templates/inventory/client_detail.html:60
+#: inventory/templates/inventory/client_detail.html:63
 msgid "Adresse E-mail"
 msgstr "E-mailadres"
 
-#: inventory/templates/inventory/client_detail.html:67
-#: inventory/templates/inventory/client_detail.html:78
+#: inventory/templates/inventory/client_detail.html:70
+#: inventory/templates/inventory/client_detail.html:81
 msgid "Non renseigné"
 msgstr "Niet ingevuld"
 
-#: inventory/templates/inventory/client_detail.html:73
+#: inventory/templates/inventory/client_detail.html:76
 msgid "Adresse Principale"
 msgstr "Hoofdadres"
 
-#: inventory/templates/inventory/client_detail.html:89
+#: inventory/templates/inventory/client_detail.html:92
 msgid "Lieux associés"
 msgstr "Gekoppelde locaties"
 
-#: inventory/templates/inventory/client_detail.html:92 inventory/views.py:163
+#: inventory/templates/inventory/client_detail.html:95 inventory/views.py:223
 msgid "Nouveau lieu"
 msgstr "Nieuwe locatie"
 
-#: inventory/templates/inventory/client_detail.html:102
+#: inventory/templates/inventory/client_detail.html:105
 msgid "Appareils"
 msgstr "Toestellen"
 
-#: inventory/templates/inventory/client_detail.html:118
+#: inventory/templates/inventory/client_detail.html:121
 msgid "Voir appareils"
 msgstr "Toestellen bekijken"
 
-#: inventory/templates/inventory/client_detail.html:128
+#: inventory/templates/inventory/client_detail.html:131
 msgid "Aucun lieu enregistré pour ce client."
 msgstr "Geen locaties geregistreerd voor deze klant."
 
@@ -723,19 +877,19 @@ msgstr "Geen locaties geregistreerd voor deze klant."
 msgid "Gestion des Clients"
 msgstr "Klantenbeheer"
 
-#: inventory/templates/inventory/client_list.html:18
+#: inventory/templates/inventory/client_list.html:19
 msgid "Rechercher un client (nom, email, tel, tva)..."
 msgstr "Een klant zoeken (naam, e-mail, tel, btw)..."
 
-#: inventory/templates/inventory/client_list.html:34 inventory/views.py:74
+#: inventory/templates/inventory/client_list.html:35 inventory/views.py:130
 msgid "Nouveau Client"
 msgstr "Nieuwe klant"
 
-#: inventory/templates/inventory/client_list.html:61
+#: inventory/templates/inventory/client_list.html:62
 msgid "Date d'Ajout"
 msgstr "Datum toegevoegd"
 
-#: inventory/templates/inventory/client_list.html:99
+#: inventory/templates/inventory/client_list.html:100
 msgid "Aucun client trouvé."
 msgstr "Geen klanten gevonden."
 
@@ -756,70 +910,72 @@ msgstr "Bezoekcertificaat"
 msgid "Ajouter Appareil"
 msgstr "Toestel toevoegen"
 
-#: inventory/templates/inventory/equipment_detail.html:56
+#: inventory/templates/inventory/equipment_detail.html:45
+msgid "Archiver cet appareil ? Son historique reste consultable."
+msgstr "Dit toestel archiveren? De geschiedenis blijft raadpleegbaar."
+
+#: inventory/templates/inventory/equipment_detail.html:59
+#: technician/templates/technician/ticket_detail.html:188
 msgid "Caractéristiques"
 msgstr "Kenmerken"
 
-#: inventory/templates/inventory/equipment_detail.html:71
+#: inventory/templates/inventory/equipment_detail.html:74
 #, python-format
 msgid "Attributs %(type)s"
 msgstr "Kenmerken %(type)s"
 
-#: inventory/templates/inventory/equipment_detail.html:81
+#: inventory/templates/inventory/equipment_detail.html:84
 msgid "Aucun attribut spécifique renseigné pour cet appareil."
 msgstr "Geen specifieke kenmerken ingevuld voor dit toestel."
 
-#: inventory/templates/inventory/equipment_detail.html:92
+#: inventory/templates/inventory/equipment_detail.html:95
 msgid "Historique Interventions"
 msgstr "Interventiegeschiedenis"
 
-#: inventory/templates/inventory/equipment_detail.html:95
+#: inventory/templates/inventory/equipment_detail.html:98
 msgid "Trié par date de planification"
 msgstr "Gesorteerd op geplande datum"
 
-#: inventory/templates/inventory/equipment_detail.html:102
+#: inventory/templates/inventory/equipment_detail.html:105
 msgid "ID Ticket"
 msgstr "Ticket-ID"
 
-#: inventory/templates/inventory/equipment_detail.html:104
+#: inventory/templates/inventory/equipment_detail.html:107
 msgid "Date prévue"
 msgstr "Geplande datum"
 
-#: inventory/templates/inventory/equipment_detail.html:117
+#: inventory/templates/inventory/equipment_detail.html:120
 msgid "Préventive"
 msgstr "Preventief"
 
-#: inventory/templates/inventory/equipment_detail.html:119
+#: inventory/templates/inventory/equipment_detail.html:122
 msgid "Dépannage"
 msgstr "Panne"
 
-#: inventory/templates/inventory/equipment_detail.html:121
-#: maintenance/models.py:69
+#: inventory/templates/inventory/equipment_detail.html:124
+#: maintenance/models.py:77
 #: maintenance/templates/maintenance/_planning_legend.html:11
 msgid "Urgence"
 msgstr "Dringend"
 
-#: inventory/templates/inventory/equipment_detail.html:127
-#: maintenance/models.py:62
+#: inventory/templates/inventory/equipment_detail.html:130
+#: maintenance/models.py:70
 #: maintenance/templates/maintenance/_planning_legend.html:17
 msgid "Terminé"
 msgstr "Afgerond"
 
-#: inventory/templates/inventory/equipment_detail.html:135
-#: maintenance/templates/maintenance/_ticket_table.html:40
-#: maintenance/templates/maintenance/ticket_detail.html:186
-#: maintenance/templates/maintenance/ticket_list.html:51
+#: inventory/templates/inventory/equipment_detail.html:138
+#: maintenance/templates/maintenance/_ticket_table.html:53
+#: maintenance/templates/maintenance/ticket_detail.html:194
+#: maintenance/templates/maintenance/ticket_list.html:38
 #: system/templates/system/dashboard.html:106
 msgid "Non assigné"
 msgstr "Niet toegewezen"
 
-#: inventory/templates/inventory/equipment_detail.html:141
+#: inventory/templates/inventory/equipment_detail.html:144
+#: maintenance/templates/maintenance/ticket_form.html:111
 msgid "Aucune intervention enregistrée pour cet appareil."
 msgstr "Geen interventies geregistreerd voor dit toestel."
-
-#: maintenance/templates/maintenance/ticket_form.html
-msgid "Dernière intervention"
-msgstr "Laatste interventie"
 
 #: inventory/templates/inventory/equipment_form.html:25
 msgid "Attributs du type"
@@ -830,23 +986,23 @@ msgstr "Kenmerken van het type"
 msgid "Gestion des Équipements"
 msgstr "Toestelbeheer"
 
-#: inventory/templates/inventory/equipment_list.html:18
+#: inventory/templates/inventory/equipment_list.html:19
 msgid "Rechercher un appareil (nom, S/N, type, lieu, client)..."
 msgstr "Een toestel zoeken (naam, S/N, type, locatie, klant)..."
 
-#: inventory/templates/inventory/equipment_list.html:70
+#: inventory/templates/inventory/equipment_list.html:71
 msgid "Type / Catégorie"
 msgstr "Type / Categorie"
 
-#: inventory/templates/inventory/equipment_list.html:82
+#: inventory/templates/inventory/equipment_list.html:83
 msgid "Lieu & Client"
 msgstr "Locatie & klant"
 
-#: inventory/templates/inventory/equipment_list.html:85
+#: inventory/templates/inventory/equipment_list.html:86
 msgid "Installation"
 msgstr "Installatie"
 
-#: inventory/templates/inventory/equipment_list.html:142
+#: inventory/templates/inventory/equipment_list.html:143
 msgid "Aucun appareil trouvé."
 msgstr "Geen toestellen gevonden."
 
@@ -876,47 +1032,68 @@ msgstr "Type aanmaken"
 msgid "Gérer Champs"
 msgstr "Velden beheren"
 
-#: inventory/views.py:70
+#: inventory/views.py:42
+#, python-format
+msgid "%(name)s archivé. Son historique reste consultable."
+msgstr "%(name)s gearchiveerd. De geschiedenis blijft raadpleegbaar."
+
+#: inventory/views.py:45
+#, python-format
+msgid "%(name)s réactivé."
+msgstr "%(name)s opnieuw geactiveerd."
+
+#: inventory/views.py:126
 msgid "Client créé avec succès."
 msgstr "Klant aangemaakt."
 
-#: inventory/views.py:85
+#: inventory/views.py:141
 msgid "Informations mises à jour."
 msgstr "Gegevens bijgewerkt."
 
-#: inventory/views.py:89
+#: inventory/views.py:145
 msgid "Modifier Client"
 msgstr "Klant wijzigen"
 
-#: inventory/views.py:153
+#: inventory/views.py:210
 msgid "Un lieu se crée depuis la fiche de son client."
 msgstr "Een locatie wordt aangemaakt vanuit de fiche van de klant."
 
-#: inventory/views.py:160
+#: inventory/views.py:213
+msgid "Ce client est archivé : réactivez-le avant d'y ajouter un lieu."
+msgstr ""
+"Deze klant is gearchiveerd: heractiveer de klant voordat u een locatie "
+"toevoegt."
+
+#: inventory/views.py:220
 msgid "Lieu créé avec succès."
 msgstr "Locatie aangemaakt."
 
-#: inventory/views.py:176
+#: inventory/views.py:236
 msgid "Informations du lieu mises à jour."
 msgstr "Gegevens van de locatie bijgewerkt."
 
-#: inventory/views.py:181
+#: inventory/views.py:241
 msgid "Modifier le lieu"
 msgstr "Locatie wijzigen"
 
-#: inventory/views.py:238
+#: inventory/views.py:299
 msgid "Un équipement se crée depuis la fiche de son lieu."
 msgstr "Een toestel wordt aangemaakt vanuit de fiche van de locatie."
 
-#: inventory/views.py:245
+#: inventory/views.py:302
+msgid "Ce lieu est archivé : réactivez-le avant d'y ajouter un appareil."
+msgstr ""
+"Deze locatie is gearchiveerd: heractiveer ze voordat u een toestel toevoegt."
+
+#: inventory/views.py:309
 msgid "Équipement créé avec succès."
 msgstr "Toestel aangemaakt."
 
-#: inventory/views.py:248
+#: inventory/views.py:312
 msgid "Nouvel Équipement"
 msgstr "Nieuw toestel"
 
-#: inventory/views.py:279
+#: inventory/views.py:343
 msgid "Champ ajouté."
 msgstr "Veld toegevoegd."
 
@@ -926,7 +1103,8 @@ msgstr "De Marketplace is onbereikbaar."
 
 #: licensing/services.py:148
 msgid "Installation non reconnue par le Portail. Contactez le support."
-msgstr "Installatie niet herkend door het Portaal. Neem contact op met de support."
+msgstr ""
+"Installatie niet herkend door het Portaal. Neem contact op met de support."
 
 #: licensing/services.py:150
 msgid "Trop de synchronisations : réessayez dans quelques minutes."
@@ -950,7 +1128,8 @@ msgstr "De module '%(slug)s' is al geïnstalleerd en actief."
 #, python-format
 msgid ""
 "Module '%(name)s' activé et installé. Rechargement de l'application en cours…"
-msgstr "Module '%(name)s' geactiveerd en geïnstalleerd. De applicatie wordt herladen…"
+msgstr ""
+"Module '%(name)s' geactiveerd en geïnstalleerd. De applicatie wordt herladen…"
 
 #: licensing/templates/licensing/plugin_list.html:4
 #: system/templates/base.html:170
@@ -1008,6 +1187,14 @@ msgstr "Versie"
 msgid "Désactiver et Supprimer"
 msgstr "Deactiveren en verwijderen"
 
+#: licensing/templates/licensing/plugin_list.html:108
+#: maintenance/templates/maintenance/technician_detail.html:27
+#: maintenance/templates/maintenance/technician_detail.html:157
+#: maintenance/templates/maintenance/technician_list.html:77
+#: technician/templates/technician/profile.html:15
+msgid "Inactif"
+msgstr "Inactief"
+
 #: licensing/templates/licensing/plugin_list.html:119
 msgid "Aucun module premium activé sur cette instance."
 msgstr "Geen premiummodule geactiveerd op deze installatie."
@@ -1036,72 +1223,103 @@ msgstr "Weet u zeker dat u deze module wilt verwijderen:"
 msgid "Cette action supprimera le package Python."
 msgstr "Deze actie verwijdert het Python-pakket."
 
-#: licensing/views.py:83
+#: licensing/views.py:82
 msgid "Une erreur est survenue lors de l'activation."
 msgstr "Er is een fout opgetreden bij het activeren."
 
-#: licensing/views.py:85
+#: licensing/views.py:84
 msgid "Veuillez saisir une clé de licence."
 msgstr "Voer een licentiesleutel in."
 
-#: licensing/views.py:269
+#: licensing/views.py:279
 #, python-format
 msgid "Synchronisation réussie. %(count)s mise(s) à jour disponible(s) !"
 msgstr "Synchronisatie geslaagd. %(count)s update(s) beschikbaar!"
 
-#: licensing/views.py:271
+#: licensing/views.py:281
 msgid "Votre système est à jour."
 msgstr "Uw systeem is up-to-date."
 
-#: licensing/views.py:273
+#: licensing/views.py:283
 #, python-format
 msgid "Échec de la synchronisation : %(error)s"
 msgstr "Synchronisatie mislukt: %(error)s"
 
-#: maintenance/forms.py:45
+#: maintenance/forms.py:47
 msgid "Filtrer par Client"
 msgstr "Filteren op klant"
 
-#: maintenance/forms.py:51
+#: maintenance/forms.py:53
 msgid "Filtrer par lieu"
 msgstr "Filteren op locatie"
 
-#: maintenance/forms.py:57
+#: maintenance/forms.py:59
 msgid "1 heure"
 msgstr "1 uur"
 
-#: maintenance/forms.py:59
+#: maintenance/forms.py:61
 msgid "2 heures"
 msgstr "2 uur"
 
-#: maintenance/forms.py:60
+#: maintenance/forms.py:62
 msgid "3 heures"
 msgstr "3 uur"
 
-#: maintenance/forms.py:61
+#: maintenance/forms.py:63
 msgid "4 heures"
 msgstr "4 uur"
 
+#: maintenance/forms.py:64
+msgid "5 heures"
+msgstr "5 uur"
+
 #: maintenance/forms.py:65
-#: maintenance/templates/maintenance/ticket_form.html:144
+msgid "6 heures"
+msgstr "6 uur"
+
+#: maintenance/forms.py:66
+msgid "7 heures"
+msgstr "7 uur"
+
+#: maintenance/forms.py:67
+msgid "8 heures"
+msgstr "8 uur"
+
+#: maintenance/forms.py:68
+msgid "9 heures"
+msgstr "9 uur"
+
+#: maintenance/forms.py:69
+msgid "10 heures"
+msgstr "10 uur"
+
+#: maintenance/forms.py:73
+#: maintenance/templates/maintenance/ticket_form.html:152
 msgid "Date de l'intervention"
 msgstr "Datum van de interventie"
 
-#: maintenance/forms.py:72
-#: maintenance/templates/maintenance/ticket_form.html:149
+#: maintenance/forms.py:80
+#: maintenance/templates/maintenance/ticket_form.html:157
 msgid "Heure de début"
 msgstr "Starttijd"
 
-#: maintenance/forms.py:77
+#: maintenance/forms.py:85
 msgid "Durée estimée"
 msgstr "Geschatte duur"
 
-#: maintenance/forms.py:122
-#: maintenance/templates/maintenance/ticket_form.html:258
+#: maintenance/forms.py:96 maintenance/models.py:82
+#: maintenance/templates/maintenance/_team_sessions.html:5
+#: maintenance/templates/maintenance/ticket_form.html:142
+#: technician/templates/technician/ticket_detail.html:130
+msgid "Équipe"
+msgstr "Team"
+
+#: maintenance/forms.py:154
+#: maintenance/templates/maintenance/ticket_form.html:284
 msgid "--- Choisir un équipement ---"
 msgstr "--- Kies een toestel ---"
 
-#: maintenance/forms.py:197
+#: maintenance/forms.py:249
 #, python-format
 msgid ""
 "Urgence placée en chevauchement : %(conflict)s Les créneaux prévus ne "
@@ -1111,205 +1329,405 @@ msgstr ""
 "tijdsloten blijven ongewijzigd; de werkelijke verschuiving blijkt uit de "
 "werkelijke tijden."
 
-#: maintenance/forms.py:206
+#: maintenance/forms.py:259
 msgid "Conflit de planning"
 msgstr "Planningsconflict"
 
-#: maintenance/forms.py:225
+#: maintenance/forms.py:283
 msgid "Spécialités (séparées par des virgules)"
 msgstr "Specialisaties (gescheiden door komma's)"
 
-#: maintenance/forms.py:227
+#: maintenance/forms.py:285
 msgid "Ex: Electrique, Hydraulique, Froid"
 msgstr "Bv.: Elektriciteit, Hydraulica, Koeling"
 
-#: maintenance/models.py:37
+#: maintenance/models.py:40
 msgid "Liste des compétences (ex: Electrique, Hydraulique)"
 msgstr "Lijst van vaardigheden (bv. Elektriciteit, Hydraulica)"
 
-#: maintenance/models.py:37
+#: maintenance/models.py:40
 #: maintenance/templates/maintenance/technician_list.html:36
 #: technician/templates/technician/profile.html:35
 msgid "Spécialités"
 msgstr "Specialisaties"
 
-#: maintenance/models.py:45 system/templates/base.html:91
+#: maintenance/models.py:48 system/templates/base.html:91
 msgid "Techniciens"
 msgstr "Technici"
 
-#: maintenance/models.py:58
-#: maintenance/templates/maintenance/ticket_form.html:118
+#: maintenance/models.py:66
+#: maintenance/templates/maintenance/ticket_form.html:188
 msgid "En attente"
 msgstr "In afwachting"
 
-#: maintenance/models.py:59
+#: maintenance/models.py:67
 #: maintenance/templates/maintenance/_planning_legend.html:15
 msgid "Planifié"
 msgstr "Gepland"
 
-#: maintenance/models.py:60
+#: maintenance/models.py:68
 #: maintenance/templates/maintenance/_planning_legend.html:16
 #: maintenance/templates/maintenance/ticket_list.html:17
 #: technician/templates/technician/profile.html:26
 msgid "En cours"
 msgstr "Bezig"
 
-#: maintenance/models.py:61
+#: maintenance/models.py:69
 #: maintenance/templates/maintenance/_planning_legend.html:18
 msgid "À replanifier"
 msgstr "Opnieuw te plannen"
 
-#: maintenance/models.py:63
+#: maintenance/models.py:71
 msgid "Annulé"
 msgstr "Geannuleerd"
 
-#: maintenance/models.py:67
+#: maintenance/models.py:75
 msgid "Maintenance Préventive"
 msgstr "Preventief onderhoud"
 
-#: maintenance/models.py:68
+#: maintenance/models.py:76
 #: maintenance/templates/maintenance/_planning_legend.html:10
 msgid "Dépannage / Réparation"
 msgstr "Panne / Herstelling"
 
-#: maintenance/models.py:74
+#: maintenance/models.py:81
+msgid "Individuelle"
+msgstr "Individueel"
+
+#: maintenance/models.py:88
+msgid "Type de ticket"
+msgstr "Tickettype"
+
+#: maintenance/models.py:90
 msgid "Type d'intervention"
 msgstr "Type interventie"
 
-#: maintenance/models.py:77
+#: maintenance/models.py:93
 msgid "Début prévu"
 msgstr "Geplande start"
 
-#: maintenance/models.py:78
+#: maintenance/models.py:94
 msgid "Fin prévue"
 msgstr "Gepland einde"
 
-#: maintenance/models.py:81
-#: technician/templates/technician/ticket_detail.html:125
+#: maintenance/models.py:97
+#: technician/templates/technician/ticket_detail.html:265
 msgid "Début réel"
 msgstr "Werkelijke start"
 
-#: maintenance/models.py:82
-#: technician/templates/technician/ticket_detail.html:131
+#: maintenance/models.py:98
+#: technician/templates/technician/ticket_detail.html:271
 msgid "Fin réelle"
 msgstr "Werkelijk einde"
 
-#: maintenance/models.py:85
+#: maintenance/models.py:101 maintenance/models.py:255
 msgid "Latitude de début"
 msgstr "Breedtegraad bij start"
 
-#: maintenance/models.py:86
+#: maintenance/models.py:102 maintenance/models.py:256
 msgid "Longitude de début"
 msgstr "Lengtegraad bij start"
 
-#: maintenance/models.py:89
+#: maintenance/models.py:105
 msgid "Description du problème / travail"
 msgstr "Beschrijving van het probleem / werk"
 
-#: maintenance/models.py:90
-#: maintenance/templates/maintenance/ticket_detail.html:253
-#: technician/templates/technician/ticket_detail.html:252
+#: maintenance/models.py:106
+#: maintenance/templates/maintenance/_team_sessions.html:57
+#: maintenance/templates/maintenance/ticket_detail.html:266
+#: technician/templates/technician/ticket_detail.html:392
 msgid "Rapport d'intervention"
 msgstr "Interventieverslag"
 
-#: maintenance/models.py:93
+#: maintenance/models.py:109
 msgid "Événement calendrier"
 msgstr "Kalenderafspraak"
 
-#: maintenance/models.py:96
+#: maintenance/models.py:112
 msgid "Date de mise à jour"
 msgstr "Datum van bijwerking"
 
-#: maintenance/models.py:104
+#: maintenance/models.py:120
 msgid "La date de fin prévue doit être postérieure à la date de début prévue."
 msgstr "Het geplande einde moet na de geplande start liggen."
 
-#: maintenance/models.py:108
+#: maintenance/models.py:124
 msgid "La date de fin réelle doit être postérieure à la date de début réelle."
 msgstr "Het werkelijke einde moet na de werkelijke start liggen."
 
-#: maintenance/models.py:130
+#: maintenance/models.py:167
 msgid "Ticket de Maintenance"
 msgstr "Onderhoudsticket"
 
-#: maintenance/models.py:131
+#: maintenance/models.py:168
 msgid "Tickets de Maintenance"
 msgstr "Onderhoudstickets"
 
-#: maintenance/models.py:154
-#: maintenance/templates/maintenance/ticket_detail.html:333
+#: maintenance/models.py:191
+#: maintenance/templates/maintenance/ticket_detail.html:346
 msgid "Avant intervention"
 msgstr "Voor de interventie"
 
-#: maintenance/models.py:155
-#: maintenance/templates/maintenance/ticket_detail.html:334
+#: maintenance/models.py:192
+#: maintenance/templates/maintenance/ticket_detail.html:347
 msgid "Pendant intervention"
 msgstr "Tijdens de interventie"
 
-#: maintenance/models.py:156
-#: maintenance/templates/maintenance/ticket_detail.html:335
+#: maintenance/models.py:193
+#: maintenance/templates/maintenance/ticket_detail.html:348
 msgid "Après intervention"
 msgstr "Na de interventie"
 
-#: maintenance/models.py:163
+#: maintenance/models.py:200 maintenance/models.py:229
+#: maintenance/models.py:279
 #: maintenance/templates/maintenance/ticket_detail.html:4
 #: maintenance/templates/maintenance/ticket_detail.html:5
-#: maintenance/templates/maintenance/ticket_detail.html:150
+#: maintenance/templates/maintenance/ticket_detail.html:152
 msgid "Intervention"
 msgstr "Interventie"
 
-#: maintenance/models.py:165
+#: maintenance/models.py:202
 msgid "Photo"
 msgstr "Foto"
 
-#: maintenance/models.py:166
-#: maintenance/templates/maintenance/ticket_detail.html:339
+#: maintenance/models.py:203
+#: maintenance/templates/maintenance/ticket_detail.html:352
 msgid "Légende"
 msgstr "Bijschrift"
 
-#: maintenance/models.py:167
-#: maintenance/templates/maintenance/ticket_detail.html:331
+#: maintenance/models.py:204
+#: maintenance/templates/maintenance/ticket_detail.html:344
 msgid "Moment"
 msgstr "Moment"
 
-#: maintenance/models.py:173
+#: maintenance/models.py:210
 msgid "Ajoutée par"
 msgstr "Toegevoegd door"
 
-#: maintenance/models.py:175
+#: maintenance/models.py:212
 msgid "Date d'ajout"
 msgstr "Datum toegevoegd"
 
-#: maintenance/models.py:181
+#: maintenance/models.py:218
 msgid "Photo d'intervention"
 msgstr "Interventiefoto"
 
-#: maintenance/models.py:182
+#: maintenance/models.py:219
 msgid "Photos d'intervention"
 msgstr "Interventiefoto's"
 
-#: maintenance/services.py:193
+#: maintenance/models.py:231
+msgid "Arrêt de la session"
+msgstr "Einde van de sessie"
+
+#: maintenance/models.py:237
+msgid "Membre de l'équipe"
+msgstr "Teamlid"
+
+#: maintenance/models.py:238
+msgid "Membres de l'équipe"
+msgstr "Teamleden"
+
+#: maintenance/models.py:250
+msgid "Membre"
+msgstr "Lid"
+
+#: maintenance/models.py:251
+msgid "Début"
+msgstr "Begin"
+
+#: maintenance/models.py:252
+msgid "Fin"
+msgstr "Einde"
+
+#: maintenance/models.py:253
+msgid "Début déclaré"
+msgstr "Begin opgegeven"
+
+#: maintenance/models.py:254
+msgid "Fin déclarée"
+msgstr "Einde opgegeven"
+
+#: maintenance/models.py:258
+msgid "Début enregistré le"
+msgstr "Begin geregistreerd op"
+
+#: maintenance/models.py:259
+msgid "Fin enregistrée le"
+msgstr "Einde geregistreerd op"
+
+#: maintenance/models.py:262
+msgid "Fin saisie par"
+msgstr "Einde ingevoerd door"
+
+#: maintenance/models.py:266
+msgid "Période de travail"
+msgstr "Werkperiode"
+
+#: maintenance/models.py:267
+msgid "Périodes de travail"
+msgstr "Werkperiodes"
+
+#: maintenance/models.py:282
+msgid "Auteur"
+msgstr "Auteur"
+
+#: maintenance/models.py:284
+msgid "Commentaire"
+msgstr "Opmerking"
+
+#: maintenance/models.py:288
+msgid "Commentaire d'intervention"
+msgstr "Interventieopmerking"
+
+#: maintenance/models.py:289
+msgid "Commentaires d'intervention"
+msgstr "Interventieopmerkingen"
+
+#: maintenance/services.py:226
 #, python-format
 msgid "le %(day)s de %(start)s à %(end)s"
 msgstr "op %(day)s van %(start)s tot %(end)s"
 
-#: maintenance/services.py:196
+#: maintenance/services.py:229
 #, python-format
 msgid "du %(start)s au %(end)s"
 msgstr "van %(start)s tot %(end)s"
 
-#: maintenance/services.py:198
+#: maintenance/services.py:231
 #, python-format
 msgid ""
 "%(technician)s est déjà affecté à l'intervention #%(id)s (%(place)s) "
 "%(when)s."
 msgstr ""
-"%(technician)s is al toegewezen aan interventie #%(id)s (%(place)s) "
-"%(when)s."
+"%(technician)s is al toegewezen aan interventie #%(id)s (%(place)s) %(when)s."
+
+#: maintenance/team.py:91
+msgid "L'heure indiquée est dans le futur."
+msgstr "Het opgegeven tijdstip ligt in de toekomst."
+
+#: maintenance/team.py:93
+msgid "L'heure indiquée date de plus de 7 jours."
+msgstr "Het opgegeven tijdstip is meer dan 7 dagen oud."
+
+#: maintenance/team.py:95 maintenance/team.py:261
+#, python-format
+msgid "L'heure indiquée doit être après %(time)s."
+msgstr "Het opgegeven tijdstip moet na %(time)s liggen."
+
+#: maintenance/team.py:133
+msgid "Vous ne faites pas partie de l'équipe de cette intervention."
+msgstr "U maakt geen deel uit van het team van deze interventie."
+
+#: maintenance/team.py:135 technician/views.py:300
+msgid "Cette intervention ne peut pas être démarrée."
+msgstr "Deze interventie kan niet worden gestart."
+
+#: maintenance/team.py:138
+msgid "Votre session est déjà démarrée."
+msgstr "Uw sessie is al gestart."
+
+#: maintenance/team.py:141
+#, python-format
+msgid ""
+"Votre session de l'intervention #%(id)s est encore en cours : mettez-la en "
+"pause ou arrêtez-la d'abord."
+msgstr ""
+"Uw sessie van interventie #%(id)s loopt nog: pauzeer of stop ze eerst."
+
+#: maintenance/team.py:187 maintenance/team.py:203 technician/views.py:397
+msgid "Votre session n'est pas en cours."
+msgstr "Uw sessie is niet bezig."
+
+#: maintenance/team.py:222
+msgid "Résultat de clôture inconnu."
+msgstr "Onbekend afsluitresultaat."
+
+#: maintenance/team.py:225 technician/views.py:335 technician/views.py:409
+msgid "Le rapport d'intervention est obligatoire pour clôturer."
+msgstr "Het interventieverslag is verplicht om af te sluiten."
+
+#: maintenance/team.py:229 technician/views.py:323
+msgid "Cette intervention n'est pas en cours."
+msgstr "Deze interventie is niet bezig."
+
+#: maintenance/team.py:232
+#, python-format
+msgid "Clôture impossible : %(names)s n'a pas encore arrêté sa session."
+msgstr "Afsluiten onmogelijk: %(names)s heeft de sessie nog niet gestopt."
+
+#: maintenance/team.py:251
+msgid "Indiquez l'heure de départ."
+msgstr "Geef het vertrekuur op."
+
+#: maintenance/team.py:256
+msgid "Ce technicien n'a pas de session en cours."
+msgstr "Deze technicus heeft geen lopende sessie."
 
 #: maintenance/templates/maintenance/_planning_legend.html:9
 msgid "Maintenance préventive"
 msgstr "Preventief onderhoud"
+
+#: maintenance/templates/maintenance/_team_sessions.html:15
+#, python-format
+msgid "Retard %(minutes)s min"
+msgstr "Vertraging %(minutes)s min"
+
+#: maintenance/templates/maintenance/_team_sessions.html:26
+#: maintenance/templates/maintenance/_team_sessions.html:28
+#, python-format
+msgid "Saisi le %(at)s"
+msgstr "Ingevoerd op %(at)s"
+
+#: maintenance/templates/maintenance/_team_sessions.html:26
+#: maintenance/templates/maintenance/_team_sessions.html:28
+#: technician/templates/technician/ticket_detail.html:144
+#: technician/templates/technician/ticket_detail.html:145
+msgid "déclaré"
+msgstr "opgegeven"
+
+#: maintenance/templates/maintenance/_team_sessions.html:28
+msgid "en cours"
+msgstr "bezig"
+
+#: maintenance/templates/maintenance/_team_sessions.html:34
+msgid "Oubli d'arrêt : déclarer son heure de départ"
+msgstr "Vergeten te stoppen: vertrekuur opgeven"
+
+#: maintenance/templates/maintenance/_team_sessions.html:40
+msgid "Déclarer"
+msgstr "Opgeven"
+
+#: maintenance/templates/maintenance/_team_sessions.html:48
+msgid ""
+"Aucun technicien dans l'équipe : choisissez l'équipe dans « Modifier la "
+"planification »."
+msgstr ""
+"Geen technici in het team: kies het team via « Planning wijzigen »."
+
+#: maintenance/templates/maintenance/_team_sessions.html:56
+msgid "Toute l'équipe a arrêté sa session : l'intervention attend sa clôture."
+msgstr "Het hele team heeft zijn sessie gestopt: de interventie wacht op afsluiting."
+
+#: maintenance/templates/maintenance/_team_sessions.html:59
+#: technician/templates/technician/intervention_report.html:49
+#: technician/templates/technician/team_stop.html:69
+msgid "Intervention terminée"
+msgstr "Interventie afgerond"
+
+#: maintenance/templates/maintenance/_team_sessions.html:60
+#: technician/templates/technician/intervention_report.html:54
+#: technician/templates/technician/team_stop.html:74
+msgid "À replanifier (travaux incomplets)"
+msgstr "Opnieuw te plannen (werken onvolledig)"
+
+#: maintenance/templates/maintenance/_team_sessions.html:61
+msgid "Clôturer"
+msgstr "Afsluiten"
+
+#: maintenance/templates/maintenance/_team_sessions.html:67
+msgid "Commentaires"
+msgstr "Opmerkingen"
 
 #: maintenance/templates/maintenance/_ticket_table.html:8
 msgid "Équipement / Client"
@@ -1327,32 +1745,36 @@ msgstr "Geplande datum"
 msgid "Motif"
 msgstr "Reden"
 
-#: maintenance/templates/maintenance/_ticket_table.html:58
+#: maintenance/templates/maintenance/_ticket_table.html:41
+msgid "Équipe à choisir"
+msgstr "Team te kiezen"
+
+#: maintenance/templates/maintenance/_ticket_table.html:71
 msgid "EN DIRECT depuis"
 msgstr "LIVE sinds"
 
-#: maintenance/templates/maintenance/_ticket_table.html:59
-#: maintenance/templates/maintenance/_ticket_table.html:64
+#: maintenance/templates/maintenance/_ticket_table.html:72
+#: maintenance/templates/maintenance/_ticket_table.html:77
 msgid "Prévu"
 msgstr "Gepland"
 
-#: maintenance/templates/maintenance/_ticket_table.html:62
+#: maintenance/templates/maintenance/_ticket_table.html:75
 msgid "Réalisé le"
 msgstr "Uitgevoerd op"
 
-#: maintenance/templates/maintenance/_ticket_table.html:80
+#: maintenance/templates/maintenance/_ticket_table.html:93
 msgid "Suite de l'intervention"
 msgstr "Vervolg van interventie"
 
-#: maintenance/templates/maintenance/_ticket_table.html:82
+#: maintenance/templates/maintenance/_ticket_table.html:95
 msgid "Non attribué"
 msgstr "Niet toegewezen"
 
-#: maintenance/templates/maintenance/_ticket_table.html:84
+#: maintenance/templates/maintenance/_ticket_table.html:97
 msgid "Créneau dépassé, non démarrée"
 msgstr "Tijdslot verstreken, niet gestart"
 
-#: maintenance/templates/maintenance/_ticket_table.html:99
+#: maintenance/templates/maintenance/_ticket_table.html:112
 msgid "Aucun ticket trouvé"
 msgstr "Geen tickets gevonden"
 
@@ -1458,7 +1880,7 @@ msgid "Si inactif, il n'apparaîtra plus dans les choix de planification."
 msgstr "Indien inactief, verschijnt hij niet meer in de planningskeuzes."
 
 #: maintenance/templates/maintenance/technician_detail.html:169
-#: maintenance/templates/maintenance/ticket_form.html:171
+#: maintenance/templates/maintenance/ticket_form.html:200
 #: system/templates/system/config_detail.html:128
 msgid "Enregistrer les modifications"
 msgstr "Wijzigingen opslaan"
@@ -1515,7 +1937,7 @@ msgstr ""
 "planning van de technicus."
 
 #: maintenance/templates/maintenance/ticket_cancel.html:37
-#: maintenance/templates/maintenance/ticket_detail.html:40
+#: maintenance/templates/maintenance/ticket_detail.html:42
 msgid "Annuler le ticket"
 msgstr "Ticket annuleren"
 
@@ -1527,263 +1949,256 @@ msgstr ""
 "Weet u zeker dat u deze interventie definitief wilt verwijderen? Deze actie "
 "kan niet ongedaan worden gemaakt."
 
-#: maintenance/templates/maintenance/ticket_detail.html:27
+#: maintenance/templates/maintenance/ticket_detail.html:28
 msgid "Supprimer"
 msgstr "Verwijderen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:34
+#: maintenance/templates/maintenance/ticket_detail.html:36
 msgid "Modifier la description"
 msgstr "Beschrijving wijzigen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:34
+#: maintenance/templates/maintenance/ticket_detail.html:36
 msgid "Modifier la planification"
 msgstr "Planning wijzigen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:46
-#: maintenance/templates/maintenance/ticket_form.html:171
+#: maintenance/templates/maintenance/ticket_detail.html:48
+#: maintenance/templates/maintenance/ticket_form.html:200
 msgid "Réassigner"
 msgstr "Opnieuw toewijzen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:49
+#: maintenance/templates/maintenance/ticket_detail.html:51
 msgid "Ouvre la boîte d'impression : choisissez « Enregistrer au format PDF »"
 msgstr "Opent het afdrukvenster: kies « Opslaan als PDF »"
 
-#: maintenance/templates/maintenance/ticket_detail.html:51
+#: maintenance/templates/maintenance/ticket_detail.html:53
 msgid "Exporter PDF"
 msgstr "PDF exporteren"
 
-#: maintenance/templates/maintenance/ticket_detail.html:71
-#: maintenance/templates/maintenance/ticket_form.html:27
+#: maintenance/templates/maintenance/ticket_detail.html:73
+#: maintenance/templates/maintenance/ticket_form.html:18
 msgid "Début Réel (Terrain)"
 msgstr "Werkelijke start (terrein)"
 
-#: maintenance/templates/maintenance/ticket_detail.html:76
-#: maintenance/templates/maintenance/ticket_form.html:32
+#: maintenance/templates/maintenance/ticket_detail.html:78
+#: maintenance/templates/maintenance/ticket_form.html:23
 msgid "Fin Réelle (Terrain)"
 msgstr "Werkelijk einde (terrein)"
 
-#: maintenance/templates/maintenance/ticket_detail.html:77
-#: maintenance/templates/maintenance/ticket_form.html:33
+#: maintenance/templates/maintenance/ticket_detail.html:79
+#: maintenance/templates/maintenance/ticket_form.html:24
 msgid "En cours..."
 msgstr "Bezig..."
 
-#: maintenance/templates/maintenance/ticket_detail.html:84
+#: maintenance/templates/maintenance/ticket_detail.html:86
 msgid "Clôturée : travail non effectué, à replanifier"
 msgstr "Afgesloten: werk niet uitgevoerd, opnieuw te plannen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:84
+#: maintenance/templates/maintenance/ticket_detail.html:86
 msgid "Travail en cours"
 msgstr "Werk bezig"
 
-#: maintenance/templates/maintenance/ticket_detail.html:84
+#: maintenance/templates/maintenance/ticket_detail.html:86
 msgid "Intervention Clôturée"
 msgstr "Interventie afgesloten"
 
-#: maintenance/templates/maintenance/ticket_detail.html:87
+#: maintenance/templates/maintenance/ticket_detail.html:89
 msgid "Ticket de suite"
 msgstr "Vervolgticket"
 
-#: maintenance/templates/maintenance/ticket_detail.html:101
+#: maintenance/templates/maintenance/ticket_detail.html:103
 msgid "Informations Client & Lieu"
 msgstr "Gegevens klant & locatie"
 
-#: maintenance/templates/maintenance/ticket_detail.html:119
+#: maintenance/templates/maintenance/ticket_detail.html:121
 msgid "Détails Équipement"
 msgstr "Gegevens toestel"
 
-#: maintenance/templates/maintenance/ticket_detail.html:123
+#: maintenance/templates/maintenance/ticket_detail.html:125
 msgid "Modèle / Nom"
 msgstr "Model / Naam"
 
-#: maintenance/templates/maintenance/ticket_detail.html:137
+#: maintenance/templates/maintenance/ticket_detail.html:139
+#: maintenance/templates/maintenance/ticket_form.html:114
 msgid "Voir la fiche de l'équipement"
 msgstr "Fiche van het toestel bekijken"
 
-#: maintenance/templates/maintenance/ticket_detail.html:154
+#: maintenance/templates/maintenance/ticket_detail.html:156
 msgid "Rapport"
 msgstr "Verslag"
 
-#: maintenance/templates/maintenance/ticket_detail.html:158
-#: technician/templates/technician/ticket_detail.html:154
+#: maintenance/templates/maintenance/ticket_detail.html:160
+#: technician/templates/technician/ticket_detail.html:294
 msgid "Photos"
 msgstr "Foto's"
 
-#: maintenance/templates/maintenance/ticket_detail.html:162
+#: maintenance/templates/maintenance/ticket_detail.html:164
 #: technician/templates/technician/base_technician.html:61
-#: technician/templates/technician/history.html:6 technician/views.py:139
+#: technician/templates/technician/history.html:6 technician/views.py:147
 msgid "Historique"
 msgstr "Geschiedenis"
 
-#: maintenance/templates/maintenance/ticket_detail.html:171
+#: maintenance/templates/maintenance/ticket_detail.html:173
 msgid "Détails de la Planification"
 msgstr "Planningsgegevens"
 
-#: maintenance/templates/maintenance/ticket_detail.html:177
-#: maintenance/templates/maintenance/ticket_form.html:106
+#: maintenance/templates/maintenance/ticket_detail.html:180
+#: technician/templates/technician/team_stop.html:13
+msgid "Intervention d'équipe"
+msgstr "Teaminterventie"
+
+#: maintenance/templates/maintenance/ticket_detail.html:181
+#, python-format
+msgid "%(counter)s technicien"
+msgid_plural "%(counter)s techniciens"
+msgstr[0] "%(counter)s technicus"
+msgstr[1] "%(counter)s technici"
+
+#: maintenance/templates/maintenance/ticket_detail.html:185
+#: maintenance/templates/maintenance/ticket_form.html:138
 msgid "Technicien assigné"
 msgstr "Toegewezen technicus"
 
-#: maintenance/templates/maintenance/ticket_detail.html:191
-#: technician/templates/technician/ticket_detail.html:43
+#: maintenance/templates/maintenance/ticket_detail.html:200
+#: technician/templates/technician/ticket_detail.html:82
 msgid "Statut actuel"
 msgstr "Huidige status"
 
-#: maintenance/templates/maintenance/ticket_detail.html:199
-#: technician/templates/technician/ticket_detail.html:69
+#: maintenance/templates/maintenance/ticket_detail.html:208
+#: technician/templates/technician/ticket_detail.html:108
 msgid "Horaire prévu"
 msgstr "Gepland tijdstip"
 
-#: maintenance/templates/maintenance/ticket_detail.html:208
+#: maintenance/templates/maintenance/ticket_detail.html:221
 msgid "Consignes & Description"
 msgstr "Instructies & beschrijving"
 
-#: maintenance/templates/maintenance/ticket_detail.html:213
+#: maintenance/templates/maintenance/ticket_detail.html:226
 msgid "Aucune consigne spécifique n'a été renseignée pour cette intervention."
 msgstr "Er zijn geen specifieke instructies opgegeven voor deze interventie."
 
-#: maintenance/templates/maintenance/ticket_detail.html:227
+#: maintenance/templates/maintenance/ticket_detail.html:240
 msgid "Durée planifiée"
 msgstr "Geplande duur"
 
-#: maintenance/templates/maintenance/ticket_detail.html:231
+#: maintenance/templates/maintenance/ticket_detail.html:244
 msgid "Durée réelle"
 msgstr "Werkelijke duur"
 
-#: maintenance/templates/maintenance/ticket_detail.html:233
+#: maintenance/templates/maintenance/ticket_detail.html:246
 msgid "En cours…"
 msgstr "Bezig…"
 
-#: maintenance/templates/maintenance/ticket_detail.html:240
+#: maintenance/templates/maintenance/ticket_detail.html:253
 msgid "Écart / planning"
 msgstr "Afwijking / planning"
 
-#: maintenance/templates/maintenance/ticket_detail.html:263
+#: maintenance/templates/maintenance/ticket_detail.html:276
 msgid "Aucun rapport n'a été saisi lors de la clôture de cette intervention."
 msgstr "Er werd geen verslag ingevoerd bij het afsluiten van deze interventie."
 
-#: maintenance/templates/maintenance/ticket_detail.html:265
+#: maintenance/templates/maintenance/ticket_detail.html:278
 msgid ""
 "Le rapport sera renseigné par le technicien à la clôture de l'intervention."
 msgstr ""
 "Het verslag wordt door de technicus ingevuld bij het afsluiten van de "
 "interventie."
 
-#: maintenance/templates/maintenance/ticket_detail.html:273
-#: technician/templates/technician/ticket_detail.html:256
+#: maintenance/templates/maintenance/ticket_detail.html:286
+#: technician/templates/technician/ticket_detail.html:396
 #, python-format
 msgid "Clôturé le %(day)s à %(time)s"
 msgstr "Afgesloten op %(day)s om %(time)s"
 
-#: maintenance/templates/maintenance/ticket_detail.html:286
+#: maintenance/templates/maintenance/ticket_detail.html:299
 msgid "Photos de l'intervention"
 msgstr "Foto's van de interventie"
 
-#: maintenance/templates/maintenance/ticket_detail.html:299
-#: technician/templates/technician/ticket_detail.html:164
+#: maintenance/templates/maintenance/ticket_detail.html:312
+#: technician/templates/technician/ticket_detail.html:304
 msgid "Supprimer cette photo ?"
 msgstr "Deze foto verwijderen?"
 
-#: maintenance/templates/maintenance/ticket_detail.html:317
+#: maintenance/templates/maintenance/ticket_detail.html:330
 msgid "Aucune photo n'a encore été ajoutée à cette intervention."
 msgstr "Er werd nog geen foto toegevoegd aan deze interventie."
 
-#: maintenance/templates/maintenance/ticket_detail.html:326
+#: maintenance/templates/maintenance/ticket_detail.html:339
 msgid "Fichier"
 msgstr "Bestand"
 
-#: maintenance/templates/maintenance/ticket_detail.html:340
+#: maintenance/templates/maintenance/ticket_detail.html:353
 msgid "Optionnel"
 msgstr "Optioneel"
 
-#: maintenance/templates/maintenance/ticket_detail.html:345
+#: maintenance/templates/maintenance/ticket_detail.html:358
 msgid "Ajouter la photo"
 msgstr "Foto toevoegen"
 
-#: maintenance/templates/maintenance/ticket_detail.html:356
+#: maintenance/templates/maintenance/ticket_detail.html:369
 msgid "Chronologie de l'intervention"
 msgstr "Tijdlijn van de interventie"
 
-#: maintenance/templates/maintenance/ticket_detail.html:379
+#: maintenance/templates/maintenance/ticket_detail.html:392
 msgid "Aucun évènement enregistré."
 msgstr "Geen gebeurtenissen geregistreerd."
 
-#: maintenance/templates/maintenance/ticket_detail.html:384
+#: maintenance/templates/maintenance/ticket_detail.html:397
 msgid "Chronologie reconstituée à partir des horodatages de l'intervention."
 msgstr "Tijdlijn samengesteld op basis van de tijdstempels van de interventie."
 
-#: maintenance/templates/maintenance/ticket_detail.html:398
+#: maintenance/templates/maintenance/ticket_detail.html:411
 msgid "Cliquer n'importe où pour fermer"
 msgstr "Klik ergens om te sluiten"
 
-#: maintenance/templates/maintenance/ticket_form.html:15
-msgid "Cette intervention est clôturée et ne peut plus être modifiée."
-msgstr "Deze interventie is afgesloten en kan niet meer worden gewijzigd."
-
-#: maintenance/templates/maintenance/ticket_form.html:15
-msgid "Veuillez renseigner les informations de planification."
-msgstr "Vul de planningsgegevens in."
-
-#: maintenance/templates/maintenance/ticket_form.html:40
+#: maintenance/templates/maintenance/ticket_form.html:31
 msgid "Validé"
 msgstr "Gevalideerd"
 
-#: maintenance/templates/maintenance/ticket_form.html:40
+#: maintenance/templates/maintenance/ticket_form.html:31
 msgid "En direct"
 msgstr "Live"
 
-#: maintenance/templates/maintenance/ticket_form.html:61
+#: maintenance/templates/maintenance/ticket_form.html:50
 msgid "Sélection Rapide"
 msgstr "Snelle selectie"
 
-#: maintenance/templates/maintenance/ticket_form.html:67
+#: maintenance/templates/maintenance/ticket_form.html:56
 msgid "1. Choisir le Client"
 msgstr "1. Kies de klant"
 
-#: maintenance/templates/maintenance/ticket_form.html:71
+#: maintenance/templates/maintenance/ticket_form.html:60
 msgid "2. Choisir le lieu"
 msgstr "2. Kies de locatie"
 
-#: maintenance/templates/maintenance/ticket_form.html:75
-msgid "Ou Rechercher par Référence / Nom"
-msgstr "Of zoeken op referentie / naam"
-
-#: maintenance/templates/maintenance/ticket_form.html:77
-msgid "Ex: SN-12345, Ascenseur..."
-msgstr "Bv.: SN-12345, Lift..."
-
-#: maintenance/templates/maintenance/ticket_form.html:86
+#: maintenance/templates/maintenance/ticket_form.html:65
 msgid "Client & Lieu"
 msgstr "Klant & locatie"
 
-#: maintenance/templates/maintenance/ticket_form.html:96
+#: maintenance/templates/maintenance/ticket_form.html:93
 msgid "Identification"
 msgstr "Identificatie"
 
-#: maintenance/templates/maintenance/ticket_form.html:101
+#: maintenance/templates/maintenance/ticket_form.html:98
 msgid "Équipement sélectionné"
 msgstr "Geselecteerd toestel"
 
-#: maintenance/templates/maintenance/ticket_form.html:116
-msgid "Statut de l'intervention"
-msgstr "Status van de interventie"
+#: maintenance/templates/maintenance/ticket_form.html:110
+msgid "Dernière intervention"
+msgstr "Laatste interventie"
 
-#: maintenance/templates/maintenance/ticket_form.html:119
-msgid "Planifié dès qu'un technicien est assigné."
-msgstr "Gepland zodra een technicus is toegewezen."
-
-#: maintenance/templates/maintenance/ticket_form.html:127
-msgid "Travail à effectuer"
-msgstr "Uit te voeren werk"
-
-#: maintenance/templates/maintenance/ticket_form.html:139
+#: maintenance/templates/maintenance/ticket_form.html:126
 msgid "Planification"
 msgstr "Planning"
 
-#: maintenance/templates/maintenance/ticket_form.html:153
+#: maintenance/templates/maintenance/ticket_form.html:148
+msgid "Le planning affiché est celui du dernier technicien coché."
+msgstr "De getoonde planning is die van de laatst aangevinkte technicus."
+
+#: maintenance/templates/maintenance/ticket_form.html:161
 msgid "Durée prévue"
 msgstr "Geplande duur"
 
-#: maintenance/templates/maintenance/ticket_form.html:162
+#: maintenance/templates/maintenance/ticket_form.html:170
 msgid ""
 "La validation créera automatiquement un événement dans le calendrier partagé "
 "des techniciens."
@@ -1791,27 +2206,39 @@ msgstr ""
 "Bij het bevestigen wordt automatisch een afspraak aangemaakt in de gedeelde "
 "kalender van de technici."
 
-#: maintenance/templates/maintenance/ticket_form.html:171
+#: maintenance/templates/maintenance/ticket_form.html:178
+msgid "Travail à effectuer"
+msgstr "Uit te voeren werk"
+
+#: maintenance/templates/maintenance/ticket_form.html:186
+msgid "Statut de l'intervention"
+msgstr "Status van de interventie"
+
+#: maintenance/templates/maintenance/ticket_form.html:188
+msgid "Planifié dès qu'un technicien est assigné."
+msgstr "Gepland zodra een technicus is toegewezen."
+
+#: maintenance/templates/maintenance/ticket_form.html:200
 msgid "Ajouter le ticket"
 msgstr "Ticket toevoegen"
 
-#: maintenance/templates/maintenance/ticket_form.html:181
+#: maintenance/templates/maintenance/ticket_form.html:210
 msgid "INTERVENTION ARCHIVÉE"
 msgstr "INTERVENTIE GEARCHIVEERD"
 
-#: maintenance/templates/maintenance/ticket_form.html:184
+#: maintenance/templates/maintenance/ticket_form.html:213
 msgid "Retour à la liste"
 msgstr "Terug naar de lijst"
 
-#: maintenance/templates/maintenance/ticket_form.html:196
+#: maintenance/templates/maintenance/ticket_form.html:224
 msgid "Créneau libre chez ce technicien."
 msgstr "Vrij tijdslot bij deze technicus."
 
-#: maintenance/templates/maintenance/ticket_form.html:197
+#: maintenance/templates/maintenance/ticket_form.html:225
 msgid "Ce créneau chevauche une autre intervention de ce technicien."
 msgstr "Dit tijdslot overlapt met een andere interventie van deze technicus."
 
-#: maintenance/templates/maintenance/ticket_form.html:198
+#: maintenance/templates/maintenance/ticket_form.html:226
 msgid ""
 "Chevauchement autorisé pour une urgence : les deux interventions s’affichent "
 "côte à côte."
@@ -1819,19 +2246,19 @@ msgstr ""
 "Overlapping toegestaan voor een dringende interventie: beide interventies "
 "worden naast elkaar getoond."
 
-#: maintenance/templates/maintenance/ticket_form.html:199
+#: maintenance/templates/maintenance/ticket_form.html:227
 msgid "Journée complète : choisissez un autre jour."
 msgstr "Volle dag: kies een andere dag."
 
-#: maintenance/templates/maintenance/ticket_form.html:202
+#: maintenance/templates/maintenance/ticket_form.html:230
 msgid "Planning de"
 msgstr "Planning van"
 
-#: maintenance/templates/maintenance/ticket_form.html:207
+#: maintenance/templates/maintenance/ticket_form.html:235
 msgid "Placer en fin de journée"
 msgstr "Aan het einde van de dag plaatsen"
 
-#: maintenance/templates/maintenance/ticket_form.html:211
+#: maintenance/templates/maintenance/ticket_form.html:239
 msgid ""
 "Le créneau du ticket apparaît en vert s'il est libre, en rouge s'il "
 "chevauche une autre intervention. Cliquez sur un créneau libre pour y placer "
@@ -1841,13 +2268,9 @@ msgstr ""
 "rood als het met een andere interventie overlapt. Klik op een vrij tijdslot "
 "om het ticket daar te plaatsen."
 
-#: maintenance/templates/maintenance/ticket_form.html:242
+#: maintenance/templates/maintenance/ticket_form.html:268
 msgid "--- Choisir un lieu ---"
 msgstr "--- Kies een locatie ---"
-
-#: maintenance/templates/maintenance/ticket_form.html:314
-msgid "Aucun résultat"
-msgstr "Geen resultaten"
 
 #: maintenance/templates/maintenance/ticket_list.html:4
 #: maintenance/templates/maintenance/ticket_list.html:5
@@ -1859,11 +2282,23 @@ msgid "À planifier"
 msgstr "In te plannen"
 
 #: maintenance/templates/maintenance/ticket_list.html:21
-#: maintenance/templates/maintenance/ticket_list.html:102
+#: maintenance/templates/maintenance/ticket_list.html:105
 msgid "Toutes les interventions"
 msgstr "Alle interventies"
 
-#: maintenance/templates/maintenance/ticket_list.html:32
+#: maintenance/templates/maintenance/ticket_list.html:77
+msgid "Filtrer"
+msgstr "Filteren"
+
+#: maintenance/templates/maintenance/ticket_list.html:88
+msgid ""
+"Par défaut, le dernier ticket créé en premier. Cliquez sur l'en-tête ID, "
+"Créé le ou Date prévue pour changer le tri."
+msgstr ""
+"Standaard het laatst aangemaakte ticket eerst. Klik op de kolomkop ID, "
+"Aangemaakt op of Geplande datum om de sortering te wijzigen."
+
+#: maintenance/templates/maintenance/ticket_list.html:93
 msgid ""
 "Tickets sans technicien (dont les suites d'interventions à replanifier) et "
 "interventions planifiées non démarrées dont le créneau est dépassé depuis "
@@ -1873,7 +2308,7 @@ msgstr ""
 "interventies) en geplande, niet gestarte interventies waarvan het tijdslot "
 "minder dan 7 dagen geleden verstreken is."
 
-#: maintenance/templates/maintenance/ticket_list.html:33
+#: maintenance/templates/maintenance/ticket_list.html:94
 msgid ""
 "autre(s) intervention(s) planifiée(s) jamais démarrée(s), créneau dépassé "
 "depuis plus de 7 jours (voir l'onglet Toutes les interventions)."
@@ -1881,11 +2316,11 @@ msgstr ""
 "andere geplande interventie(s) nooit gestart, tijdslot meer dan 7 dagen "
 "geleden verstreken (zie het tabblad Alle interventies)."
 
-#: maintenance/templates/maintenance/ticket_list.html:34
+#: maintenance/templates/maintenance/ticket_list.html:95
 msgid "Aucun ticket à planifier"
 msgstr "Geen tickets in te plannen"
 
-#: maintenance/templates/maintenance/ticket_list.html:39
+#: maintenance/templates/maintenance/ticket_list.html:100
 msgid ""
 "Interventions démarrées par un technicien et pas encore clôturées, quelle "
 "que soit leur date : une session ouverte depuis la veille signale une "
@@ -1895,91 +2330,97 @@ msgstr ""
 "ongeacht hun datum: een sessie die sinds gisteren openstaat, wijst op een "
 "vergeten afsluiting."
 
-#: maintenance/templates/maintenance/ticket_list.html:40
+#: maintenance/templates/maintenance/ticket_list.html:101
 msgid "Aucune intervention en cours"
 msgstr "Geen lopende interventies"
 
-#: maintenance/templates/maintenance/ticket_list.html:50
-#: maintenance/templates/maintenance/ticket_list.html:64
-#: maintenance/templates/maintenance/ticket_list.html:73
-#: maintenance/templates/maintenance/ticket_list.html:82
-msgid "Tous"
-msgstr "Alle"
-
-#: maintenance/templates/maintenance/ticket_list.html:90
-msgid "Filtrer"
-msgstr "Filteren"
-
-#: maintenance/templates/maintenance/ticket_list.html:102
+#: maintenance/templates/maintenance/ticket_list.html:105
 msgid "Résultats"
 msgstr "Resultaten"
 
-#: maintenance/templates/maintenance/ticket_list.html:103
-msgid ""
-"Par défaut, le dernier ticket créé en premier. Cliquez sur l'en-tête ID, "
-"Créé le ou Date prévue pour changer le tri."
-msgstr ""
-"Standaard het laatst aangemaakte ticket eerst. Klik op de kolomkop ID, "
-"Aangemaakt op of Geplande datum om de sortering te wijzigen."
-
-#: maintenance/templates/maintenance/ticket_list.html
-msgid ""
-"Rechercher (n°, équipement, S/N, lieu, client, technicien, description)..."
-msgstr ""
-"Zoeken (nr., toestel, S/N, locatie, klant, technicus, beschrijving)..."
-
-#: maintenance/templates/maintenance/ticket_list.html:110
+#: maintenance/templates/maintenance/ticket_list.html:113
 #, python-format
 msgid "Page %(number)s sur %(total)s — %(counter)s ticket"
 msgid_plural "Page %(number)s sur %(total)s — %(counter)s tickets"
 msgstr[0] "Pagina %(number)s van %(total)s — %(counter)s ticket"
 msgstr[1] "Pagina %(number)s van %(total)s — %(counter)s tickets"
 
-#: maintenance/views.py:148
+#: maintenance/views.py:165
 msgid "Photo ajoutée à l'intervention."
 msgstr "Foto toegevoegd aan de interventie."
 
-#: maintenance/views.py:150 technician/views.py:214
+#: maintenance/views.py:167 technician/views.py:225
 msgid "Le fichier envoyé n'est pas une image valide."
 msgstr "Het verzonden bestand is geen geldige afbeelding."
 
-#: maintenance/views.py:156 technician/views.py:219
+#: maintenance/views.py:173 technician/views.py:230
 msgid "Photo supprimée."
 msgstr "Foto verwijderd."
 
-#: maintenance/views.py:184
+#: maintenance/views.py:203
+#, python-format
+msgid "Heure de départ de %(name)s déclarée."
+msgstr "Vertrekuur van %(name)s opgegeven."
+
+#: maintenance/views.py:209
+#, python-format
+msgid "Intervention clôturée, ticket de suite #%(id)s créé."
+msgstr "Interventie afgesloten, vervolgticket #%(id)s aangemaakt."
+
+#: maintenance/views.py:211
+#, python-format
+msgid "Intervention #%(id)s clôturée."
+msgstr "Interventie #%(id)s afgesloten."
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Pas démarré"
+msgstr "Niet gestart"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Au travail"
+msgstr "Aan het werk"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "En pause"
+msgstr "Gepauzeerd"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Arrêté"
+msgstr "Gestopt"
+
+#: maintenance/views.py:247
 msgid "Ticket créé"
 msgstr "Ticket aangemaakt"
 
-#: maintenance/views.py:188
+#: maintenance/views.py:251
 msgid "Intervention planifiée"
 msgstr "Interventie gepland"
 
-#: maintenance/views.py:189
+#: maintenance/views.py:252
 msgid "Sans technicien assigné"
 msgstr "Geen technicus toegewezen"
 
-#: maintenance/views.py:193
+#: maintenance/views.py:256
 msgid "Démarrage terrain"
 msgstr "Start op het terrein"
 
-#: maintenance/views.py:193
+#: maintenance/views.py:256
 msgid "Pointage du technicien sur site"
 msgstr "Aanmelding van de technicus ter plaatse"
 
-#: maintenance/views.py:197
+#: maintenance/views.py:260
 msgid "Photo ajoutée"
 msgstr "Foto toegevoegd"
 
-#: maintenance/views.py:203
+#: maintenance/views.py:266
 msgid "Clôture terrain"
 msgstr "Afsluiting op het terrein"
 
-#: maintenance/views.py:207
+#: maintenance/views.py:270
 msgid "Dernière modification de la fiche"
 msgstr "Laatste wijziging van de fiche"
 
-#: maintenance/views.py:267
+#: maintenance/views.py:330
 msgid ""
 "Cette intervention ne peut plus être modifiée car elle est déjà en cours ou "
 "clôturée."
@@ -1987,68 +2428,68 @@ msgstr ""
 "Deze interventie kan niet meer worden gewijzigd omdat ze al bezig of "
 "afgesloten is."
 
-#: maintenance/views.py:271
+#: maintenance/views.py:334
 #, python-format
 msgid "Planification #%(id)s"
 msgstr "Planning #%(id)s"
 
-#: maintenance/views.py:271
+#: maintenance/views.py:334
 #, python-format
 msgid "Intervention #%(id)s reprogrammée."
 msgstr "Interventie #%(id)s opnieuw ingepland."
 
-#: maintenance/views.py:284
+#: maintenance/views.py:347
 msgid "Seule une intervention pas encore démarrée peut être annulée."
 msgstr "Alleen een nog niet gestarte interventie kan worden geannuleerd."
 
-#: maintenance/views.py:294
+#: maintenance/views.py:357
 #, python-format
 msgid "Intervention #%(id)s annulée."
 msgstr "Interventie #%(id)s geannuleerd."
 
-#: maintenance/views.py:296
+#: maintenance/views.py:359
 msgid "Le motif de l'annulation est obligatoire."
 msgstr "De reden van de annulering is verplicht."
 
-#: maintenance/views.py:301
+#: maintenance/views.py:364
 #, python-format
 msgid "Annulation #%(id)s"
 msgstr "Annulering #%(id)s"
 
-#: maintenance/views.py:314
+#: maintenance/views.py:377
 msgid "Seule une intervention planifiée peut être réassignée."
 msgstr "Alleen een geplande interventie kan opnieuw worden toegewezen."
 
-#: maintenance/views.py:316
+#: maintenance/views.py:379
 #, python-format
 msgid "Réassignation #%(id)s"
 msgstr "Nieuwe toewijzing #%(id)s"
 
-#: maintenance/views.py:316
+#: maintenance/views.py:379
 #, python-format
 msgid "Intervention #%(id)s réassignée."
 msgstr "Interventie #%(id)s opnieuw toegewezen."
 
-#: maintenance/views.py:351
+#: maintenance/views.py:414
 #, python-format
 msgid "Nouveau ticket #%(id)s créé avec succès."
 msgstr "Nieuw ticket #%(id)s aangemaakt."
 
-#: maintenance/views.py:358
+#: maintenance/views.py:422
 msgid "Nouveau ticket d'intervention"
 msgstr "Nieuw interventieticket"
 
-#: maintenance/views.py:371
+#: maintenance/views.py:440
 #, python-format
 msgid "Intervention #%(id)s supprimée définitivement."
 msgstr "Interventie #%(id)s definitief verwijderd."
 
-#: maintenance/views.py:422
+#: maintenance/views.py:491
 #, python-format
 msgid "Profil de %(name)s mis à jour."
 msgstr "Profiel van %(name)s bijgewerkt."
 
-#: maintenance/views.py:441
+#: maintenance/views.py:510
 #, python-format
 msgid "Profil Technicien : %(name)s"
 msgstr "Profiel technicus: %(name)s"
@@ -2241,8 +2682,7 @@ msgstr "Nu bijwerken"
 msgid ""
 "Bienvenue ! Veuillez personnaliser le nom de votre société pour "
 "déverrouiller le système."
-msgstr ""
-"Welkom! Vul de naam van uw bedrijf in om het systeem te ontgrendelen."
+msgstr "Welkom! Vul de naam van uw bedrijf in om het systeem te ontgrendelen."
 
 #: system/views.py:65
 msgid "Les paramètres système ont été mis à jour avec succès."
@@ -2273,31 +2713,31 @@ msgstr "Werkelijk tijdstip"
 msgid "réel"
 msgstr "werkelijk"
 
-#: technician/templates/technician/dashboard.html:11
-msgid "En retard"
-msgstr "Achterstallig"
-
-#: technician/templates/technician/dashboard.html:27
+#: technician/templates/technician/dashboard.html:10
 msgid "AUJOURD'HUI"
 msgstr "VANDAAG"
 
-#: technician/templates/technician/dashboard.html:30
+#: technician/templates/technician/dashboard.html:13
 msgid "CETTE SEMAINE"
 msgstr "DEZE WEEK"
 
-#: technician/templates/technician/dashboard.html:45
+#: technician/templates/technician/dashboard.html:16
+msgid "En retard"
+msgstr "Achterstallig"
+
+#: technician/templates/technician/dashboard.html:31
 msgid "Aucune intervention prévue"
 msgstr "Geen interventies gepland"
 
-#: technician/templates/technician/dashboard.html:46
+#: technician/templates/technician/dashboard.html:32
 msgid "Profitez-en pour réviser votre stock !"
 msgstr "Een goed moment om uw voorraad na te kijken!"
 
-#: technician/templates/technician/dashboard.html:67
+#: technician/templates/technician/dashboard.html:53
 msgid "Planning vide pour la semaine"
 msgstr "Lege planning voor deze week"
 
-#: technician/templates/technician/dashboard.html
+#: technician/templates/technician/dashboard.html:69
 msgid "Aucune intervention en retard"
 msgstr "Geen achterstallige interventies"
 
@@ -2322,31 +2762,28 @@ msgid "Clôture"
 msgstr "Afsluiting"
 
 #: technician/templates/technician/intervention_report.html:14
+#: technician/templates/technician/team_stop.html:14
 msgid "RAPPORT D'INTERVENTION"
 msgstr "INTERVENTIEVERSLAG"
 
 #: technician/templates/technician/intervention_report.html:36
+#: technician/templates/technician/team_stop.html:56
 msgid "Compte rendu terrain"
 msgstr "Verslag van het terrein"
 
 #: technician/templates/technician/intervention_report.html:38
+#: technician/templates/technician/team_stop.html:58
 msgid "Travaux réalisés, pièces remplacées, observations, recommandations…"
 msgstr ""
 "Uitgevoerde werken, vervangen onderdelen, vaststellingen, aanbevelingen…"
 
 #: technician/templates/technician/intervention_report.html:44
+#: technician/templates/technician/team_stop.html:64
 msgid "Résultat"
 msgstr "Resultaat"
 
-#: technician/templates/technician/intervention_report.html:49
-msgid "Intervention terminée"
-msgstr "Interventie afgerond"
-
-#: technician/templates/technician/intervention_report.html:54
-msgid "À replanifier (travaux incomplets)"
-msgstr "Opnieuw te plannen (werken onvolledig)"
-
 #: technician/templates/technician/intervention_report.html:62
+#: technician/templates/technician/team_stop.html:88
 msgid "VALIDER ET CLÔTURER"
 msgstr "BEVESTIGEN EN AFSLUITEN"
 
@@ -2379,19 +2816,72 @@ msgstr "Gepland"
 msgid "Aucune spécialité renseignée."
 msgstr "Geen specialisaties ingevuld."
 
-#: technician/templates/technician/ticket_detail.html:14
-msgid "DÉMARRER L'INTERVENTION"
-msgstr "INTERVENTIE STARTEN"
+#: technician/templates/technician/team_stop.html:14
+msgid "ARRÊT DE MA SESSION"
+msgstr "MIJN SESSIE STOPPEN"
 
-#: technician/templates/technician/ticket_detail.html:25
+#: technician/templates/technician/team_stop.html:37
+msgid "Mon commentaire"
+msgstr "Mijn opmerking"
+
+#: technician/templates/technician/team_stop.html:39
+msgid "Ce que j'ai fait, observations…"
+msgstr "Wat ik gedaan heb, vaststellingen…"
+
+#: technician/templates/technician/team_stop.html:44
+msgid "Je suis déjà parti : indiquer mon heure de départ"
+msgstr "Ik ben al vertrokken: mijn vertrekuur opgeven"
+
+#: technician/templates/technician/team_stop.html:46
+#: technician/templates/technician/ticket_detail.html:159
+msgid "L'heure sera marquée « déclarée » sur la fiche."
+msgstr "Het tijdstip wordt op de fiche als « opgegeven » gemarkeerd."
+
+#: technician/templates/technician/team_stop.html:52
+msgid ""
+"Vous êtes le dernier de l'équipe sur place : vous clôturez l'intervention."
+msgstr ""
+"U bent de laatste van het team ter plaatse: u sluit de interventie af."
+
+#: technician/templates/technician/team_stop.html:80
+msgid "L'intervention reste en cours pour :"
+msgstr "De interventie blijft bezig voor:"
+
+#: technician/templates/technician/team_stop.html:88
+msgid "ARRÊTER MA SESSION"
+msgstr "MIJN SESSIE STOPPEN"
+
+#: technician/templates/technician/ticket_detail.html:12
+#: technician/templates/technician/ticket_detail.html:63
 msgid "CLÔTURER (RAPPORT)"
 msgstr "AFSLUITEN (VERSLAG)"
 
-#: technician/templates/technician/ticket_detail.html:34
+#: technician/templates/technician/ticket_detail.html:18
+msgid "PAUSE"
+msgstr "PAUZE"
+
+#: technician/templates/technician/ticket_detail.html:22
+#: technician/templates/technician/ticket_detail.html:36
+msgid "ARRÊTER"
+msgstr "STOPPEN"
+
+#: technician/templates/technician/ticket_detail.html:31
+msgid "DÉMARRER MA SESSION"
+msgstr "MIJN SESSIE STARTEN"
+
+#: technician/templates/technician/ticket_detail.html:31
+msgid "REPRENDRE"
+msgstr "HERVATTEN"
+
+#: technician/templates/technician/ticket_detail.html:52
+msgid "DÉMARRER L'INTERVENTION"
+msgstr "INTERVENTIE STARTEN"
+
+#: technician/templates/technician/ticket_detail.html:73
 msgid "Intervention liée, en lecture seule"
 msgstr "Gekoppelde interventie, alleen lezen"
 
-#: technician/templates/technician/ticket_detail.html:82
+#: technician/templates/technician/ticket_detail.html:121
 msgid ""
 "Intervention clôturée « à replanifier ». La suite est transmise au "
 "dispatching, qui la réattribuera."
@@ -2399,117 +2889,143 @@ msgstr ""
 "Interventie afgesloten als « opnieuw te plannen ». Het vervolg gaat naar de "
 "dispatching, die het opnieuw zal toewijzen."
 
-#: technician/templates/technician/ticket_detail.html:100
+#: technician/templates/technician/ticket_detail.html:136
+msgid "vous"
+msgstr "u"
+
+#: technician/templates/technician/ticket_detail.html:153
+msgid "J'ai oublié de démarrer : indiquer mon heure d'arrivée"
+msgstr "Vergeten te starten: mijn aankomstuur opgeven"
+
+#: technician/templates/technician/ticket_detail.html:157
+msgid "Valider"
+msgstr "Bevestigen"
+
+#: technician/templates/technician/ticket_detail.html:216
 msgid "bte"
 msgstr "bus"
 
-#: technician/templates/technician/ticket_detail.html:113
+#: technician/templates/technician/ticket_detail.html:229
 msgid "ITINÉRAIRE"
 msgstr "ROUTE"
 
-#: technician/templates/technician/ticket_detail.html:122
+#: technician/templates/technician/ticket_detail.html:237
+msgid "Historique de l'appareil"
+msgstr "Geschiedenis van het toestel"
+
+#: technician/templates/technician/ticket_detail.html:254
+msgid "Première intervention sur cet appareil"
+msgstr "Eerste interventie op dit toestel"
+
+#: technician/templates/technician/ticket_detail.html:262
 msgid "Horodatage réel"
 msgstr "Werkelijke tijden"
 
-#: technician/templates/technician/ticket_detail.html:142
+#: technician/templates/technician/ticket_detail.html:282
 msgid "Consignes / Problème"
 msgstr "Instructies / probleem"
 
-#: technician/templates/technician/ticket_detail.html:147
+#: technician/templates/technician/ticket_detail.html:287
 msgid "Aucune consigne spécifique renseignée."
 msgstr "Geen specifieke instructies opgegeven."
 
-#: technician/templates/technician/ticket_detail.html:183
+#: technician/templates/technician/ticket_detail.html:323
 msgid "Avant"
 msgstr "Voor"
 
-#: technician/templates/technician/ticket_detail.html:184
+#: technician/templates/technician/ticket_detail.html:324
 msgid "Pendant"
 msgstr "Tijdens"
 
-#: technician/templates/technician/ticket_detail.html:185
+#: technician/templates/technician/ticket_detail.html:325
 msgid "Après"
 msgstr "Na"
 
-#: technician/templates/technician/ticket_detail.html:187
+#: technician/templates/technician/ticket_detail.html:327
 msgid "Légende (option)"
 msgstr "Bijschrift (optioneel)"
 
-#: technician/templates/technician/ticket_detail.html:191
+#: technician/templates/technician/ticket_detail.html:331
 msgid "PRENDRE / CHOISIR UNE PHOTO"
 msgstr "FOTO NEMEN / KIEZEN"
 
-#: technician/templates/technician/ticket_detail.html:194
+#: technician/templates/technician/ticket_detail.html:334
 msgid "Optimisation de la photo…"
 msgstr "Foto wordt geoptimaliseerd…"
 
-#: technician/templates/technician/ticket_detail.html:275
+#: technician/templates/technician/ticket_detail.html:415
 msgid "LOCALISATION..."
 msgstr "LOCATIE BEPALEN..."
 
-#: technician/views.py:64
+#: technician/views.py:72
 msgid "Accès réservé au personnel technique."
 msgstr "Toegang voorbehouden aan het technisch personeel."
 
-#: technician/views.py:66
+#: technician/views.py:74
 msgid "Identifiants incorrects."
 msgstr "Onjuiste aanmeldgegevens."
 
-#: technician/views.py:69
+#: technician/views.py:77
 msgid "Connexion Technicien"
 msgstr "Aanmelding technicus"
 
-#: technician/views.py:87 technician/views.py:127 technician/views.py:153
-#: technician/views.py:187 technician/views.py:247 technician/views.py:285
+#: technician/views.py:95 technician/views.py:135 technician/views.py:161
+#: technician/views.py:195 technician/views.py:267 technician/views.py:317
 msgid "Profil technicien introuvable."
 msgstr "Technicusprofiel niet gevonden."
 
-#: technician/views.py:110
+#: technician/views.py:118
 msgid "Mon Planning"
 msgstr "Mijn planning"
 
-#: technician/views.py:212
+#: technician/views.py:223
 msgid "Photo ajoutée."
 msgstr "Foto toegevoegd."
 
-#: technician/views.py:223
+#: technician/views.py:240
 #, python-format
 msgid "Intervention #%(id)s"
 msgstr "Interventie #%(id)s"
 
-#: technician/views.py:266
+#: technician/views.py:281
+msgid "Session démarrée. Bon travail !"
+msgstr "Sessie gestart. Veel succes!"
+
+#: technician/views.py:298
 msgid "Intervention démarrée. Bon travail !"
 msgstr "Interventie gestart. Veel succes!"
 
-#: technician/views.py:268
-msgid "Cette intervention ne peut pas être démarrée."
-msgstr "Deze interventie kan niet worden gestart."
-
-#: technician/views.py:291
-msgid "Cette intervention n'est pas en cours."
-msgstr "Deze interventie is niet bezig."
-
-#: technician/views.py:301
-msgid "Le rapport d'intervention est obligatoire pour clôturer."
-msgstr "Het interventieverslag is verplicht om af te sluiten."
-
-#: technician/views.py:303 technician/views.py:325
+#: technician/views.py:337 technician/views.py:359 technician/views.py:428
 #, python-format
 msgid "Rapport #%(id)s"
 msgstr "Verslag #%(id)s"
 
-#: technician/views.py:314
+#: technician/views.py:348 technician/views.py:418
 #, python-format
 msgid ""
 "Rapport enregistré. Intervention clôturée, ticket de suite #%(id)s transmis "
 "au dispatching."
 msgstr ""
-"Verslag opgeslagen. Interventie afgesloten, vervolgticket #%(id)s doorgestuurd "
-"naar de dispatching."
+"Verslag opgeslagen. Interventie afgesloten, vervolgticket #%(id)s "
+"doorgestuurd naar de dispatching."
 
-#: technician/views.py:321
+#: technician/views.py:355 technician/views.py:420
 msgid "Intervention clôturée. Merci et bon travail !"
 msgstr "Interventie afgesloten. Bedankt en goed gewerkt!"
+
+#: technician/views.py:380
+msgid "Session en pause."
+msgstr "Sessie gepauzeerd."
+
+#: technician/views.py:422
+msgid ""
+"Session arrêtée. L'intervention reste en cours pour le reste de l'équipe."
+msgstr ""
+"Sessie gestopt. De interventie blijft bezig voor de rest van het team."
+
+#: technician/views.py:464
+msgid "Heure indiquée invalide."
+msgstr "Ongeldig tijdstip."
 
 #: templates/registration/lockout.html:6 templates/registration/lockout.html:17
 msgid "Accès temporairement bloqué"
@@ -2565,175 +3081,22 @@ msgstr "Aanmelden"
 msgid "Système Auto-Hébergé."
 msgstr "Zelf-gehost systeem."
 
-#: technician/templates/technician/ticket_detail.html:159
-msgid "Historique de l'appareil"
-msgstr "Geschiedenis van het toestel"
+#~ msgid "Cette intervention est clôturée et ne peut plus être modifiée."
+#~ msgstr "Deze interventie is afgesloten en kan niet meer worden gewijzigd."
 
-#: technician/templates/technician/ticket_detail.html:176
-msgid "Première intervention sur cet appareil"
-msgstr "Eerste interventie op dit toestel"
+#~ msgid "Veuillez renseigner les informations de planification."
+#~ msgstr "Vul de planningsgegevens in."
 
-#: api/views.py:84
-msgid "Ce client a encore des lieux : supprimez-les d'abord."
-msgstr "Deze klant heeft nog locaties: verwijder die eerst."
+#~ msgid "Ou Rechercher par Référence / Nom"
+#~ msgstr "Of zoeken op referentie / naam"
 
-#: api/views.py:93
-msgid "Ce lieu a encore des appareils : supprimez-les d'abord."
-msgstr "Deze locatie heeft nog toestellen: verwijder die eerst."
+#~ msgid "Ex: SN-12345, Ascenseur..."
+#~ msgstr "Bv.: SN-12345, Lift..."
 
-#: api/views.py:109
-msgid "Ce type est encore utilisé par des appareils."
-msgstr "Dit type wordt nog door toestellen gebruikt."
+#~ msgid "Aucun résultat"
+#~ msgstr "Geen resultaten"
 
-#: api/views.py:120
-msgid ""
-"Cet appareil a des interventions : il ne peut pas être supprimé tant "
-"qu'elles existent."
-msgstr ""
-"Dit toestel heeft interventies: het kan niet worden verwijderd zolang die "
-"bestaan."
-
-#: api/views.py:175 maintenance/views.py:385
-msgid ""
-"Une intervention démarrée ou clôturée ne peut pas être supprimée : elle "
-"reste dans l'historique."
-msgstr ""
-"Een gestarte of afgesloten interventie kan niet worden verwijderd: ze blijft "
-"in de geschiedenis."
-
-#: accounts/models.py:64
-#, python-format
-msgid ""
-"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
-"réassignez-la avant de changer son rôle."
-msgid_plural ""
-"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
-"réassignez-les avant de changer son rôle."
-msgstr[0] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
-"opnieuw toe voordat u de rol wijzigt."
-msgstr[1] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
-"opnieuw toe voordat u de rol wijzigt."
-
-#: api/serializers.py:260
-msgid "Ce technicien n'est plus actif."
-msgstr "Deze technicus is niet meer actief."
-
-#: api/serializers.py
-msgid "Cet appareil est archivé."
-msgstr "Dit toestel is gearchiveerd."
-
-#: inventory/services.py:47
-#, python-format
-msgid ""
-"Archivage impossible : %(count)s intervention est encore en attente, "
-"planifiée ou en cours. Terminez-la ou annulez-la d'abord."
-msgid_plural ""
-"Archivage impossible : %(count)s interventions sont encore en attente, "
-"planifiées ou en cours. Terminez-les ou annulez-les d'abord."
-msgstr[0] ""
-"Archiveren niet mogelijk: %(count)s interventie is nog in afwachting, gepland "
-"of bezig. Rond ze eerst af of annuleer ze."
-msgstr[1] ""
-"Archiveren niet mogelijk: %(count)s interventies zijn nog in afwachting, "
-"gepland of bezig. Rond ze eerst af of annuleer ze."
-
-#: inventory/services.py:69
-msgid "Réactivez d'abord le client de ce lieu."
-msgstr "Heractiveer eerst de klant van deze locatie."
-
-#: inventory/services.py:71
-msgid "Réactivez d'abord le lieu de cet appareil."
-msgstr "Heractiveer eerst de locatie van dit toestel."
-
-#: inventory/views.py:41
-#, python-format
-msgid "%(name)s archivé. Son historique reste consultable."
-msgstr "%(name)s gearchiveerd. De geschiedenis blijft raadpleegbaar."
-
-#: inventory/views.py:44
-#, python-format
-msgid "%(name)s réactivé."
-msgstr "%(name)s opnieuw geactiveerd."
-
-#: inventory/views.py
-msgid "Ce client est archivé : réactivez-le avant d'y ajouter un lieu."
-msgstr ""
-"Deze klant is gearchiveerd: heractiveer de klant voordat u een locatie "
-"toevoegt."
-
-#: inventory/views.py
-msgid "Ce lieu est archivé : réactivez-le avant d'y ajouter un appareil."
-msgstr ""
-"Deze locatie is gearchiveerd: heractiveer ze voordat u een toestel toevoegt."
-
-#: inventory/templates/inventory/_archive_button.html:8
-msgid "Archiver"
-msgstr "Archiveren"
-
-#: inventory/templates/inventory/_archive_button.html:15
-msgid "Réactiver"
-msgstr "Heractiveren"
-
-#: inventory/templates/inventory/_archived_badge.html:1
-#: inventory/templates/inventory/client_detail.html:18
-msgid "Archivé"
-msgstr "Gearchiveerd"
-
-#: inventory/templates/inventory/_archived_filter.html:4
-msgid "Actifs"
-msgstr "Actief"
-
-#: inventory/templates/inventory/_archived_filter.html:5
-msgid "Archivés"
-msgstr "Gearchiveerd"
-
-#: inventory/templates/inventory/client_detail.html
-msgid ""
-"Archiver ce client, tous ses lieux et tous ses appareils ? Leur historique "
-"reste consultable."
-msgstr ""
-"Deze klant, al zijn locaties en al zijn toestellen archiveren? De "
-"geschiedenis blijft raadpleegbaar."
-
-#: inventory/templates/inventory/building_detail.html
-msgid ""
-"Archiver ce lieu et tous ses appareils ? Leur historique reste consultable."
-msgstr ""
-"Deze locatie en al haar toestellen archiveren? De geschiedenis blijft "
-"raadpleegbaar."
-
-#: inventory/templates/inventory/equipment_detail.html
-msgid "Archiver cet appareil ? Son historique reste consultable."
-msgstr "Dit toestel archiveren? De geschiedenis blijft raadpleegbaar."
-
-#: accounts/models.py
-#, python-format
-msgid ""
-"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
-"réassignez-la avant de désactiver son compte."
-msgid_plural ""
-"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
-"réassignez-les avant de désactiver son compte."
-msgstr[0] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
-"opnieuw toe voordat u het account deactiveert."
-msgstr[1] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
-"opnieuw toe voordat u het account deactiveert."
-
-#: accounts/views.py
-#, python-format
-msgid ""
-"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
-"réassignez-la avant de supprimer son compte."
-msgid_plural ""
-"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
-"réassignez-les avant de supprimer son compte."
-msgstr[0] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventie: wijs ze "
-"opnieuw toe voordat u het account verwijdert."
-msgstr[1] ""
-"Deze technicus heeft nog %(count)s geplande of lopende interventies: wijs ze "
-"opnieuw toe voordat u het account verwijdert."
+#~ msgid ""
+#~ "Rechercher (n°, équipement, S/N, lieu, client, technicien, description)..."
+#~ msgstr ""
+#~ "Zoeken (nr., toestel, S/N, locatie, klant, technicus, beschrijving)..."

@@ -175,6 +175,12 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div class="space-y-6">
+                                {% if ticket.is_team %}
+                                <div>
+                                    <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Intervention d'équipe" %}</span>
+                                    <p class="font-bold text-slate-800">{% blocktrans count counter=team_members|length %}{{ counter }} technicien{% plural %}{{ counter }} techniciens{% endblocktrans %}</p>
+                                </div>
+                                {% else %}
                                 <div>
                                     <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Technicien assigné" %}</span>
                                     <div class="flex items-center gap-3">
@@ -189,6 +195,7 @@
                                         {% endif %}
                                     </div>
                                 </div>
+                                {% endif %}
                                 <div>
                                     <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Statut actuel" %}</span>
                                     <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-black uppercase tracking-widest">
@@ -205,6 +212,10 @@
                             </div>
                         </div>
                     </div>
+
+                    {% if ticket.is_team %}
+                    {% include "maintenance/_team_sessions.html" %}
+                    {% endif %}
 
                     <div class="p-8 bg-slate-50/50">
                         <span class="text-[10px] font-black text-slate-400 uppercase block mb-3">{% trans "Consignes & Description" %}</span>

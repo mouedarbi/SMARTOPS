@@ -1,0 +1,79 @@
+{% load i18n %}
+<!-- Intervention d'équipe : session de chaque technicien, commentaires, actions du gestionnaire -->
+<div class="p-8 border-b border-slate-50" id="equipe">
+    <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2">
+        <i class="las la-users text-lg"></i> {% trans "Équipe" %}
+    </h4>
+    {% if team_members %}
+    <div class="space-y-3">
+        {% for member in team_members %}
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold text-slate-800 hover:text-blue-600 hover:underline">{{ member.technician }}</a>
+                <div class="flex items-center gap-3">
+                    {% if member.late_minutes %}
+                    <span class="text-[10px] font-black text-rose-600 uppercase tracking-widest">{% blocktrans with minutes=member.late_minutes %}Retard {{ minutes }} min{% endblocktrans %}</span>
+                    {% endif %}
+                    {% if member.minutes %}<span class="text-xs font-bold text-slate-500">{{ member.duration_label }}</span>{% endif %}
+                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest
+                        {% if member.state == 'working' %}bg-blue-50 text-blue-600{% elif member.state == 'paused' %}bg-amber-50 text-amber-600{% elif member.state == 'finished' %}bg-emerald-50 text-emerald-600{% else %}bg-slate-100 text-slate-500{% endif %}">
+                        {{ member.state_label }}
+                    </span>
+                </div>
+            </div>
+            {% for period in member.periods.all %}
+            <p class="text-xs text-slate-500 mt-2">
+                {{ period.started_at|date:"d/m/Y H:i" }}{% if period.start_declared %} <span class="text-amber-600 font-bold" title="{% blocktrans with at=period.started_recorded_at|date:'d/m H:i' %}Saisi le {{ at }}{% endblocktrans %}">({% trans "déclaré" %})</span>{% endif %}
+                →
+                {% if period.ended_at %}{{ period.ended_at|date:"H:i" }}{% if period.end_declared %} <span class="text-amber-600 font-bold" title="{% blocktrans with at=period.ended_recorded_at|date:'d/m H:i' %}Saisi le {{ at }}{% endblocktrans %}">({% trans "déclaré" %}{% if period.ended_by and period.ended_by != member.technician.user %} · {{ period.ended_by.get_full_name|default:period.ended_by.username }}{% endif %})</span>{% endif %}{% else %}<span class="text-blue-600 font-bold">{% trans "en cours" %}</span>{% endif %}
+                {% if period.start_latitude %} · <a href="https://www.google.com/maps?q={{ period.start_latitude }},{{ period.start_longitude }}" target="_blank" rel="noopener" class="underline">GPS</a>{% endif %}
+            </p>
+            {% endfor %}
+            {% if ticket.status == 'in_progress' and member.state == 'working' or ticket.status == 'in_progress' and member.state == 'paused' %}
+            <details class="no-print mt-3">
+                <summary class="text-xs font-bold text-slate-500 cursor-pointer">{% trans "Oubli d'arrêt : déclarer son heure de départ" %}</summary>
+                <form method="post" class="mt-2 flex flex-wrap gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="declare_end">
+                    <input type="hidden" name="technician_id" value="{{ member.technician.pk }}">
+                    <input type="datetime-local" name="declared_at" required class="text-xs rounded-xl border border-slate-200 px-3 py-2">
+                    <button type="submit" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold">{% trans "Déclarer" %}</button>
+                </form>
+            </details>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm font-bold text-slate-400">{% trans "Aucun technicien dans l'équipe : choisissez l'équipe dans « Modifier la planification »." %}</p>
+    {% endif %}
+
+    {% if team_needs_closing %}
+    <!-- Plus personne n'est présent : le gestionnaire peut clôturer -->
+    <form method="post" class="no-print mt-6 p-5 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close_team">
+        <p class="text-sm font-bold text-emerald-700">{% trans "Toute l'équipe a arrêté sa session : l'intervention attend sa clôture." %}</p>
+        <textarea name="intervention_report" rows="4" required placeholder="{% trans "Rapport d'intervention" %}" class="w-full text-sm rounded-xl border border-slate-200 px-3 py-2">{{ ticket.intervention_report }}</textarea>
+        <div class="flex flex-wrap items-center gap-4 text-sm font-bold text-slate-700">
+            <label class="flex items-center gap-2"><input type="radio" name="final_status" value="done" checked> {% trans "Intervention terminée" %}</label>
+            <label class="flex items-center gap-2"><input type="radio" name="final_status" value="to_reschedule"> {% trans "À replanifier (travaux incomplets)" %}</label>
+            <button type="submit" class="ml-auto px-5 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold">{% trans "Clôturer" %}</button>
+        </div>
+    </form>
+    {% endif %}
+
+    {% if comments %}
+    <h5 class="mt-8 mb-3 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Commentaires" %}</h5>
+    <ul class="space-y-3">
+        {% for comment in comments %}
+        <li class="p-4 bg-white rounded-2xl border border-slate-100">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
+                {{ comment.author.get_full_name|default:comment.author.username|default:"—" }} · {{ comment.created_at|date:"d/m/Y H:i" }}
+            </p>
+            <p class="text-sm text-slate-700 whitespace-pre-line">{{ comment.text }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</div>

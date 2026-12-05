@@ -31,6 +31,10 @@ from inventory.models import Client, Building, EquipmentType, Equipment
 from inventory.services import ArchiveError, archive, restore
 from maintenance.models import Technician, MaintenanceTicket, InterventionPhoto
 from maintenance.services import related_ticket_ids, reschedule_ticket, technician_tickets, with_display_start
+from maintenance.team import assigned_to
+
+# Les sessions d'équipe (démarrer, pause, arrêter) passent encore par l'application web technicien.
+TEAM_TICKET_WEB_ONLY = "Intervention d'équipe : démarrez et arrêtez votre session depuis l'application web technicien."
 
 from .serializers import (
     MeSerializer,
@@ -243,9 +247,9 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
             try:
                 tech = self.request.user.technician_profile
                 if self.is_linked_read():
-                    qs = qs.filter(Q(technician=tech) | Q(pk__in=related_ticket_ids(tech)))
+                    qs = qs.filter(assigned_to(tech) | Q(pk__in=related_ticket_ids(tech)))
                 else:
-                    qs = qs.filter(technician=tech)
+                    qs = qs.filter(assigned_to(tech))
             except Exception:
                 return MaintenanceTicket.objects.none()
 
@@ -254,8 +258,8 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
             qs = qs.filter(status=status_filter)
 
         technician_id = self.request.query_params.get('technician')
-        if technician_id and self.request.user.role in ('admin', 'manager'):
-            qs = qs.filter(technician_id=technician_id)
+        if technician_id and technician_id.isdigit() and self.request.user.role in ('admin', 'manager'):
+            qs = qs.filter(assigned_to(int(technician_id)))
 
         return qs
 
@@ -304,6 +308,9 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
         received_at = timezone.now()
         ticket = self.get_object()
 
+        if ticket.is_team:
+            return Response({'detail': TEAM_TICKET_WEB_ONLY}, status=status.HTTP_409_CONFLICT)
+
         if ticket.status not in ('pending', 'planned'):
             return Response(
                 {'detail': f"Impossible de démarrer un ticket au statut '{ticket.get_status_display()}'."},
@@ -345,6 +352,9 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
         """
         received_at = timezone.now()
         ticket = self.get_object()
+
+        if ticket.is_team:
+            return Response({'detail': TEAM_TICKET_WEB_ONLY}, status=status.HTTP_409_CONFLICT)
 
         if ticket.status != 'in_progress':
             return Response(

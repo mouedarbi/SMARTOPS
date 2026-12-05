@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from datetime import timedelta, time
 from .models import MaintenanceTicket, Technician, InterventionPhoto
 from .services import NOT_STARTED, find_schedule_conflict, schedule_conflict_message
+from .team import set_team
 
 from inventory.models import Client, Building, Equipment
 
@@ -60,6 +61,12 @@ class MaintenanceTicketForm(forms.ModelForm):
         (7200, _('2 heures')),
         (10800, _('3 heures')),
         (14400, _('4 heures')),
+        (18000, _('5 heures')),
+        (21600, _('6 heures')),
+        (25200, _('7 heures')),
+        (28800, _('8 heures')),
+        (32400, _('9 heures')),
+        (36000, _('10 heures')),
     ]
 
     planned_date = forms.DateField(
@@ -82,11 +89,20 @@ class MaintenanceTicketForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 transition shadow-sm'}),
     )
 
+    # Intervention d'équipe : plusieurs techniciens, chacun avec sa session (voir maintenance/team.py).
+    team = forms.ModelMultipleChoiceField(
+        queryset=Technician.objects.none(),
+        required=False,
+        label=_("Équipe"),
+        widget=forms.CheckboxSelectMultiple,
+    )
+
     class Meta:
         model = MaintenanceTicket
         # Le statut est fixé par le système (voir MaintenanceTicket.save()).
-        fields = ['equipment', 'technician', 'type', 'description']
+        fields = ['equipment', 'kind', 'technician', 'type', 'description']
         widgets = {
+            'kind': forms.RadioSelect,
             'equipment': forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 shadow-sm'}),
             'technician': forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 transition shadow-sm'}),
             'type': forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 transition shadow-sm'}),
@@ -100,13 +116,15 @@ class MaintenanceTicketForm(forms.ModelForm):
 
     EDITABLE_FIELDS = {
         'description': {'description'},
-        'reassign': {'technician', 'planned_date', 'start_time_slot', 'duration_seconds'},
+        'reassign': {'technician', 'team', 'planned_date', 'start_time_slot', 'duration_seconds'},
     }
 
     def __init__(self, *args, mode=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Pas d'intervention sans consigne pour le technicien (aussi vérifié par le navigateur).
         self.fields['description'].required = True
+        # Sans choix (anciens écrans, API) : intervention individuelle.
+        self.fields['kind'].required = False
         if mode:
             for name, field in self.fields.items():
                 if name not in self.EDITABLE_FIELDS[mode]:
@@ -121,6 +139,15 @@ class MaintenanceTicketForm(forms.ModelForm):
             Q(is_active=True) | Q(pk=self.instance.technician_id)
         ).select_related('user')
         technician_field.label_from_instance = lambda technician: f"{technician} ({technician.user.username})"
+
+        # Équipe : techniciens actifs ; ceux déjà dans l'équipe restent affichés.
+        current_team = list(self.instance.members.values_list('technician_id', flat=True)) if self.instance.pk else []
+        team_field = self.fields['team']
+        team_field.queryset = Technician.objects.filter(
+            Q(is_active=True) | Q(pk__in=current_team)
+        ).select_related('user').order_by('user__first_name', 'user__last_name', 'user__username')
+        team_field.label_from_instance = technician_field.label_from_instance
+        team_field.initial = current_team
 
         # 1. État par défaut (vide)
         self.fields['equipment'].queryset = Equipment.objects.none()
@@ -198,32 +225,54 @@ class MaintenanceTicketForm(forms.ModelForm):
         end = start + timedelta(seconds=duration_sec)
         cleaned_data['planned_start'], cleaned_data['planned_end'] = start, end
 
-        # Conflit de planning : seulement pour une intervention pas encore démarrée, avec un technicien.
+        if not cleaned_data.get('kind'):
+            cleaned_data['kind'] = self.instance.kind or 'individual'
+        # Équipe : pas de technicien unique. Individuelle : pas d'équipe.
+        if cleaned_data.get('kind') == 'team':
+            cleaned_data['technician'] = None
+            technicians = list(cleaned_data.get('team') or [])
+        else:
+            cleaned_data['team'] = []
+            technicians = [cleaned_data.get('technician')]
+
+        # Conflit de planning : seulement pour une intervention pas encore démarrée, pour chaque technicien.
         if self.instance.status in NOT_STARTED:
-            conflict = find_schedule_conflict(cleaned_data.get('technician'), start, end, exclude_pk=self.instance.pk)
-            if conflict and cleaned_data.get('type') == 'emergency':
-                self.overlap_warning = _(
-                    "Urgence placée en chevauchement : %(conflict)s Les créneaux prévus ne bougent pas ; "
-                    "le décalage réel se lira dans les heures réelles."
-                ) % {'conflict': schedule_conflict_message(conflict)}
-            elif conflict:
-                message = schedule_conflict_message(conflict)
-                ticket_ref = f"#{conflict.pk}"
-                before, after = message.split(ticket_ref, 1)
-                self.add_error(None, format_html(
-                    '<strong>{}</strong> : {}<a href="{}" target="_blank" class="underline font-bold">{}</a>{}',
-                    _("Conflit de planning"), before, reverse('ticket_detail', args=[conflict.pk]), ticket_ref, after,
-                ))
+            for technician in technicians:
+                self._check_conflict(technician, start, end, cleaned_data.get('type'))
         return cleaned_data
+
+    def _check_conflict(self, technician, start, end, ticket_type):
+        """Refuse un conflit de planning du technicien ; une urgence passe avec un avertissement."""
+        conflict = find_schedule_conflict(technician, start, end, exclude_pk=self.instance.pk)
+        if conflict and ticket_type == 'emergency':
+            warning = _(
+                "Urgence placée en chevauchement : %(conflict)s Les créneaux prévus ne bougent pas ; "
+                "le décalage réel se lira dans les heures réelles."
+            ) % {'conflict': schedule_conflict_message(conflict)}
+            self.overlap_warning = f"{self.overlap_warning} {warning}" if self.overlap_warning else warning
+        elif conflict:
+            message = schedule_conflict_message(conflict)
+            ticket_ref = f"#{conflict.pk}"
+            before, after = message.split(ticket_ref, 1)
+            self.add_error(None, format_html(
+                '<strong>{}</strong> : {}<a href="{}" target="_blank" class="underline font-bold">{}</a>{}',
+                _("Conflit de planning"), before, reverse('ticket_detail', args=[conflict.pk]), ticket_ref, after,
+            ))
 
     def save(self, commit=True):
         """Enregistre le ticket avec le début et la fin prévus calculés par clean()."""
         instance = super().save(commit=False)
         instance.planned_start = self.cleaned_data['planned_start']
         instance.planned_end = self.cleaned_data['planned_end']
+        if instance.is_team:
+            instance.technician = None
 
         if commit:
             instance.save()
+            if instance.is_team and not self.fields['team'].disabled:
+                set_team(instance, self.cleaned_data.get('team') or [])
+            elif not instance.is_team and instance.members.exists():
+                set_team(instance, [])
         return instance
 
 class TechnicianForm(forms.ModelForm):

@@ -49,7 +49,11 @@ def _can_view(user, path):
     photo = InterventionPhoto.objects.filter(image=path).select_related('ticket').first()
     if technician is None or photo is None:
         return False
-    return photo.ticket.technician_id == technician.pk or photo.ticket_id in related_ticket_ids(technician)
+    return (
+        photo.ticket.technician_id == technician.pk
+        or photo.ticket.members.filter(technician=technician).exists()
+        or photo.ticket_id in related_ticket_ids(technician)
+    )
 
 
 def protected_media(request, path):
