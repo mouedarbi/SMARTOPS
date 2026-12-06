@@ -137,3 +137,101 @@ class ChantierDocument(models.Model):
     @property
     def filename(self):
         return os.path.basename(self.file.name)
+
+
+FIRE_RATINGS = ('EI 15', 'EI 30', 'EI 45', 'EI 60', 'EI 90', 'EI 120', 'EI 180', 'EI 240')
+
+
+class FirestopSystem(models.Model):
+    """
+    Système du catalogue : un produit ou une solution de calfeutrement d'un fabricant
+    (ex. : Flamro – Flammotect – 2x60mm). Archivé : plus proposé, reste lisible sur les relevés et les points.
+    """
+    CATEGORY_CHOICES = (
+        ('mortar', _("Mortier")),
+        ('sealant', _("Mastic")),
+        ('foam', _("Mousse")),
+        ('collar', _("Collier")),
+        ('sleeve', _("Manchon")),
+        ('pillow', _("Coussin")),
+        ('coating', _("Revêtement")),
+        ('board', _("Panneau")),
+        ('insulation', _("Isolation")),
+        ('other', _("Autre")),
+    )
+
+    manufacturer = models.CharField(max_length=100, verbose_name=_("Fabricant"))
+    name = models.CharField(max_length=150, verbose_name=_("Produit"))
+    variant = models.CharField(max_length=150, blank=True, verbose_name=_("Variante"),
+                               help_text=_("Ex. : 2x60mm, joint, Easy Seal."))
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default='other', verbose_name=_("Catégorie"))
+    eta_reference = models.CharField(max_length=100, blank=True, verbose_name=_("Référence ETA"))
+    fire_ratings = models.JSONField(default=list, blank=True, verbose_name=_("Classements possibles"))
+    notes = models.TextField(blank=True, verbose_name=_("Remarques"))
+    is_active = models.BooleanField(default=True, verbose_name=_("Actif"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+
+    class Meta:
+        ordering = ['manufacturer', 'name', 'variant']
+        verbose_name = _("Système coupe-feu")
+        verbose_name_plural = _("Systèmes coupe-feu")
+        constraints = [
+            models.UniqueConstraint(fields=['manufacturer', 'name', 'variant'], name='unique_firestop_system'),
+        ]
+
+    def __str__(self):
+        return " – ".join(part for part in (self.manufacturer, self.name, self.variant) if part)
+
+    def current_documents(self, on=None):
+        """
+        Document en vigueur par type à une date (aujourd'hui par défaut) : la version la plus
+        récente dont la date de version n'est pas postérieure. Liste triée par type.
+        """
+        on = on or timezone.localdate()
+        current = {}
+        for document in self.documents.filter(valid_from__lte=on).order_by('kind', '-valid_from', '-pk'):
+            current.setdefault(document.kind, document)
+        order = [kind for kind, _label in SystemDocument.KIND_CHOICES]
+        return sorted(current.values(), key=lambda d: order.index(d.kind))
+
+
+def system_document_path(instance, filename):
+    return f"catalogue/{instance.system_id}/{instance.kind}/{filename}"
+
+
+class SystemDocument(models.Model):
+    """
+    Document d'un système, daté par sa version. Une nouvelle version s'ajoute à côté de l'ancienne :
+    un relevé ou un point garde le document en vigueur à sa date.
+    """
+    KIND_CHOICES = (
+        ('tds', _("Fiche technique")),
+        ('ads', _("Fiche d'application")),
+        ('dop', _("Déclaration de performance (DoP)")),
+        ('ce', _("Certificat CE")),
+        ('eta', _("ETA")),
+        ('method', _("Mode opératoire")),
+        ('procedure', _("Procédure de mise en œuvre")),
+        ('other', _("Autre")),
+    )
+
+    system = models.ForeignKey(FirestopSystem, on_delete=models.PROTECT, related_name='documents', verbose_name=_("Système"))
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, verbose_name=_("Type de document"))
+    title = models.CharField(max_length=255, blank=True, verbose_name=_("Titre"))
+    file = models.FileField(upload_to=system_document_path, verbose_name=_("Fichier"))
+    valid_from = models.DateField(default=timezone.localdate, verbose_name=_("Version du"))
+    uploaded_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Ajouté le"))
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                    related_name='+', verbose_name=_("Ajouté par"))
+
+    class Meta:
+        ordering = ['kind', '-valid_from', '-pk']
+        verbose_name = _("Document de système")
+        verbose_name_plural = _("Documents de système")
+
+    def __str__(self):
+        return self.title or self.get_kind_display()
+
+    @property
+    def filename(self):
+        return os.path.basename(self.file.name)

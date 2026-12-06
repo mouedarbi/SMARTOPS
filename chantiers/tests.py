@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from accounts.models import CustomUser
 from inventory.models import Building, Client
-from .models import Chantier
+from .models import Chantier, FirestopSystem
 
 MEDIA = tempfile.mkdtemp()
 
@@ -132,3 +132,59 @@ class ChantierTestCase(TestCase):
         self.client.force_login(technician)
         for url in (reverse('chantier_list'), reverse('chantier_detail', args=[chantier.pk])):
             self.assertNotEqual(self.client.get(url).status_code, 200, url)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, MEDIA_ROOT=MEDIA,
+                   PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class FirestopSystemTestCase(TestCase):
+    """Catalogue des systèmes et versions de leurs documents."""
+
+    def setUp(self):
+        self.manager = CustomUser.objects.create_user(username='chef_cat', password='x', role='manager')
+        self.client.force_login(self.manager)
+
+    def test_create_system_with_sorted_ratings(self):
+        response = self.client.post(reverse('system_create'), {
+            'manufacturer': 'Flamro', 'name': 'Flammotect', 'variant': '2x60mm', 'category': 'board',
+            'fire_ratings': ['EI 120', 'EI 60'],
+        })
+        system = FirestopSystem.objects.get()
+        self.assertRedirects(response, reverse('system_detail', args=[system.pk]))
+        self.assertEqual(str(system), 'Flamro – Flammotect – 2x60mm')
+        self.assertEqual(system.fire_ratings, ['EI 60', 'EI 120'])
+
+    def test_duplicate_system_is_refused(self):
+        FirestopSystem.objects.create(manufacturer='Mulcol', name='Multicollar Slim')
+        response = self.client.post(reverse('system_create'), {
+            'manufacturer': 'Mulcol', 'name': 'Multicollar Slim', 'category': 'collar'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(FirestopSystem.objects.count(), 1)
+
+    def test_document_versions_and_current_document(self):
+        system = FirestopSystem.objects.create(manufacturer='Promat', name='Promastop CC')
+        url = reverse('system_document_add', args=[system.pk])
+        for valid_from, name in (('2024-05-01', 'tds-2024.pdf'), ('2025-07-01', 'tds-2025.pdf')):
+            self.client.post(url, {'kind': 'tds', 'valid_from': valid_from, 'file': SimpleUploadedFile(name, b'%PDF')})
+        self.client.post(url, {'kind': 'dop', 'valid_from': '2024-01-01', 'file': SimpleUploadedFile('dop.pdf', b'%PDF')})
+        self.client.post(url, {'kind': 'tds', 'valid_from': '2024-01-01', 'file': SimpleUploadedFile('x.docx', b'PK')})
+        self.assertEqual(system.documents.count(), 3)
+        current = system.current_documents()
+        self.assertEqual([(d.kind, d.filename) for d in current], [('tds', 'tds-2025.pdf'), ('dop', 'dop.pdf')])
+        # À une date passée : la version alors en vigueur.
+        from datetime import date
+        self.assertEqual([d.filename for d in system.current_documents(on=date(2025, 1, 1))], ['tds-2024.pdf', 'dop.pdf'])
+        page = self.client.get(reverse('system_detail', args=[system.pk]))
+        self.assertContains(page, 'tds-2024.pdf')
+
+    def test_archive_and_list(self):
+        system = FirestopSystem.objects.create(manufacturer='Rockwool', name='Conlit 150 U', category='insulation')
+        self.client.post(reverse('system_archive', args=[system.pk]))
+        system.refresh_from_db()
+        self.assertFalse(system.is_active)
+        self.assertNotContains(self.client.get(reverse('system_list')), 'Conlit 150 U')
+        self.assertContains(self.client.get(reverse('system_list'), {'archived': '1'}), 'Conlit 150 U')
+        self.client.post(reverse('system_restore', args=[system.pk]))
+        system.refresh_from_db()
+        self.assertTrue(system.is_active)
+        for url in (reverse('system_list'), reverse('system_create'), reverse('system_update', args=[system.pk])):
+            self.assertEqual(self.client.get(url).status_code, 200, url)

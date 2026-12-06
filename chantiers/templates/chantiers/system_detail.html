@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ system }} | SMARTOPS{% endblock %}
+{% block page_title %}{% trans "Catalogue des systèmes" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-8">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+            <p class="text-xs font-black uppercase tracking-widest text-slate-400">{{ system.get_category_display }}</p>
+            <div class="flex flex-wrap items-center gap-3 mt-1">
+                <h2 class="text-3xl font-black text-slate-800">{{ system }}</h2>
+                {% if not system.is_active %}<span class="px-3 py-1 bg-amber-50 text-amber-700 text-[10px] font-black uppercase tracking-wider rounded-full border border-amber-100">{% trans "Archivé" %}</span>{% endif %}
+            </div>
+            <p class="text-sm text-slate-500 font-semibold mt-1">{{ system.fire_ratings|join:", "|default:"—" }}{% if system.eta_reference %} · ETA {{ system.eta_reference }}{% endif %}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'system_list' %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-6 rounded-2xl transition"><i class="las la-arrow-left text-lg mr-2"></i>{% trans "Retour" %}</a>
+            <a href="{% url 'system_update' system.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl transition"><i class="las la-edit text-lg mr-2"></i>{% trans "Modifier" %}</a>
+            <form method="post" action="{% if system.is_active %}{% url 'system_archive' system.pk %}{% else %}{% url 'system_restore' system.pk %}{% endif %}">
+                {% csrf_token %}
+                <button type="submit" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold py-3 px-6 rounded-2xl transition">
+                    {% if system.is_active %}<i class="las la-archive mr-1"></i>{% trans "Archiver" %}{% else %}<i class="las la-undo mr-1"></i>{% trans "Remettre au catalogue" %}{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {% if system.notes %}
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8">
+        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Remarques" %}</p>
+        <p class="text-sm text-slate-700 whitespace-pre-line mt-1">{{ system.notes }}</p>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 space-y-6">
+        <h3 class="text-lg font-bold text-slate-800">{% trans "Documents" %}</h3>
+        <form method="post" action="{% url 'system_document_add' system.pk %}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_10rem_1fr_auto] gap-3 items-end">
+            {% csrf_token %}
+            <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Type de document" %}</label>{{ document_form.kind }}</div>
+            <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Titre" %}</label>{{ document_form.title }}</div>
+            <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Version du" %}</label>{{ document_form.valid_from }}</div>
+            <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Fichier" %}</label>{{ document_form.file }}</div>
+            <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition"><i class="las la-upload mr-1"></i>{% trans "Ajouter" %}</button>
+        </form>
+        <p class="text-xs text-slate-400 -mt-3">{% trans "Une nouvelle version s'ajoute à côté de l'ancienne : un relevé ou un point garde le document en vigueur à sa date. PDF ou image, 50 Mo maximum." %}</p>
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-200 text-xs uppercase tracking-widest text-slate-500">
+                    <th class="py-2">{% trans "Type de document" %}</th><th class="py-2">{% trans "Titre" %}</th><th class="py-2">{% trans "Version du" %}</th><th class="py-2">{% trans "Fichier" %}</th><th class="py-2">{% trans "Ajouté par" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in documents %}
+                <tr class="border-b border-slate-100{% if document.pk not in current_ids %} text-slate-400{% endif %}">
+                    <td class="py-3 font-bold">{{ document.get_kind_display }}
+                        {% if document.pk in current_ids %}<span class="ml-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-black rounded-full border border-emerald-100">{% trans "En vigueur" %}</span>{% endif %}</td>
+                    <td class="py-3">{{ document.title|default:"—" }}</td>
+                    <td class="py-3">{{ document.valid_from|date:"d/m/Y" }}</td>
+                    <td class="py-3"><a href="{{ document.file.url }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline"><i class="las la-file-pdf"></i> {{ document.filename }}</a></td>
+                    <td class="py-3">{{ document.uploaded_by|default:"—" }} · {{ document.uploaded_at|date:"d/m/Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="py-8 text-center text-slate-400 font-bold italic">{% trans "Aucun document." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

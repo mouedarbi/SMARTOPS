@@ -11,7 +11,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from inventory.models import Building, Client
-from .models import Chantier, ChantierDocument
+from .models import FIRE_RATINGS, Chantier, ChantierDocument, FirestopSystem, SystemDocument
 
 INPUT = 'w-full p-3 border border-slate-200 rounded-xl'
 # Documents acceptés : plans, cahiers des charges, photos, tableurs.
@@ -75,6 +75,52 @@ class ChantierDocumentForm(forms.ModelForm):
         if extension not in DOCUMENT_EXTENSIONS:
             raise forms.ValidationError(_("Type de fichier non accepté (%(types)s).") % {
                 'types': ', '.join(DOCUMENT_EXTENSIONS)})
+        if upload.size > MAX_DOCUMENT_SIZE:
+            raise forms.ValidationError(_("Fichier trop volumineux (50 Mo maximum)."))
+        return upload
+
+
+class FirestopSystemForm(forms.ModelForm):
+    """Système du catalogue ; les classements se cochent dans une liste fixe."""
+    fire_ratings = forms.MultipleChoiceField(
+        choices=[(rating, rating) for rating in FIRE_RATINGS], required=False,
+        widget=forms.CheckboxSelectMultiple, label=_("Classements possibles"))
+
+    class Meta:
+        model = FirestopSystem
+        fields = ['manufacturer', 'name', 'variant', 'category', 'eta_reference', 'fire_ratings', 'notes']
+        widgets = {
+            'manufacturer': forms.TextInput(attrs={'class': INPUT, 'list': 'manufacturers'}),
+            'name': forms.TextInput(attrs={'class': INPUT}),
+            'variant': forms.TextInput(attrs={'class': INPUT}),
+            'category': forms.Select(attrs={'class': INPUT}),
+            'eta_reference': forms.TextInput(attrs={'class': INPUT}),
+            'notes': forms.Textarea(attrs={'class': INPUT, 'rows': 3}),
+        }
+
+    def clean_fire_ratings(self):
+        # Ordre du plus faible au plus fort, quel que soit l'ordre des cases.
+        chosen = set(self.cleaned_data['fire_ratings'])
+        return [rating for rating in FIRE_RATINGS if rating in chosen]
+
+
+class SystemDocumentForm(forms.ModelForm):
+    """Nouvelle version d'un document de système (PDF ou image)."""
+    class Meta:
+        model = SystemDocument
+        fields = ['kind', 'title', 'valid_from', 'file']
+        widgets = {
+            'kind': forms.Select(attrs={'class': INPUT}),
+            'title': forms.TextInput(attrs={'class': INPUT}),
+            'valid_from': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date', 'class': INPUT}),
+            'file': forms.ClearableFileInput(attrs={'class': 'w-full text-sm', 'accept': '.pdf,.png,.jpg,.jpeg'}),
+        }
+
+    def clean_file(self):
+        upload = self.cleaned_data['file']
+        extension = upload.name.rsplit('.', 1)[-1].lower() if '.' in upload.name else ''
+        if extension not in ('pdf', 'png', 'jpg', 'jpeg'):
+            raise forms.ValidationError(_("Type de fichier non accepté (%(types)s).") % {'types': 'pdf, png, jpg, jpeg'})
         if upload.size > MAX_DOCUMENT_SIZE:
             raise forms.ValidationError(_("Fichier trop volumineux (50 Mo maximum)."))
         return upload

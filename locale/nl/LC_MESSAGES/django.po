@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SMARTOPS Core\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:03+0100\n"
+"POT-Creation-Date: 2026-12-06 13:12+0100\n"
 "PO-Revision-Date: 2026-10-12 16:35+0200\n"
 "Last-Translator: Mohamed Ouedarbi\n"
 "Language-Team: Nederlands\n"
@@ -92,7 +92,7 @@ msgid "Utilisateurs"
 msgstr "Gebruikers"
 
 #: accounts/templates/accounts/profile.html:4
-#: accounts/templates/accounts/profile.html:5 system/templates/base.html:238
+#: accounts/templates/accounts/profile.html:5 system/templates/base.html:242
 #: technician/templates/technician/base_technician.html:64
 #: technician/views.py:177
 msgid "Mon profil"
@@ -136,6 +136,7 @@ msgstr "Naam"
 #: accounts/templates/accounts/profile.html:71
 #: accounts/templates/accounts/user_form.html:73
 #: chantiers/templates/chantiers/chantier_form.html:35
+#: chantiers/templates/chantiers/system_form.html:29
 #: inventory/templates/inventory/building_form.html:41
 #: inventory/templates/inventory/client_form.html:19
 #: inventory/templates/inventory/equipment_form.html:36
@@ -187,6 +188,7 @@ msgstr "Initieel wachtwoord"
 
 #: accounts/templates/accounts/user_form.html:76
 #: chantiers/templates/chantiers/chantier_form.html:34
+#: chantiers/templates/chantiers/system_form.html:28
 #: inventory/templates/inventory/building_form.html:38
 #: inventory/templates/inventory/client_form.html:16
 #: inventory/templates/inventory/equipment_form.html:33
@@ -225,8 +227,9 @@ msgstr "Status"
 msgid "Actions"
 msgstr "Acties"
 
-#: accounts/templates/accounts/user_list.html:51 inventory/models.py:49
-#: inventory/models.py:131 inventory/templates/inventory/client_detail.html:16
+#: accounts/templates/accounts/user_list.html:51 chantiers/models.py:171
+#: inventory/models.py:49 inventory/models.py:131
+#: inventory/templates/inventory/client_detail.html:16
 #: licensing/templates/licensing/plugin_list.html:100 maintenance/models.py:41
 #: maintenance/templates/maintenance/technician_detail.html:25
 #: maintenance/templates/maintenance/technician_detail.html:161
@@ -363,14 +366,19 @@ msgstr "Werven"
 msgid "Lieu"
 msgstr "Locatie"
 
-#: chantiers/forms.py:76
+#: chantiers/forms.py:76 chantiers/forms.py:123
 #, python-format
 msgid "Type de fichier non accepté (%(types)s)."
 msgstr "Bestandstype niet aanvaard (%(types)s)."
 
-#: chantiers/forms.py:79
+#: chantiers/forms.py:79 chantiers/forms.py:125
 msgid "Fichier trop volumineux (50 Mo maximum)."
 msgstr "Bestand te groot (maximaal 50 MB)."
+
+#: chantiers/forms.py:87 chantiers/models.py:169
+#: chantiers/templates/chantiers/system_list.html:37
+msgid "Classements possibles"
+msgstr "Mogelijke klasseringen"
 
 #: chantiers/models.py:31
 msgid "En préparation"
@@ -441,7 +449,7 @@ msgstr "Gepland einde"
 msgid "Notes de visite"
 msgstr "Notities van het bezoek"
 
-#: chantiers/models.py:58 chantiers/views.py:76
+#: chantiers/models.py:58 chantiers/models.py:172 chantiers/views.py:76
 #: maintenance/templates/maintenance/_ticket_table.html:11
 msgid "Créé le"
 msgstr "Aangemaakt op"
@@ -465,26 +473,31 @@ msgstr "Werf"
 msgid "La fin prévue ne peut pas précéder le début prévu."
 msgstr "Het geplande einde kan niet vóór de geplande start liggen."
 
-#: chantiers/models.py:123
+#: chantiers/models.py:123 chantiers/models.py:220
 #: chantiers/templates/chantiers/chantier_detail.html:109
 #: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/templates/chantiers/system_detail.html:42
+#: chantiers/templates/chantiers/system_detail.html:51
 msgid "Titre"
 msgstr "Titel"
 
-#: chantiers/models.py:124
+#: chantiers/models.py:124 chantiers/models.py:221
 #: chantiers/templates/chantiers/chantier_detail.html:113
 #: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/templates/chantiers/system_detail.html:44
+#: chantiers/templates/chantiers/system_detail.html:51
 #: maintenance/templates/maintenance/ticket_detail.html:339
 msgid "Fichier"
 msgstr "Bestand"
 
-#: chantiers/models.py:125
+#: chantiers/models.py:125 chantiers/models.py:223
 #: chantiers/templates/chantiers/chantier_detail.html:123
 msgid "Ajouté le"
 msgstr "Toegevoegd op"
 
-#: chantiers/models.py:127
+#: chantiers/models.py:127 chantiers/models.py:225
 #: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/templates/chantiers/system_detail.html:51
 msgid "Ajouté par"
 msgstr "Toegevoegd door"
 
@@ -496,13 +509,143 @@ msgstr "Werfdocument"
 msgid "Documents du chantier"
 msgstr "Werfdocumenten"
 
+#: chantiers/models.py:151
+msgid "Mortier"
+msgstr "Mortel"
+
+#: chantiers/models.py:152
+msgid "Mastic"
+msgstr "Kit"
+
+#: chantiers/models.py:153
+msgid "Mousse"
+msgstr "Schuim"
+
+#: chantiers/models.py:154
+msgid "Collier"
+msgstr "Brandmanchet"
+
+#: chantiers/models.py:155
+msgid "Manchon"
+msgstr "Wikkel"
+
+#: chantiers/models.py:156
+msgid "Coussin"
+msgstr "Kussen"
+
+#: chantiers/models.py:157
+msgid "Revêtement"
+msgstr "Coating"
+
+#: chantiers/models.py:158
+msgid "Panneau"
+msgstr "Plaat"
+
+#: chantiers/models.py:159
+msgid "Isolation"
+msgstr "Isolatie"
+
+#: chantiers/models.py:160 chantiers/models.py:215
+msgid "Autre"
+msgstr "Andere"
+
+#: chantiers/models.py:163
+msgid "Fabricant"
+msgstr "Fabrikant"
+
+#: chantiers/models.py:164
+msgid "Produit"
+msgstr "Product"
+
+#: chantiers/models.py:165
+msgid "Variante"
+msgstr "Variant"
+
+#: chantiers/models.py:166
+msgid "Ex. : 2x60mm, joint, Easy Seal."
+msgstr "Bv.: 2x60mm, voeg, Easy Seal."
+
+#: chantiers/models.py:167 chantiers/templates/chantiers/system_list.html:36
+#: inventory/templates/inventory/building_detail.html:87
+msgid "Catégorie"
+msgstr "Categorie"
+
+#: chantiers/models.py:168 chantiers/templates/chantiers/system_list.html:38
+msgid "Référence ETA"
+msgstr "ETA-referentie"
+
+#: chantiers/models.py:170 chantiers/templates/chantiers/system_detail.html:32
+msgid "Remarques"
+msgstr "Opmerkingen"
+
+#: chantiers/models.py:176
+msgid "Système coupe-feu"
+msgstr "Brandwerend systeem"
+
+#: chantiers/models.py:177
+msgid "Systèmes coupe-feu"
+msgstr "Brandwerende systemen"
+
+#: chantiers/models.py:208
+#: inventory/templates/inventory/building_detail.html:108
+msgid "Fiche technique"
+msgstr "Technische fiche"
+
+#: chantiers/models.py:209
+msgid "Fiche d'application"
+msgstr "Toepassingsfiche"
+
+#: chantiers/models.py:210
+msgid "Déclaration de performance (DoP)"
+msgstr "Prestatieverklaring (DoP)"
+
+#: chantiers/models.py:211
+msgid "Certificat CE"
+msgstr "CE-certificaat"
+
+#: chantiers/models.py:212
+msgid "ETA"
+msgstr "ETA"
+
+#: chantiers/models.py:213
+msgid "Mode opératoire"
+msgstr "Werkwijze"
+
+#: chantiers/models.py:214
+msgid "Procédure de mise en œuvre"
+msgstr "Plaatsingsprocedure"
+
+#: chantiers/models.py:218 chantiers/templates/chantiers/system_list.html:35
+msgid "Système"
+msgstr "Systeem"
+
+#: chantiers/models.py:219 chantiers/templates/chantiers/system_detail.html:41
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Type de document"
+msgstr "Documenttype"
+
+#: chantiers/models.py:222 chantiers/templates/chantiers/system_detail.html:43
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Version du"
+msgstr "Versie van"
+
+#: chantiers/models.py:229
+msgid "Document de système"
+msgstr "Systeemdocument"
+
+#: chantiers/models.py:230
+msgid "Documents de système"
+msgstr "Systeemdocumenten"
+
 #: chantiers/templates/chantiers/chantier_detail.html:23
+#: chantiers/templates/chantiers/system_detail.html:19
 #: inventory/templates/inventory/client_detail.html:25
 #: maintenance/templates/maintenance/ticket_cancel.html:39
 msgid "Retour"
 msgstr "Terug"
 
 #: chantiers/templates/chantiers/chantier_detail.html:27
+#: chantiers/templates/chantiers/system_detail.html:20
 #: inventory/templates/inventory/building_detail.html:30
 #: inventory/templates/inventory/building_list.html:92
 #: inventory/templates/inventory/client_detail.html:28
@@ -524,6 +667,8 @@ msgid "Vue d'ensemble"
 msgstr "Overzicht"
 
 #: chantiers/templates/chantiers/chantier_detail.html:49
+#: chantiers/templates/chantiers/system_detail.html:38
+#: chantiers/templates/chantiers/system_list.html:39
 msgid "Documents"
 msgstr "Documenten"
 
@@ -549,6 +694,7 @@ msgid "Créé le %(day)s par %(author)s"
 msgstr "Aangemaakt op %(day)s door %(author)s"
 
 #: chantiers/templates/chantiers/chantier_detail.html:116
+#: chantiers/templates/chantiers/system_detail.html:45
 msgid "Ajouter"
 msgstr "Toevoegen"
 
@@ -561,6 +707,7 @@ msgstr ""
 "Word, Excel, ZIP (maximaal 50 MB)."
 
 #: chantiers/templates/chantiers/chantier_detail.html:135
+#: chantiers/templates/chantiers/system_detail.html:65
 msgid "Aucun document."
 msgstr "Geen documenten."
 
@@ -578,9 +725,9 @@ msgid ""
 "autre client que le donneur d'ordre. Un lieu absent se crée depuis la fiche "
 "de son propriétaire."
 msgstr ""
-"De locatie hoort in de inventaris bij haar eigenaar, die een andere klant kan "
-"zijn dan de opdrachtgever. Een ontbrekende locatie maakt u aan vanaf de fiche "
-"van de eigenaar."
+"De locatie hoort in de inventaris bij haar eigenaar, die een andere klant "
+"kan zijn dan de opdrachtgever. Een ontbrekende locatie maakt u aan vanaf de "
+"fiche van de eigenaar."
 
 #: chantiers/templates/chantiers/chantier_list.html:14
 msgid "Rechercher (référence, chantier, client, lieu, ville)..."
@@ -599,6 +746,7 @@ msgid "Réinitialiser les filtres"
 msgstr "Filters wissen"
 
 #: chantiers/templates/chantiers/chantier_list.html:31
+#: chantiers/templates/chantiers/system_list.html:24
 #: inventory/templates/inventory/building_list.html:30
 #: inventory/templates/inventory/client_list.html:30
 #: inventory/templates/inventory/equipment_list.html:30
@@ -656,6 +804,61 @@ msgstr "Vorige"
 msgid "Suivant"
 msgstr "Volgende"
 
+#: chantiers/templates/chantiers/system_detail.html:5
+#: chantiers/templates/chantiers/system_list.html:4
+#: chantiers/templates/chantiers/system_list.html:5
+#: system/templates/base.html:164
+msgid "Catalogue des systèmes"
+msgstr "Systeemcatalogus"
+
+#: chantiers/templates/chantiers/system_detail.html:14
+#: inventory/templates/inventory/_archived_badge.html:1
+#: inventory/templates/inventory/client_detail.html:18
+msgid "Archivé"
+msgstr "Gearchiveerd"
+
+#: chantiers/templates/chantiers/system_detail.html:24
+#: inventory/templates/inventory/_archive_button.html:7
+msgid "Archiver"
+msgstr "Archiveren"
+
+#: chantiers/templates/chantiers/system_detail.html:24
+msgid "Remettre au catalogue"
+msgstr "Terug in de catalogus"
+
+#: chantiers/templates/chantiers/system_detail.html:47
+msgid ""
+"Une nouvelle version s'ajoute à côté de l'ancienne : un relevé ou un point "
+"garde le document en vigueur à sa date. PDF ou image, 50 Mo maximum."
+msgstr ""
+"Een nieuwe versie komt naast de oude: een opname of een punt behoudt het "
+"document dat op zijn datum geldig was. PDF of afbeelding, max. 50 MB."
+
+#: chantiers/templates/chantiers/system_detail.html:58
+msgid "En vigueur"
+msgstr "Geldig"
+
+#: chantiers/templates/chantiers/system_list.html:12
+msgid "Rechercher (fabricant, produit, variante, ETA)..."
+msgstr "Zoeken (fabrikant, product, variant, ETA)..."
+
+#: chantiers/templates/chantiers/system_list.html:16
+msgid "Toutes les catégories"
+msgstr "Alle categorieën"
+
+#: chantiers/templates/chantiers/system_list.html:22
+#: inventory/templates/inventory/_archived_filter.html:5
+msgid "Archivés"
+msgstr "Gearchiveerd"
+
+#: chantiers/templates/chantiers/system_list.html:27 chantiers/views.py:202
+msgid "Nouveau système"
+msgstr "Nieuw systeem"
+
+#: chantiers/templates/chantiers/system_list.html:52
+msgid "Aucun système trouvé."
+msgstr "Geen systemen gevonden."
+
 #: chantiers/views.py:30
 msgid "Chantier en cours."
 msgstr "Werf in uitvoering."
@@ -696,9 +899,25 @@ msgstr "Werf %(reference)s wijzigen"
 msgid "Ce changement de statut n'est pas possible."
 msgstr "Deze statuswijziging is niet mogelijk."
 
-#: chantiers/views.py:162
+#: chantiers/views.py:162 chantiers/views.py:252
 msgid "Document ajouté."
 msgstr "Document toegevoegd."
+
+#: chantiers/views.py:197
+msgid "Système enregistré."
+msgstr "Systeem opgeslagen."
+
+#: chantiers/views.py:202
+msgid "Modifier le système"
+msgstr "Systeem wijzigen"
+
+#: chantiers/views.py:237
+msgid "Système remis au catalogue."
+msgstr "Systeem terug in de catalogus."
+
+#: chantiers/views.py:237
+msgid "Système archivé."
+msgstr "Systeem gearchiveerd."
 
 #: inventory/addresses.py:27
 msgid "Belgique"
@@ -959,26 +1178,13 @@ msgstr "Heractiveer eerst de klant van deze locatie."
 msgid "Réactivez d'abord le lieu de cet appareil."
 msgstr "Heractiveer eerst de locatie van dit toestel."
 
-#: inventory/templates/inventory/_archive_button.html:7
-msgid "Archiver"
-msgstr "Archiveren"
-
 #: inventory/templates/inventory/_archive_button.html:14
 msgid "Réactiver"
 msgstr "Heractiveren"
 
-#: inventory/templates/inventory/_archived_badge.html:1
-#: inventory/templates/inventory/client_detail.html:18
-msgid "Archivé"
-msgstr "Gearchiveerd"
-
 #: inventory/templates/inventory/_archived_filter.html:4
 msgid "Actifs"
 msgstr "Actief"
-
-#: inventory/templates/inventory/_archived_filter.html:5
-msgid "Archivés"
-msgstr "Gearchiveerd"
 
 #: inventory/templates/inventory/_archived_filter.html:6
 #: maintenance/templates/maintenance/ticket_list.html:37
@@ -1050,17 +1256,9 @@ msgstr "Nieuw toestel"
 msgid "Nom de l'appareil"
 msgstr "Naam van het toestel"
 
-#: inventory/templates/inventory/building_detail.html:87
-msgid "Catégorie"
-msgstr "Categorie"
-
 #: inventory/templates/inventory/building_detail.html:88
 msgid "N° de Série"
 msgstr "Serienr."
-
-#: inventory/templates/inventory/building_detail.html:108
-msgid "Fiche technique"
-msgstr "Technische fiche"
 
 #: inventory/templates/inventory/building_detail.html:115
 msgid "Aucun appareil répertorié sur ce lieu."
@@ -1424,7 +1622,7 @@ msgstr ""
 "Module '%(name)s' geactiveerd en geïnstalleerd. De applicatie wordt herladen…"
 
 #: licensing/templates/licensing/plugin_list.html:4
-#: system/templates/base.html:175
+#: system/templates/base.html:179
 msgid "Modules premium"
 msgstr "Premiummodules"
 
@@ -2822,7 +3020,7 @@ msgstr ""
 "Verwacht formaat: 'www.voorbeeld.be' of 'https://voorbeeld.be' (underscores "
 "'_' zijn toegestaan)"
 
-#: system/templates/base.html:73 system/templates/base.html:218
+#: system/templates/base.html:73 system/templates/base.html:222
 #: system/templates/system/dashboard.html:4
 msgid "Tableau de Bord"
 msgstr "Dashboard"
@@ -2847,35 +3045,35 @@ msgstr "Stamgegevens"
 msgid "Paramètres"
 msgstr "Instellingen"
 
-#: system/templates/base.html:164
+#: system/templates/base.html:168
 msgid "Société & identité"
 msgstr "Bedrijf & identiteit"
 
-#: system/templates/base.html:170
+#: system/templates/base.html:174
 msgid "Utilisateurs & rôles"
 msgstr "Gebruikers & rollen"
 
-#: system/templates/base.html:180
+#: system/templates/base.html:184
 msgid "Mises à jour"
 msgstr "Updates"
 
-#: system/templates/base.html:192
+#: system/templates/base.html:196
 msgid "Dernière synchro"
 msgstr "Laatste synchronisatie"
 
-#: system/templates/base.html:194
+#: system/templates/base.html:198
 msgid "Connecté au Portail"
 msgstr "Verbonden met het Portaal"
 
-#: system/templates/base.html:199
+#: system/templates/base.html:203
 msgid "Pas de connexion portail"
 msgstr "Geen verbinding met het portaal"
 
-#: system/templates/base.html:214
+#: system/templates/base.html:218
 msgid "Afficher ou masquer le menu"
 msgstr "Menu tonen of verbergen"
 
-#: system/templates/base.html:243
+#: system/templates/base.html:247
 #: technician/templates/technician/base_technician.html:72
 #: technician/templates/technician/profile.html:62
 msgid "Déconnexion"

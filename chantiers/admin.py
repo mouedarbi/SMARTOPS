@@ -9,7 +9,7 @@ Description : Chantiers dans l'administration Django (lecture et recherche).
 
 from django.contrib import admin
 
-from .models import Chantier, ChantierDocument
+from .models import Chantier, ChantierDocument, FirestopSystem, SystemDocument
 
 
 @admin.register(Chantier)
@@ -22,3 +22,16 @@ class ChantierAdmin(admin.ModelAdmin):
 @admin.register(ChantierDocument)
 class ChantierDocumentAdmin(admin.ModelAdmin):
     list_display = ('title', 'chantier', 'uploaded_at', 'uploaded_by')
+
+
+@admin.register(FirestopSystem)
+class FirestopSystemAdmin(admin.ModelAdmin):
+    list_display = ('manufacturer', 'name', 'variant', 'category', 'is_active')
+    list_filter = ('category', 'is_active')
+    search_fields = ('manufacturer', 'name', 'variant', 'eta_reference')
+
+
+@admin.register(SystemDocument)
+class SystemDocumentAdmin(admin.ModelAdmin):
+    list_display = ('system', 'kind', 'title', 'valid_from', 'uploaded_at')
+    list_filter = ('kind',)

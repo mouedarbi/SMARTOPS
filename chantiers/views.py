@@ -22,8 +22,8 @@ from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_POST
 
 from accounts.views import is_management_staff
-from .forms import ChantierDocumentForm, ChantierForm
-from .models import Chantier
+from .forms import ChantierDocumentForm, ChantierForm, FirestopSystemForm, SystemDocumentForm
+from .models import Chantier, FirestopSystem
 
 TABS = ('overview', 'documents')
 ACTION_MESSAGES = {
@@ -165,3 +165,93 @@ def chantier_document_add(request, pk):
             for error in errors:
                 messages.error(request, error)
     return redirect(url)
+
+
+# --- Catalogue des systèmes ---------------------------------------------------------------
+
+@login_required
+@user_passes_test(is_management_staff)
+def system_list(request):
+    """Catalogue : recherche, filtre par catégorie, actifs par défaut (?archived=1 : archivés)."""
+    archived = request.GET.get('archived') == '1'
+    systems = FirestopSystem.objects.filter(is_active=not archived).prefetch_related('documents')
+    q = request.GET.get('q', '').strip()
+    if q:
+        systems = systems.filter(Q(manufacturer__icontains=q) | Q(name__icontains=q) | Q(variant__icontains=q)
+                                 | Q(eta_reference__icontains=q))
+    category = request.GET.get('category', '')
+    if category in dict(FirestopSystem.CATEGORY_CHOICES):
+        systems = systems.filter(category=category)
+    else:
+        category = ''
+    return render(request, 'chantiers/system_list.html', {
+        'systems': systems, 'q': q, 'category': category, 'archived': archived,
+        'category_choices': FirestopSystem.CATEGORY_CHOICES,
+    })
+
+
+def _system_form(request, system=None):
+    form = FirestopSystemForm(request.POST or None, instance=system)
+    if request.method == 'POST' and form.is_valid():
+        system = form.save()
+        messages.success(request, _("Système enregistré."))
+        return redirect('system_detail', pk=system.pk)
+    manufacturers = FirestopSystem.objects.values_list('manufacturer', flat=True).distinct().order_by('manufacturer')
+    return render(request, 'chantiers/system_form.html', {
+        'form': form, 'system': system, 'manufacturers': manufacturers,
+        'title': _("Modifier le système") if system else _("Nouveau système"),
+    })
+
+
+@login_required
+@user_passes_test(is_management_staff)
+def system_create(request):
+    return _system_form(request)
+
+
+@login_required
+@user_passes_test(is_management_staff)
+def system_update(request, pk):
+    return _system_form(request, get_object_or_404(FirestopSystem, pk=pk))
+
+
+@login_required
+@user_passes_test(is_management_staff)
+def system_detail(request, pk):
+    system = get_object_or_404(FirestopSystem, pk=pk)
+    return render(request, 'chantiers/system_detail.html', {
+        'system': system,
+        'current_ids': {document.pk for document in system.current_documents()},
+        'documents': system.documents.select_related('uploaded_by'),
+        'document_form': SystemDocumentForm(),
+    })
+
+
+@login_required
+@user_passes_test(is_management_staff)
+@require_POST
+def system_archive(request, pk, action):
+    system = get_object_or_404(FirestopSystem, pk=pk)
+    system.is_active = action == 'restore'
+    system.save(update_fields=['is_active'])
+    messages.success(request, _("Système remis au catalogue.") if system.is_active else _("Système archivé."))
+    return redirect('system_detail', pk=pk)
+
+
+@login_required
+@user_passes_test(is_management_staff)
+@require_POST
+def system_document_add(request, pk):
+    system = get_object_or_404(FirestopSystem, pk=pk)
+    form = SystemDocumentForm(request.POST, request.FILES)
+    if form.is_valid():
+        document = form.save(commit=False)
+        document.system = system
+        document.uploaded_by = request.user
+        document.save()
+        messages.success(request, _("Document ajouté."))
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+    return redirect('system_detail', pk=pk)
