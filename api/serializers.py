@@ -223,11 +223,14 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
     type_display = serializers.CharField(source='get_type_display', read_only=True)
     photos = InterventionPhotoSerializer(many=True, read_only=True)
     equipment_detail = serializers.SerializerMethodField()
+    building_name = serializers.CharField(source='building.name', read_only=True)
+    building_detail = serializers.SerializerMethodField()
 
     class Meta:
         model = MaintenanceTicket
         fields = [
-            'id', 'equipment', 'equipment_name', 'equipment_detail',
+            'id', 'building', 'building_name', 'building_detail',
+            'equipment', 'equipment_name', 'equipment_detail',
             'kind', 'technician', 'technician_name',
             'type', 'type_display',
             'planned_start', 'planned_end',
@@ -241,6 +244,8 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         # Le statut est fixé par le système (assignation) ou par le technicien (start / stop).
         # `kind` : « team » pour une intervention d'équipe, créée depuis l'interface web.
         read_only_fields = ['id', 'kind', 'status', 'effective_start', 'effective_end', 'created_at', 'updated_at']
+        # Lieu facultatif dans la requête : sans lui, le ticket prend celui de son équipement.
+        extra_kwargs = {'building': {'required': False}}
 
     def validate(self, attrs):
         """
@@ -255,6 +260,13 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
 
         def current(field):
             return attrs[field] if field in attrs else getattr(instance, field, None)
+
+        # Lieu obligatoire : envoyé, sinon celui de l'équipement ; l'équipement doit être de ce lieu.
+        building, equipment = current('building'), current('equipment')
+        if building is None and equipment is None:
+            raise serializers.ValidationError({'building': _("Indiquez le lieu de l'intervention.")})
+        if building is not None and equipment is not None and equipment.building_id != building.pk:
+            raise serializers.ValidationError({'equipment': _("Cet équipement n'appartient pas au lieu choisi.")})
 
         # Un appareil archivé ne reçoit plus de nouvelle intervention.
         equipment = attrs.get('equipment')
@@ -279,15 +291,22 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({'planned_start': f"Conflit de planning : {schedule_conflict_message(conflict)}"})
         return attrs
 
-    @extend_schema_field(EquipmentDetailSerializer)
+    @extend_schema_field(EquipmentDetailSerializer(allow_null=True))
     def get_equipment_detail(self, obj):
         """
         Fiche de l'appareil. L'historique n'est calculé que sur le détail d'un ticket
         (action `retrieve`) : dans les listes, une requête par ticket serait de trop.
         """
+        if not obj.equipment_id:
+            return None
         view = self.context.get('view')
         history = equipment_history(obj) if getattr(view, 'action', None) == 'retrieve' else None
         return EquipmentDetailSerializer(obj.equipment, context={'history': history}).data
+
+    @extend_schema_field(EquipmentBuildingSerializer)
+    def get_building_detail(self, obj):
+        """Lieu de l'intervention (adresse, accès, itinéraire), avec ou sans équipement."""
+        return EquipmentBuildingSerializer(obj.building).data
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_technician_name(self, obj):

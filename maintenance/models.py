@@ -13,7 +13,7 @@ from django.conf import settings
 from schedule.models import Event, Calendar, EventRelation
 from django.db.models.signals import post_save, post_delete, pre_delete, pre_save
 from django.dispatch import receiver
-from inventory.models import Equipment
+from inventory.models import Building, Equipment
 from datetime import timedelta
 from django.utils import timezone
 
@@ -82,7 +82,10 @@ class MaintenanceTicket(models.Model):
         ("team", _("Équipe")),
     ]
 
-    equipment = models.ForeignKey(Equipment, on_delete=models.PROTECT, related_name="maintenance_tickets", verbose_name=_("Équipement"))
+    # Lieu de l'intervention, toujours renseigné. L'équipement est facultatif (réparation, service sur
+    # site, travaux d'un module comme Chantiers) ; s'il est choisi, il appartient à ce lieu.
+    building = models.ForeignKey(Building, on_delete=models.PROTECT, related_name="maintenance_tickets", verbose_name=_("Lieu"))
+    equipment = models.ForeignKey(Equipment, null=True, blank=True, on_delete=models.PROTECT, related_name="maintenance_tickets", verbose_name=_("Équipement"))
     # Individuelle : un technicien (champ technician). Équipe : plusieurs techniciens (TeamMember),
     # chacun avec sa session ; le champ technician reste vide.
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="individual", verbose_name=_("Type de ticket"))
@@ -123,6 +126,9 @@ class MaintenanceTicket(models.Model):
             if self.effective_end <= self.effective_start:
                 errors['effective_end'] = _("La date de fin réelle doit être postérieure à la date de début réelle.")
 
+        if self.equipment_id and self.building_id and self.equipment.building_id != self.building_id:
+            errors['equipment'] = _("Cet équipement n'appartient pas au lieu choisi.")
+
         if errors:
             raise ValidationError(errors)
 
@@ -131,13 +137,23 @@ class MaintenanceTicket(models.Model):
         Tant que l'intervention n'a pas démarré, son statut découle de l'assignation :
         « Planifié » avec un technicien, « En attente » sans. Les statuts terrain
         (en cours, terminé, à replanifier) et l'annulation ne sont jamais recalculés.
+        Sans lieu, le ticket prend celui de son équipement (API, anciens écrans).
         """
+        if not self.building_id and self.equipment_id:
+            self.building_id = self.equipment.building_id
         if self.status in NOT_STARTED:
             self.status = 'planned' if self.technician_id or self.has_team else 'pending'
             update_fields = kwargs.get('update_fields')
             if update_fields is not None and 'technician' in update_fields:
                 kwargs['update_fields'] = {*update_fields, 'status'}
         super().save(*args, **kwargs)
+
+    @property
+    def subject(self):
+        """Ce sur quoi porte l'intervention : l'équipement, sinon le lieu."""
+        if self.equipment_id:
+            return self.equipment.name
+        return self.building.name if self.building_id else ""
 
     @property
     def is_team(self):
@@ -161,7 +177,7 @@ class MaintenanceTicket(models.Model):
         return self.status in DELETABLE_STATUSES
 
     def __str__(self):
-        return f"Ticket #{self.id} - {self.equipment.name} ({self.get_status_display()})"
+        return f"Ticket #{self.id} - {self.subject} ({self.get_status_display()})"
 
     class Meta:
         verbose_name = _("Ticket de Maintenance")
@@ -367,7 +383,7 @@ def ticket_event_fields(ticket):
     status_label = ticket.get_status_display().upper()
     technicians = ", ".join(str(technician) for technician in ticket.assigned_technicians()) or "None"
     return {
-        'title': f"[{status_label}] INT-{ticket.id}: {ticket.equipment.name}",
+        'title': f"[{status_label}] INT-{ticket.id}: {ticket.subject}",
         'description': f"Type: {ticket.get_type_display()}\nTechnicien: {technicians}\nStatut: {status_label}",
     }
 

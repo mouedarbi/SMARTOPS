@@ -138,7 +138,7 @@ def technician_history(request):
     tickets = (
         with_display_start(MaintenanceTicket.objects)
         .filter(assigned_to(tech_profile), status__in=['done', 'to_reschedule', 'canceled'])
-        .select_related('equipment', 'equipment__building')
+        .select_related('equipment', 'building')
         .order_by('-display_start', '-id')
     )
     page = Paginator(tickets, 20).get_page(request.GET.get('page'))
@@ -196,7 +196,7 @@ def technician_ticket_detail(request, pk):
         return redirect('technician_dashboard')
 
     ticket = get_object_or_404(
-        MaintenanceTicket.objects.select_related('equipment__equipment_type', 'equipment__building__client'), pk=pk,
+        MaintenanceTicket.objects.select_related('equipment__equipment_type', 'building__client'), pk=pk,
     )
     member = get_member(ticket, tech_profile)
     is_own = ticket.technician_id == tech_profile.pk or member is not None
@@ -231,7 +231,7 @@ def technician_ticket_detail(request, pk):
         return redirect('technician_ticket_detail', pk=ticket.id)
 
     # Caractéristiques de l'appareil ; une date (AAAA-MM-JJ) devient une date pour l'affichage d/m/Y.
-    characteristics = equipment_characteristics(ticket.equipment)
+    characteristics = equipment_characteristics(ticket.equipment) if ticket.equipment_id else []
     for row in characteristics:
         if row['type'] == 'date' and isinstance(row['value'], str):
             row['value'] = parse_date(row['value']) or row['value']

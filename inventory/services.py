@@ -35,7 +35,13 @@ def _equipments(obj):
 
 def open_tickets(obj):
     """Interventions en attente, planifiées ou en cours sur le client, le lieu ou l'appareil."""
-    return MaintenanceTicket.objects.filter(equipment__in=_equipments(obj), status__in=OPEN_STATUSES)
+    if isinstance(obj, Client):
+        tickets = MaintenanceTicket.objects.filter(building__client=obj)
+    elif isinstance(obj, Building):
+        tickets = MaintenanceTicket.objects.filter(building=obj)
+    else:
+        tickets = MaintenanceTicket.objects.filter(equipment=obj)
+    return tickets.filter(status__in=OPEN_STATUSES)
 
 
 def archive(obj):

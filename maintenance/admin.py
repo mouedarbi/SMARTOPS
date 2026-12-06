@@ -54,7 +54,7 @@ class MaintenanceTicketAdmin(admin.ModelAdmin):
     """
     list_display = ('id', 'equipment', 'technician', 'type', 'status', 'planned_start')
     list_filter = ('status', 'type', 'technician')
-    search_fields = ('equipment__nom', 'description', 'id')
+    search_fields = ('equipment__name', 'building__name', 'description', 'id')
     readonly_fields = ('event', 'created_at', 'updated_at')
     inlines = [InterventionPhotoInline]
 

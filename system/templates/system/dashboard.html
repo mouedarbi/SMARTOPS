@@ -99,7 +99,7 @@
                             <tr class="hover:bg-slate-50/50 transition cursor-pointer" onclick="window.location='{% url 'ticket_detail' ticket.id %}'">
                                 <td class="px-8 py-4 font-black text-slate-400">#{{ ticket.id }}</td>
                                 <td class="px-8 py-4">
-                                    <p class="font-bold text-slate-800 text-sm">{{ ticket.equipment.name }}</p>
+                                    <p class="font-bold text-slate-800 text-sm">{{ ticket.subject }}</p>
                                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-tight">{{ ticket.get_type_display }}</p>
                                 </td>
                                 <td class="px-8 py-4">

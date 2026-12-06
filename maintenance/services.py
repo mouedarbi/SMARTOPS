@@ -75,7 +75,10 @@ def equipment_history(ticket, limit=5):
     Dernières interventions terminées ou à replanifier sur le même appareil, ce ticket exclu,
     de la plus récente à la plus ancienne. `history_date` : fin réelle, sinon fin prévue.
     Le technicien n'est pas chargé : l'historique dit ce qui a été fait, pas qui l'a fait.
+    Sans équipement : pas d'historique.
     """
+    if not ticket.equipment_id:
+        return []
     return list(
         MaintenanceTicket.objects.filter(equipment_id=ticket.equipment_id, status__in=('done', 'to_reschedule'))
         .exclude(pk=ticket.pk)
@@ -115,6 +118,7 @@ def reschedule_ticket(ticket, report=None, ended_at=None):
             description += f"\n\nRapport du passage précédent :\n{ticket.intervention_report}"
 
         follow_up = MaintenanceTicket.objects.create(
+            building=ticket.building,
             equipment=ticket.equipment,
             technician=None,
             # Une suite d'intervention d'équipe reste d'équipe ; l'équipe se choisit au dispatching.
@@ -209,7 +213,7 @@ def find_schedule_conflict(technician, start, end, exclude_pk=None):
     candidates = MaintenanceTicket.objects.filter(assigned_to(technician)).filter(
         Q(status__in=NOT_STARTED, planned_start__lt=end, planned_end__gt=start)
         | Q(status='in_progress', effective_start__lt=end)
-    ).exclude(pk=exclude_pk).select_related('equipment', 'equipment__building', 'technician__user').order_by('planned_start')
+    ).exclude(pk=exclude_pk).select_related('equipment', 'building', 'technician__user').order_by('planned_start')
     for ticket in candidates:
         interval = occupied_interval(ticket)
         if interval and interval[0] < end and interval[1] > start:
@@ -227,6 +231,6 @@ def schedule_conflict_message(conflict):
             'day': f"{start:%d/%m}", 'start': f"{start:%H:%M}", 'end': f"{end:%H:%M}"}
     else:
         when = _("du %(start)s au %(end)s") % {'start': f"{start:%d/%m %H:%M}", 'end': f"{end:%d/%m %H:%M}"}
-    place = f"{conflict.equipment.name} – {conflict.equipment.building.name}"
+    place = f"{conflict.equipment.name} – {conflict.building.name}" if conflict.equipment_id else conflict.building.name
     return _("%(technician)s est déjà affecté à l'intervention #%(id)s (%(place)s) %(when)s.") % {
         'technician': getattr(conflict, 'busy_technician', conflict.technician), 'id': conflict.pk, 'place': place, 'when': when}

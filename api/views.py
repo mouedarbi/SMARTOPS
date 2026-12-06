@@ -218,7 +218,7 @@ TICKET_NOT_DELETABLE = gettext_noop(
 )
 
 # Relations lues par `equipment_detail` (fiche de l'appareil) dans MaintenanceTicketSerializer.
-EQUIPMENT_DETAIL_RELATED = ('equipment__equipment_type', 'equipment__building__client')
+EQUIPMENT_DETAIL_RELATED = ('equipment__equipment_type', 'equipment__building__client', 'building__client')
 EQUIPMENT_DETAIL_PREFETCH = ('equipment__equipment_type__fields',)
 
 

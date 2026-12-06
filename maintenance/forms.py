@@ -47,10 +47,10 @@ class MaintenanceTicketForm(forms.ModelForm):
         label=_("Filtrer par Client"),
         widget=forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 bg-white text-slate-900 shadow-sm'})
     )
+    # Lieu de l'intervention (enregistré sur le ticket, obligatoire) ; il filtre la liste des équipements.
     building = forms.ModelChoiceField(
         queryset=Building.objects.none(),
-        required=False,
-        label=_("Filtrer par lieu"),
+        label=_("Lieu"),
         widget=forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 bg-white text-slate-900 shadow-sm'})
     )
 
@@ -100,7 +100,7 @@ class MaintenanceTicketForm(forms.ModelForm):
     class Meta:
         model = MaintenanceTicket
         # Le statut est fixé par le système (voir MaintenanceTicket.save()).
-        fields = ['equipment', 'kind', 'technician', 'type', 'description']
+        fields = ['building', 'equipment', 'kind', 'technician', 'type', 'description']
         widgets = {
             'kind': forms.RadioSelect,
             'equipment': forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 shadow-sm'}),
@@ -160,8 +160,8 @@ class MaintenanceTicketForm(forms.ModelForm):
                 for field_name in self.fields:
                     self.fields[field_name].disabled = True
                     self.fields[field_name].required = False
-        if self.instance and self.instance.pk and self.instance.equipment:
-            building = self.instance.equipment.building
+        if self.instance and self.instance.pk and self.instance.building_id:
+            building = self.instance.building
             client = building.client
             
             # Client (Lecture seule dans template, mais on garde la logique)
@@ -206,6 +206,10 @@ class MaintenanceTicketForm(forms.ModelForm):
                 self.fields['building'].queryset = Building.objects.filter(is_active=True, client_id=client_id)
             except (ValueError, TypeError):
                 pass
+        elif self.data.get('building') and not self.fields['building'].disabled:
+            # Lieu envoyé sans client : lieux actifs (et celui du ticket).
+            self.fields['building'].queryset = Building.objects.filter(
+                Q(is_active=True) | Q(pk=self.instance.building_id))
 
     def clean(self):
         """
@@ -215,6 +219,9 @@ class MaintenanceTicketForm(forms.ModelForm):
         """
         cleaned_data = super().clean()
         self.overlap_warning = None
+        building, equipment = cleaned_data.get('building'), cleaned_data.get('equipment')
+        if building and equipment and equipment.building_id != building.pk:
+            self.add_error('equipment', _("Cet équipement n'appartient pas au lieu choisi."))
         planned_date = cleaned_data.get('planned_date')
         start_time_str = cleaned_data.get('start_time_slot')
         duration_sec = cleaned_data.get('duration_seconds')

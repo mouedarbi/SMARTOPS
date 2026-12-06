@@ -47,7 +47,7 @@ def ticket_list(request):
     from inventory.models import Client, Building
 
     tickets = MaintenanceTicket.objects.select_related(
-        'equipment', 'equipment__building', 'equipment__building__client', 'technician__user'
+        'equipment', 'building', 'building__client', 'technician__user'
     ).prefetch_related('members__technician__user').order_by('-planned_start')
     all_tickets = tickets
 
@@ -76,9 +76,9 @@ def ticket_list(request):
     if status_filter:
         tickets = tickets.filter(status=status_filter)
     if building_id:
-        tickets = tickets.filter(equipment__building_id=building_id)
+        tickets = tickets.filter(building_id=building_id)
     if client_id:
-        tickets = tickets.filter(equipment__building__client_id=client_id)
+        tickets = tickets.filter(building__client_id=client_id)
 
     filtering = any([technician_id, date_filter, status_filter, building_id, client_id])
     tab = request.GET.get('tab')
@@ -496,7 +496,7 @@ def technician_detail(request, pk):
 
     # Onglet Interventions : toutes celles du technicien, la date prévue la plus récente d'abord.
     interventions = Paginator(
-        tickets.select_related('equipment', 'equipment__building', 'equipment__building__client', 'technician__user')
+        tickets.select_related('equipment', 'building', 'building__client', 'technician__user')
         .order_by('-planned_start', '-pk'),
         25,
     ).get_page(request.GET.get('page'))
@@ -662,12 +662,12 @@ def _resource_events(request, technician_ids, range_start, range_end):
         bounds = {row['object_id']: (row['event__start'], row['event__end'])
                   for row in copies.values('object_id', 'event__start', 'event__end')}
         tickets = MaintenanceTicket.objects.filter(pk__in=bounds).select_related(
-            'equipment', 'equipment__building', 'equipment__building__client')
+            'equipment', 'building', 'building__client')
         for ticket in tickets:
             start, end = bounds[ticket.pk]
             events.append({
                 'id': f"{ticket.id}-{technician.pk}",
-                'title': f"#{ticket.id} {ticket.equipment.building.client.name} · {ticket.equipment.name}",
+                'title': f"#{ticket.id} {ticket.building.client.name} · {ticket.subject}",
                 'start': start.isoformat(),
                 'end': end.isoformat(),
                 'url': reverse('ticket_detail', args=[ticket.pk]),
@@ -722,7 +722,7 @@ def api_events(request):
     exclude_id = request.GET.get('exclude')
     if exclude_id and exclude_id.isdigit():
         tickets = tickets.exclude(pk=exclude_id)
-    tickets = tickets.select_related('equipment', 'technician', 'equipment__building', 'equipment__building__client')
+    tickets = tickets.select_related('equipment', 'technician', 'building', 'building__client')
 
     events = []
     for ticket in tickets:
@@ -732,13 +732,13 @@ def api_events(request):
         # donné par la lampe en haut à droite de la tuile, plus dans le texte.
         events.append({
             'id': ticket.id,
-            'title': f"{ticket.equipment.building.client.name} · {ticket.equipment.name}",
+            'title': f"{ticket.building.client.name} · {ticket.subject}",
             'start': display_start.isoformat(),
             'end': display_end.isoformat(),
             'extendedProps': {
                 'technician': ", ".join(str(t) for t in ticket.assigned_technicians()) or str(None),
-                'client': ticket.equipment.building.client.name,
-                'building': ticket.equipment.building.name,
+                'client': ticket.building.client.name,
+                'building': ticket.building.name,
                 'status': ticket.get_status_display(),
             },
             # Tuile : bandeau de la couleur du type, fond selon le statut (styles dans _planning_assets.html).
