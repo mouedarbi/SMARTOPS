@@ -127,6 +127,21 @@
                 </h4>
 
                 <div class="space-y-3">
+                    <!-- D'abord le créneau, ensuite le type d'intervention et le ou les techniciens. -->
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Date de l'intervention" %}</label>
+                        {{ form.planned_date }}
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Heure de début" %}</label>
+                            {{ form.start_time_slot }}
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Durée prévue" %}</label>
+                            {{ form.duration_seconds }}
+                        </div>
+                    </div>
                     {% if mode != 'description' %}
                     <!-- Individuelle : un technicien. Équipe : plusieurs, chacun avec sa session. -->
                     <div class="flex gap-4 text-sm font-bold" id="kind-choice">
@@ -150,20 +165,6 @@
                         <p class="mt-1 text-[10px] text-blue-100">{% trans "Choisissez la date et l'heure, puis cochez l'équipe dans le planning du jour." %}</p>
                     </div>
                     {% endif %}
-                    <div>
-                        <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Date de l'intervention" %}</label>
-                        {{ form.planned_date }}
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Heure de début" %}</label>
-                            {{ form.start_time_slot }}
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-black uppercase tracking-widest text-blue-100 mb-1">{% trans "Durée prévue" %}</label>
-                            {{ form.duration_seconds }}
-                        </div>
-                    </div>
                 </div>
 
                 <div class="mt-4 p-3 bg-blue-700/50 rounded-xl border border-blue-500/30">
