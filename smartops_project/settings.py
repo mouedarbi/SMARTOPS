@@ -94,6 +94,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'system.apps.SystemConfig',
     'licensing.apps.LicensingConfig',
+    'plugins_system',
     'inventory.apps.InventoryConfig',
     'maintenance.apps.MaintenanceConfig',
     'schedule',

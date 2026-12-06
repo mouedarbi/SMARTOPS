@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n module_hooks %}
 
 {% block title %}{{ page_title }} | SMARTOPS{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
@@ -194,6 +194,8 @@
                     <div class="flex-grow flex flex-col [&>textarea]:flex-grow">
                         {{ form.description }}
                     </div>
+                    <!-- Champs des modules premium -->
+                    <div class="space-y-3 mt-3">{% module_form_fields form %}</div>
                 </div>
 
                 {% if ticket.status != 'done' %}

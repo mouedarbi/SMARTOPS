@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ticket_links i18n %}
+{% load ticket_links i18n module_hooks %}
 
 {% block title %}{% trans "Intervention" %} #{{ ticket.id }} | SMARTOPS{% endblock %}
 {% block page_title %}{% trans "Intervention" %} #{{ ticket.id }}{% endblock %}
@@ -142,6 +142,8 @@
                 </div>
             </div>
             {% endif %}
+            <!-- Blocs des modules premium -->
+            {% module_panels 'ticket' ticket %}
         </div>
 
 

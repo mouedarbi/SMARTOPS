@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n module_hooks %}
 
 {% block title %}{% trans "Fiche du lieu" %} - {{ building.name }} | SMARTOPS{% endblock %}
 {% block page_title %}{% trans "Fiche du lieu" %}{% endblock %}
@@ -122,5 +122,7 @@
         </div>
 
     </div>
+    <!-- Blocs des modules premium -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">{% module_panels 'building' building %}</div>
 </div>
 {% endblock %}

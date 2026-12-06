@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n module_hooks %}
 
 {% block title %}{{ title }} | SMARTOPS{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
@@ -32,6 +32,7 @@
                 <div class="col-span-6 sm:col-span-3">{% with field=form.country %}{% include "inventory/_building_field.html" %}{% endwith %}</div>
             </div>
             {% with field=form.access_notes %}{% include "inventory/_building_field.html" %}{% endwith %}
+            {% module_form_fields form %}
         </div>
         <div class="mt-6 flex justify-end items-center gap-3">
             <a href="{{ cancel_url }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-2 px-6 rounded-xl transition duration-200">

@@ -85,7 +85,7 @@ class MenuOfActiveModulesTests(TestCase):
 
         pm.register(Menu('Module actif'), name='module_actif')
         pm.register(Menu('Module résiduel'), name='module_residuel')
-        patcher = patch('plugins_system.context_processors.plugin_manager', pm)
+        patcher = patch('plugins_system.hooks.plugin_manager', pm)
         patcher.start()
         self.addCleanup(patcher.stop)
         Plugin.objects.create(slug='module-actif', name='Module actif', python_path='module_actif', is_active=True)

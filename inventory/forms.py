@@ -10,10 +10,12 @@ Description : Formulaires des clients, lieux, équipements et types d'équipemen
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from plugins_system.forms import ModuleFormMixin
 from .models import Client, Building, Equipment, EquipmentType, EquipmentTypeField
 
-class ClientForm(forms.ModelForm):
+class ClientForm(ModuleFormMixin, forms.ModelForm):
     """Formulaire pour la création et l'édition d'un client."""
+    module_form_name = 'client'
     class Meta:
         model = Client
         fields = ['name', 'address', 'contact_name', 'email', 'phone', 'vat_number']
@@ -26,11 +28,12 @@ class ClientForm(forms.ModelForm):
             'vat_number': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
         }
 
-class BuildingForm(forms.ModelForm):
+class BuildingForm(ModuleFormMixin, forms.ModelForm):
     """Formulaire pour la création et l'édition d'un lieu. Le client est fixé par la vue :
     un lieu se crée depuis la fiche de son client et n'en change jamais.
     L'adresse est saisie champ par champ (format OpenStreetMap) pour que l'itinéraire du
     technicien mène au bon endroit ; l'adresse complète est recomposée par le modèle."""
+    module_form_name = 'building'
     REQUIRED_ADDRESS_FIELDS = ('street', 'house_number', 'postal_code', 'city', 'country')
 
     class Meta:
@@ -60,9 +63,10 @@ class BuildingForm(forms.ModelForm):
             raise forms.ValidationError(_("Code postal invalide (4 ou 5 chiffres)."))
         return value
 
-class EquipmentForm(forms.ModelForm):
+class EquipmentForm(ModuleFormMixin, forms.ModelForm):
     """Formulaire pour la création d'équipement. Le lieu est fixé par la vue : un équipement se
     crée depuis la fiche de son lieu."""
+    module_form_name = 'equipment'
     class Meta:
         model = Equipment
         fields = ['name', 'equipment_type', 'serial_number', 'installed_at']

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n module_hooks %}
 
 {% block title %}{{ page_title }} | SMARTOPS{% endblock %}
 {% block page_title %}{{ page_title }}{% endblock %}
@@ -173,5 +173,7 @@
             </div>
     </div>
     {% endif %}
+    <!-- Blocs des modules premium -->
+    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">{% module_panels 'technician' technician %}</div>
 </div>
 {% endblock %}

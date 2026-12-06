@@ -1,0 +1,144 @@
+"""
+Tests des hooks des modules : socle (modules actifs, erreurs isolées), blocs de fiche, champs de formulaire.
+"""
+
+import shutil
+import tempfile
+from datetime import timedelta
+from pathlib import Path
+
+from django import forms
+from django.conf import settings
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import CustomUser
+from inventory.models import Building, Client, Equipment, EquipmentType
+from maintenance.models import MaintenanceTicket
+
+from .hooks import call_hook, collect
+from .testing import FakeModuleMixin, hookimpl
+
+TEMPLATE_DIR = tempfile.mkdtemp()
+(Path(TEMPLATE_DIR) / 'fake_module').mkdir()
+(Path(TEMPLATE_DIR) / 'fake_module' / '_panel.html').write_text('<p class="fake-panel">{{ label }} : {{ obj }}</p>')
+TEMPLATES = [{**settings.TEMPLATES[0], 'DIRS': [*settings.TEMPLATES[0]['DIRS'], TEMPLATE_DIR]}]
+
+
+class PanelModule:
+    """Faux module : un bloc sur chaque fiche, un champ « Référence externe » sur chaque formulaire."""
+
+    def __init__(self):
+        self.saved = []
+
+    @hookimpl
+    def register_detail_panels(self, target, obj, request):
+        return [{'title': f'Bloc {target}', 'icon': 'la-star', 'template': 'fake_module/_panel.html',
+                 'context': {'label': f'module-{target}'}}]
+
+    @hookimpl
+    def extend_form(self, form_name, form):
+        form.fields['fake_reference'] = forms.CharField(label='Référence externe', required=False)
+
+    @hookimpl
+    def form_saved(self, form_name, form, instance):
+        self.saved.append((form_name, instance.pk, form.cleaned_data.get('fake_reference')))
+
+
+class BrokenModule:
+    @hookimpl
+    def register_detail_panels(self, target, obj, request):
+        raise RuntimeError("module cassé")
+
+    @hookimpl
+    def extend_form(self, form_name, form):
+        raise RuntimeError("module cassé")
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, TEMPLATES=TEMPLATES,
+                   PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class ModuleHooksTestCase(FakeModuleMixin, TestCase):
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TEMPLATE_DIR, ignore_errors=True)
+
+    def setUp(self):
+        self.manager = CustomUser.objects.create_user(username='chef_hooks', password='x', role='manager')
+        self.tech = CustomUser.objects.create_user(username='tech_hooks', password='x', role='technician').technician_profile
+        self.customer = Client.objects.create(name='Client Hooks', address='1 rue')
+        self.site = Building.objects.create(client=self.customer, name='Site Hooks')
+        kind = EquipmentType.objects.create(name='Pompe')
+        self.equipment = Equipment.objects.create(building=self.site, name='Pompe 1', serial_number='H-1',
+                                                  equipment_type=kind, installed_at=timezone.localdate())
+        start = timezone.now() + timedelta(days=1)
+        self.ticket = MaintenanceTicket.objects.create(building=self.site, technician=self.tech,
+                                                       planned_start=start, planned_end=start + timedelta(hours=1))
+        self.client.force_login(self.manager)
+
+    def test_only_active_modules_answer(self):
+        self.register_module(PanelModule(), 'fake_module')
+        self.register_module(PanelModule(), 'inactive_module', active=False)
+        results = call_hook('register_detail_panels', target='client', obj=self.customer, request=None)
+        self.assertEqual([name for name, _result in results], ['fake_module'])
+
+    def test_unknown_hook_is_refused(self):
+        with self.assertRaises(ValueError):
+            collect('hook_inexistant')
+
+    def test_broken_module_is_ignored(self):
+        self.register_module(BrokenModule(), 'broken_module')
+        self.register_module(PanelModule(), 'fake_module')
+        with self.assertLogs('plugins_system.hooks', level='ERROR'):
+            panels = collect('register_detail_panels', target='client', obj=self.customer, request=None)
+        self.assertEqual(len(panels), 1)
+        with self.assertLogs('plugins_system.hooks', level='ERROR'):
+            response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
+        self.assertContains(response, 'module-client')
+
+    def test_panels_on_every_detail_page(self):
+        self.register_module(PanelModule(), 'fake_module')
+        pages = {
+            'client': reverse('client_detail', args=[self.customer.pk]),
+            'building': reverse('building_detail', args=[self.site.pk]),
+            'equipment': reverse('equipment_detail', args=[self.equipment.pk]),
+            'technician': reverse('technician_detail', args=[self.tech.pk]),
+            'ticket': reverse('ticket_detail', args=[self.ticket.pk]),
+        }
+        for target, url in pages.items():
+            response = self.client.get(url)
+            self.assertContains(response, f'module-{target}', msg_prefix=target)
+            self.assertContains(response, f'Bloc {target}', msg_prefix=target)
+        self.client.force_login(self.tech.user)
+        response = self.client.get(reverse('technician_ticket_detail', args=[self.ticket.pk]))
+        self.assertContains(response, 'module-technician_ticket')
+
+    def test_no_module_no_panel(self):
+        response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
+        self.assertNotContains(response, 'smo-module-panel')
+
+    def test_form_fields_are_added_shown_and_saved(self):
+        module = self.register_module(PanelModule(), 'fake_module')
+        for url in (reverse('ticket_create'), reverse('client_create'),
+                    reverse('building_create') + f'?client={self.customer.pk}',
+                    reverse('equipment_create') + f'?building={self.site.pk}'):
+            self.assertContains(self.client.get(url), 'Référence externe', msg_prefix=url)
+        self.client.post(reverse('ticket_create'), {
+            'client': self.customer.pk, 'building': self.site.pk, 'equipment': '', 'technician': self.tech.pk,
+            'type': 'repair', 'planned_date': '2026-12-22', 'start_time_slot': '09:00', 'duration_seconds': 3600,
+            'description': 'x', 'fake_reference': 'CH-1'})
+        self.client.post(reverse('building_create') + f'?client={self.customer.pk}', {
+            'name': 'Site 2', 'street': 'Rue', 'house_number': '1', 'postal_code': '4000', 'city': 'Liège',
+            'country': 'BE', 'fake_reference': 'L-2'})
+        self.client.post(reverse('client_create'), {'name': 'Client 2', 'address': '2 rue', 'contact_name': 'C.', 'email': 'c2@example.com', 'fake_reference': 'C-3'})
+        names = [(form_name, reference) for form_name, _pk, reference in module.saved]
+        self.assertIn(('ticket', 'CH-1'), names)
+        self.assertIn(('building', 'L-2'), names)
+        self.assertIn(('client', 'C-3'), names)
+
+    def test_broken_module_does_not_break_forms(self):
+        self.register_module(BrokenModule(), 'broken_module')
+        with self.assertLogs('plugins_system.hooks', level='ERROR'):
+            self.assertEqual(self.client.get(reverse('ticket_create')).status_code, 200)

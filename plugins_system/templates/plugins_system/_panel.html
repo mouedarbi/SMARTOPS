@@ -1,0 +1,7 @@
+{% comment %}Bloc d'un module sur une fiche de la gestion.{% endcomment %}
+<div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100 smo-module-panel">
+    <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
+        <i class="las {{ panel.icon|default:'la-puzzle-piece' }} text-lg"></i> {{ panel.title }}
+    </h4>
+    {{ body }}
+</div>

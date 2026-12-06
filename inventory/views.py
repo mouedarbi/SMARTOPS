@@ -217,6 +217,7 @@ def building_create_view(request):
         building = form.save(commit=False)
         building.client = client
         building.save()
+        form.save_module_fields(building)
         messages.success(request, _("Lieu créé avec succès."))
         return redirect('client_detail', pk=client.pk)
     return render(request, 'inventory/building_form.html', {
@@ -306,6 +307,7 @@ def equipment_create_view(request):
         equipment = form.save(commit=False)
         equipment.building = building
         equipment.save()
+        form.save_module_fields(equipment)
         messages.success(request, _("Équipement créé avec succès."))
         return redirect('building_detail', pk=building.pk)
     return render(request, 'inventory/equipment_form.html', {

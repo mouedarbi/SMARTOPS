@@ -3,86 +3,75 @@ Fichier : hookspecs.py
 Projet : SMARTOPS (Core Application)
 Module : plugins_system
 Auteur : Mohamed Ouedarbi
-Version : 1.0
-Description : Spécifications des points d'entrée (hooks) pour les plugins SMARTOPS.
+Version : 2.0
+Description : Spécifications des points d'entrée (hooks) des modules premium.
+              Le Core les appelle par plugins_system.hooks.call_hook / collect : seuls les modules
+              actifs répondent, et un module en erreur est ignoré sans casser le Core.
 """
 
 import pluggy
 
 hookspec = pluggy.HookspecMarker("smartops")
 
+
 class SmartOpsHookSpecs:
-    """
-    Définition des hooks disponibles pour étendre SMARTOPS.
-    Toutes les applications du Core doivent appeler ces hooks aux moments clés.
-    """
-    
-    # --- UI & NAVIGATION ---
-    
+    """Hooks disponibles pour étendre SMARTOPS. Un module n'implémente que ceux dont il a besoin."""
+
+    # --- NAVIGATION ---
+
     @hookspec
     def register_menu_items(self):
-        """Ajouter des liens dans la barre latérale (Sidebar)."""
-        pass
+        """Entrées de la barre latérale : [{'label', 'url', 'icon'}]."""
 
     @hookspec
     def register_dashboard_widgets(self):
-        """Ajouter des widgets (stats, graphiques) au dashboard principal."""
-        pass
+        """Widgets du tableau de bord (pas encore appelé par le Core)."""
 
     @hookspec
     def enrich_template_context(self, context, request):
-        """Ajouter des variables globales à tous les templates."""
-        pass
+        """Variables globales des gabarits (pas encore appelé par le Core)."""
 
-    # --- INVENTORY (CLIENTS, SITES, EQUIPEMENTS) ---
-
-    @hookspec
-    def enrich_client_detail_context(self, client, context):
-        """Ajouter des données/onglets à la fiche détaillée d'un client."""
-        pass
+    # --- FICHES ET FORMULAIRES ---
 
     @hookspec
-    def enrich_equipment_detail_context(self, equipment, context):
-        """Ajouter des données/onglets à la fiche d'un équipement."""
-        pass
+    def register_detail_panels(self, target, obj, request):
+        """
+        Blocs ajoutés à une fiche du Core. `target` : 'client', 'building', 'equipment', 'technician',
+        'ticket' (fiche de gestion) ou 'technician_ticket' (appli web technicien) ; `obj` : l'objet affiché.
+        Retourne une liste de blocs : {'title': str, 'icon': 'la-…', 'template': 'paquet/_bloc.html',
+        'context': dict, 'order': int (facultatif, 100 par défaut)}. Le gabarit reçoit `obj`, `request`
+        et les clés de `context`.
+        """
 
     @hookspec
-    def pre_save_equipment(self, equipment, is_new):
-        """Logique avant la sauvegarde d'un équipement (validation, calcul)."""
-        pass
+    def extend_form(self, form_name, form):
+        """
+        Ajoute des champs à un formulaire du Core, dans `form.fields`, avant validation. `form_name` :
+        'ticket', 'client', 'building' ou 'equipment' ; `form.instance` est l'objet modifié (pk None
+        à la création). Les champs ajoutés sont affichés après ceux du Core et validés avec eux.
+        Nommer les champs avec le préfixe du module pour éviter les collisions.
+        """
 
-    # --- MAINTENANCE (TICKETS, INTERVENTIONS) ---
+    @hookspec
+    def form_saved(self, form_name, form, instance):
+        """Après l'enregistrement du formulaire : le module enregistre ses champs (`form.cleaned_data`)."""
+
+    # --- TICKETS ---
 
     @hookspec
     def on_ticket_created(self, ticket):
-        """Déclenché juste après la création d'un ticket (ex: notification)."""
-        pass
+        """Après la création d'un ticket, une fois la transaction validée."""
 
     @hookspec
     def on_ticket_status_change(self, ticket, old_status, new_status):
-        """Déclenché lors du changement de statut d'une intervention."""
-        pass
+        """Après un changement de statut d'un ticket, une fois la transaction validée."""
 
-    @hookspec
-    def process_intervention_data(self, intervention):
-        """Modifier ou enrichir les données d'une intervention avant traitement."""
-        pass
-
-    # --- SYSTEM & BACKGROUND ---
+    # --- TÂCHES ET PARAMÈTRES ---
 
     @hookspec
     def register_periodic_tasks(self):
-        """Enregistrer des fonctions à exécuter par le worker (Cron/Celery)."""
-        pass
+        """Tâches périodiques (pas encore appelé par le Core)."""
 
     @hookspec
     def register_settings_tabs(self):
-        """Ajouter des onglets de configuration dans les paramètres système."""
-        pass
-
-    # --- API ---
-
-    @hookspec
-    def modify_api_response(self, view_name, data):
-        """Intercepter et modifier les réponses JSON de l'API."""
-        pass
+        """Onglets de paramètres (pas encore appelé par le Core)."""

@@ -21,6 +21,7 @@ from .services import NOT_STARTED, find_schedule_conflict, schedule_conflict_mes
 from .team import set_team
 
 from inventory.models import Client, Building, Equipment
+from plugins_system.forms import ModuleFormMixin
 
 
 def _equipment_choices_by_type(queryset):
@@ -32,11 +33,12 @@ def _equipment_choices_by_type(queryset):
     ]
 
 
-class MaintenanceTicketForm(forms.ModelForm):
+class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
     """
     Création et planification d'un ticket : client, lieu et équipement en cascade,
     technicien, date, créneau de début et durée (en heure locale).
     """
+    module_form_name = 'ticket'
     # Choix pour les créneaux horaires
     TIME_SLOTS = [(time(h, m).strftime('%H:%M'), f"{h:02d}:{m:02d}") for h in range(7, 20) for m in (0, 30)]
     
@@ -280,6 +282,7 @@ class MaintenanceTicketForm(forms.ModelForm):
                 set_team(instance, self.cleaned_data.get('team') or [])
             elif not instance.is_team and instance.members.exists():
                 set_team(instance, [])
+            self.save_module_fields(instance)
         return instance
 
 class TechnicianForm(forms.ModelForm):

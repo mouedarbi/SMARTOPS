@@ -1,5 +1,5 @@
 {% extends 'technician/base_technician.html' %}
-{% load ticket_links i18n %}
+{% load ticket_links i18n module_hooks %}
 
 {% block content %}
 {% if ticket.is_team %}
@@ -232,6 +232,9 @@
                 {% endif %}
             </div>
         </section>
+
+        <!-- Blocs des modules premium -->
+        {% module_panels 'technician_ticket' ticket %}
 
         <!-- Section: Historique de l'appareil (5 dernières interventions clôturées) -->
         {% if ticket.equipment_id %}

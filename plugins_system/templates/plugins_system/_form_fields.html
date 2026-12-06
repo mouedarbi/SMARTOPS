@@ -1,0 +1,9 @@
+{% comment %}Champs ajoutés à un formulaire du Core par les modules.{% endcomment %}
+{% for field in fields %}
+<div class="smo-module-field">
+    <label for="{{ field.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{{ field.label }}{% if field.field.required %} <span class="text-rose-500">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p class="mt-1 text-xs font-bold text-rose-600">{{ error }}</p>{% endfor %}
+</div>
+{% endfor %}

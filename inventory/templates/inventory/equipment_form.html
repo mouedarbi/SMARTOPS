@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n module_hooks %}
 
 {% block title %}{{ title }} | SMARTOPS{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
@@ -19,6 +19,7 @@
             {% for field in form.standard_fields %}
             <div>{{ field.as_field_group }}</div>
             {% endfor %}
+            {% module_form_fields form %}
         </div>
         {% for type_id, fields in form.custom_groups %}
         <div class="custom-fields-group mt-6 pt-4 border-t border-slate-100 space-y-4" data-equipment-type="{{ type_id }}">
