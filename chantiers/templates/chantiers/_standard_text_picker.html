@@ -1,7 +1,0 @@
-{% load i18n %}
-{% if standard_texts %}
-<select class="js-standard-text w-full p-2 mb-2 border border-slate-200 rounded-xl text-sm text-slate-500 bg-white">
-    <option value="">{% trans "Insérer un texte type…" %}</option>
-    {% for text in standard_texts %}<option value="{{ text.text }}">{{ text.text|truncatechars:90 }}</option>{% endfor %}
-</select>
-{% endif %}

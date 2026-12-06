@@ -1,6 +1,0 @@
-{% comment %}Pastille du statut d'un chantier (variable : chantier).{% endcomment %}
-<span class="px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border
-    {% if chantier.status == 'preparation' %}bg-slate-50 text-slate-600 border-slate-200
-    {% elif chantier.status == 'in_progress' %}bg-emerald-50 text-emerald-700 border-emerald-100
-    {% elif chantier.status == 'works_done' %}bg-blue-50 text-blue-700 border-blue-100
-    {% else %}bg-violet-50 text-violet-700 border-violet-100{% endif %}">{{ chantier.get_status_display }}</span>

@@ -86,11 +86,6 @@
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Interventions" %}</span>
                 </a>
 
-                <a href="{% url 'chantier_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'chantier' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
-                    <i class="las la-hard-hat text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
-                    <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Chantiers" %}</span>
-                </a>
-
                 <a href="{% url 'technician_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'technician' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                     <i class="las la-users-cog text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Techniciens" %}</span>
@@ -147,7 +142,7 @@
                 </details>
 
                 <!-- SECTION : PARAMÈTRES (avec séparateur, repliable) -->
-                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres" open{% if 'type' in nav_name or 'user' in nav_name or nav_name|slice:':7' == 'system_' or nav_name == 'plugin_list' or nav_name == 'sync_portal' or nav_name == 'standard_text_list' %} data-active{% endif %}>
+                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres" open{% if 'type' in nav_name or 'user' in nav_name or nav_name == 'system_config' or nav_name == 'plugin_list' or nav_name == 'sync_portal' %} data-active{% endif %}>
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Paramètres" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -159,14 +154,6 @@
                         <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Types d'équipement" %}</span>
                     </a>
 
-                    <a href="{% url 'system_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if request.resolver_match.url_name|slice:':7' == 'system_' and request.resolver_match.url_name != 'system_config' %}sidebar-item-active{% endif %}">
-                        <i class="las la-fire-extinguisher text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
-                        <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Catalogue des systèmes" %}</span>
-                    </a>
-                    <a href="{% url 'standard_text_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if request.resolver_match.url_name == 'standard_text_list' %}sidebar-item-active{% endif %}">
-                        <i class="las la-quote-right text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
-                        <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Textes types" %}</span>
-                    </a>
                     <a href="{% url 'system_config' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if request.resolver_match.url_name == 'system_config' %}sidebar-item-active{% endif %}">
                         <i class="las la-city text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                         <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Société & identité" %}</span>
