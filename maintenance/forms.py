@@ -22,6 +22,7 @@ from .team import set_team
 
 from inventory.models import Client, Building, Equipment
 from plugins_system.forms import ModuleFormMixin
+from plugins_system.hooks import ticket_action_blockers
 
 
 def _equipment_choices_by_type(queryset):
@@ -248,6 +249,12 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
         if self.instance.status in NOT_STARTED:
             for technician in technicians:
                 self._check_conflict(technician, start, end, cleaned_data.get('type'))
+            # Veto des modules sur les techniciens choisis (ex. : technicien absent ce jour-là).
+            chosen = [technician for technician in technicians if technician]
+            if chosen:
+                for message in ticket_action_blockers(self.instance, 'assign', technicians=chosen,
+                                                      planned_start=start, planned_end=end):
+                    self.add_error(None, message)
         return cleaned_data
 
     def _check_conflict(self, technician, start, end, ticket_type):

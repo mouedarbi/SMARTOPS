@@ -18,6 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from .models import MaintenanceTicket, TeamMember, TicketComment, WorkPeriod, sync_technician_copies
+from plugins_system.hooks import ticket_action_blockers
 
 # Session d'un technicien dans une intervention d'équipe.
 NOT_STARTED = 'not_started'
@@ -133,6 +134,9 @@ def start_work(ticket, technician, declared=None, latitude=None, longitude=None,
             raise TeamError(_("Vous ne faites pas partie de l'équipe de cette intervention."))
         if ticket.status not in ('planned', 'in_progress'):
             raise TeamError(_("Cette intervention ne peut pas être démarrée."))
+        blockers = ticket_action_blockers(ticket, 'start', technician.user)
+        if blockers:
+            raise TeamError(" ".join(blockers))
         state = member_state(member)
         if state == WORKING:
             raise TeamError(_("Votre session est déjà démarrée."))
@@ -231,6 +235,9 @@ def close_team_ticket(ticket, final_status, report, user=None, now=None):
         if present:
             raise TeamError(_("Clôture impossible : %(names)s n'a pas encore arrêté sa session.") % {
                 'names': ", ".join(str(member.technician) for member in present)})
+        blockers = ticket_action_blockers(ticket, 'close', user, final_status=final_status)
+        if blockers:
+            raise TeamError(" ".join(blockers))
         ends = WorkPeriod.objects.filter(member__ticket=ticket).exclude(ended_at=None).order_by('-ended_at')
         ended_at = ends.first().ended_at if ends.exists() else (now or timezone.now())
         if final_status == 'to_reschedule':

@@ -17,6 +17,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.views import APIView
 from django.db.models import Q, ProtectedError
+
+from plugins_system.hooks import deletion_blockers, ticket_action_blockers
 from django.utils.translation import gettext as _, gettext_noop
 from django.utils import timezone
 from datetime import timedelta
@@ -79,6 +81,9 @@ class ProtectedDestroyMixin:
 
     def destroy(self, request, *args, **kwargs):
         """Supprime l'élément, ou renvoie 409 s'il a encore des éléments dépendants."""
+        blockers = deletion_blockers(self.get_object(), 'delete')
+        if blockers:
+            return Response({'detail': " ".join(blockers)}, status=status.HTTP_409_CONFLICT)
         try:
             return super().destroy(request, *args, **kwargs)
         except ProtectedError:
@@ -288,6 +293,9 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
         ticket = self.get_object()
         if not ticket.is_deletable:
             return Response({'detail': _(TICKET_NOT_DELETABLE)}, status=status.HTTP_409_CONFLICT)
+        blockers = deletion_blockers(ticket, 'delete')
+        if blockers:
+            return Response({'detail': " ".join(blockers)}, status=status.HTTP_409_CONFLICT)
         return super().destroy(request, *args, **kwargs)
 
     @extend_schema(
@@ -321,6 +329,9 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
         error = validate_or_detail(serializer, 'started_at')
         if error:
             return error
+        blockers = ticket_action_blockers(ticket, 'start', request.user)
+        if blockers:
+            return Response({'detail': " ".join(blockers)}, status=status.HTTP_409_CONFLICT)
 
         ticket.status = 'in_progress'
         started_at = serializer.validated_data.get('started_at')
@@ -369,6 +380,10 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
 
         report = serializer.validated_data.get('intervention_report') or None
         ended_at = serializer.validated_data.get('ended_at')
+        final_status = serializer.validated_data.get('status') or 'done'
+        blockers = ticket_action_blockers(ticket, 'close', request.user, final_status=final_status)
+        if blockers:
+            return Response({'detail': " ".join(blockers)}, status=status.HTTP_409_CONFLICT)
         if serializer.validated_data.get('status') == 'to_reschedule':
             reschedule_ticket(ticket, report, ended_at=ended_at)
         else:

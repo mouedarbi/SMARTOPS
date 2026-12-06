@@ -9,6 +9,7 @@ Description : Vues pour la gestion de la maintenance dans l'admin custom.
 
 import datetime
 
+from plugins_system.hooks import deletion_blockers, ticket_action_blockers
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -350,6 +351,11 @@ def ticket_cancel(request, pk):
     report = ''
     if request.method == 'POST':
         report = (request.POST.get('report') or '').strip()
+        blockers = ticket_action_blockers(ticket, 'cancel', request.user)
+        if blockers:
+            for message in blockers:
+                messages.error(request, message)
+            return redirect('ticket_detail', pk=ticket.id)
         if report:
             ticket.status = 'canceled'
             ticket.intervention_report = report
@@ -434,6 +440,11 @@ def ticket_delete(request, pk):
     ticket = get_object_or_404(MaintenanceTicket, pk=pk)
     if not ticket.is_deletable:
         messages.error(request, _("Une intervention démarrée ou clôturée ne peut pas être supprimée : elle reste dans l'historique."))
+        return redirect('ticket_detail', pk=ticket.pk)
+    blockers = deletion_blockers(ticket, 'delete')
+    if blockers:
+        for message in blockers:
+            messages.error(request, message)
         return redirect('ticket_detail', pk=ticket.pk)
     ticket_id = ticket.id
     ticket.delete()

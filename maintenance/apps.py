@@ -13,3 +13,6 @@ from django.apps import AppConfig
 class MaintenanceConfig(AppConfig):
     """Configuration de l'application maintenance."""
     name = 'maintenance'
+
+    def ready(self):
+        from . import module_events  # noqa: F401  (événements des tickets pour les modules)

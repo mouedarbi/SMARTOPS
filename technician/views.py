@@ -8,6 +8,7 @@ Description : Vues de l'application web mobile des techniciens : connexion, tabl
               démarrage et clôture des interventions, photos, historique et profil.
 """
 
+from plugins_system.hooks import ticket_action_blockers
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -282,6 +283,11 @@ def start_intervention(request, pk):
         return redirect('technician_ticket_detail', pk=pk)
 
     if ticket.status in ['pending', 'planned']:
+        blockers = ticket_action_blockers(ticket, 'start', request.user)
+        if blockers:
+            for message in blockers:
+                messages.error(request, message)
+            return redirect('technician_ticket_detail', pk=pk)
         ticket.status = 'in_progress'
         ticket.effective_start = timezone.now()
 
@@ -331,8 +337,10 @@ def stop_intervention(request, pk):
         if final_status not in ('done', 'to_reschedule'):
             final_status = 'done'
 
-        if not report:
-            messages.error(request, _("Le rapport d'intervention est obligatoire pour clôturer."))
+        blockers = ticket_action_blockers(ticket, 'close', request.user, final_status=final_status)
+        if not report or blockers:
+            for message in blockers or [_("Le rapport d'intervention est obligatoire pour clôturer.")]:
+                messages.error(request, message)
             return render(request, 'technician/intervention_report.html', {
                 'page_title': _("Rapport #%(id)s") % {'id': ticket.id},
                 'ticket': ticket,
@@ -407,6 +415,10 @@ def _team_stop(request, ticket, tech_profile):
         try:
             if closing and not values['report']:
                 raise TeamError(_("Le rapport d'intervention est obligatoire pour clôturer."))
+            if closing:
+                blockers = ticket_action_blockers(ticket, 'close', request.user, final_status=values['final_status'])
+                if blockers:
+                    raise TeamError(" ".join(blockers))
             nobody_left = True
             if stopping:
                 nobody_left = finish_work(

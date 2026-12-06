@@ -62,3 +62,14 @@ def collect(hook_name, **kwargs):
     for _name, result in call_hook(hook_name, **kwargs):
         items.extend(result if isinstance(result, (list, tuple)) else [result])
     return items
+
+
+def ticket_action_blockers(ticket, action, user=None, **details):
+    """Messages des modules qui bloquent `action` sur `ticket` (liste vide : l'action est permise)."""
+    return [str(message) for message in collect(
+        'validate_ticket_action', ticket=ticket, action=action, user=user, details=details)]
+
+
+def deletion_blockers(obj, action):
+    """Messages des modules qui bloquent l'archivage, la suppression ou la désactivation de `obj`."""
+    return [str(message) for message in collect('deletion_blockers', obj=obj, action=action)]

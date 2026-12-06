@@ -74,6 +74,9 @@ class CustomUser(AbstractUser):
             return
         if self.role == 'technician' and self.is_active:
             return
+        blockers = technician_blockers(self, 'deactivate')
+        if blockers:
+            raise ValidationError({'role' if self.role != 'technician' else 'is_active': blockers})
         count = self.open_ticket_count()
         if not count:
             return
@@ -133,3 +136,10 @@ class CustomUser(AbstractUser):
                 name="customuser_deleted_at_required_if_deleted",
             )
         ]
+
+
+def technician_blockers(user, action):
+    """Veto des modules avant de supprimer ou désactiver le compte d'un technicien (hook deletion_blockers)."""
+    from plugins_system.hooks import deletion_blockers
+    technician = getattr(user, 'technician_profile', None) if user.pk else None
+    return deletion_blockers(technician, action) if technician is not None else []

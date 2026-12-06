@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils.translation import gettext as _, ngettext
 
 from maintenance.models import MaintenanceTicket
+from plugins_system.hooks import deletion_blockers
 
 from .models import Building, Client, Equipment
 
@@ -50,6 +51,9 @@ def archive(obj):
     client, appareils d'un lieu). Refusé tant qu'une intervention y est en attente, planifiée ou en
     cours : il faut d'abord la terminer, l'annuler ou la déplacer.
     """
+    blockers = deletion_blockers(obj, 'archive')
+    if blockers:
+        raise ArchiveError(" ".join(blockers))
     count = open_tickets(obj).count()
     if count:
         raise ArchiveError(ngettext(

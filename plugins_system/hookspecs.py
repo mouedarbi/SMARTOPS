@@ -66,6 +66,32 @@ class SmartOpsHookSpecs:
     def on_ticket_status_change(self, ticket, old_status, new_status):
         """Après un changement de statut d'un ticket, une fois la transaction validée."""
 
+    @hookspec
+    def on_work_period(self, period, event):
+        """
+        Session d'un membre d'une intervention d'équipe : `event` 'started' (période ouverte) ou 'ended'
+        (période fermée). `period.member.ticket`, `period.member.technician`. Après validation de la transaction.
+        """
+
+    @hookspec
+    def validate_ticket_action(self, ticket, action, user, details):
+        """
+        Veto d'un module avant une action sur un ticket ; retourne une liste de messages bloquants
+        (vide ou None : rien ne bloque). `action` : 'start', 'close' (details['final_status'] : 'done' ou
+        'to_reschedule'), 'cancel', 'assign' (details['technicians'] : techniciens choisis).
+        `user` peut être None (action système).
+        """
+
+    # --- SUPPRESSIONS ---
+
+    @hookspec
+    def deletion_blockers(self, obj, action):
+        """
+        Veto d'un module avant de supprimer ou d'archiver un objet du Core qu'il référence ; retourne une
+        liste de messages bloquants. `obj` : Client, Building, Equipment, MaintenanceTicket ou Technician ;
+        `action` : 'archive', 'delete' ou 'deactivate' (technicien désactivé ou qui change de rôle).
+        """
+
     # --- TÂCHES ET PARAMÈTRES ---
 
     @hookspec

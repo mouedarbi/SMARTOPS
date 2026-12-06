@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
-from .models import CustomUser
+from .models import CustomUser, technician_blockers
 from django.contrib.auth import update_session_auth_hash
 from .forms import CustomUserForm, CustomUserCreateForm, ProfileForm, ProfilePasswordForm
 
@@ -93,6 +93,9 @@ def user_delete(request, pk):
     open_count = user_to_delete.open_ticket_count()
     if user_to_delete == request.user:
         messages.error(request, _("Vous ne pouvez pas vous supprimer vous-même."))
+    elif technician_blockers(user_to_delete, 'delete'):
+        for message in technician_blockers(user_to_delete, 'delete'):
+            messages.error(request, message)
     elif open_count:
         messages.error(request, ngettext(
             "Ce technicien a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de supprimer son compte.",

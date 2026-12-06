@@ -7,6 +7,7 @@ Version : 1.0
 Description : Sérialiseurs DRF pour tous les modèles SMARTOPS.
 """
 
+from plugins_system.hooks import ticket_action_blockers
 from datetime import timedelta
 
 from django.utils import timezone
@@ -277,6 +278,12 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         technician = attrs.get('technician')
         if technician and not technician.is_active and technician.pk != getattr(instance, 'technician_id', None):
             raise serializers.ValidationError({'technician': _("Ce technicien n'est plus actif.")})
+        if technician and instance is not None and technician.pk != instance.technician_id:
+            blockers = ticket_action_blockers(
+                instance, 'assign', technicians=[technician],
+                planned_start=current('planned_start'), planned_end=current('planned_end'))
+            if blockers:
+                raise serializers.ValidationError({'technician': blockers})
 
         start, end = current('planned_start'), current('planned_end')
         if start and end and end <= start:
