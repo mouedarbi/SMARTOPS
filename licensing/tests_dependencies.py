@@ -117,6 +117,6 @@ class TicketApiModulesTests(FakeModuleMixin, TestCase):
 
     def test_modules_field(self):
         self.assertEqual(self.api.get(f'/api/v1/tickets/{self.ticket.pk}/').json()['modules'], {})
-        self.register_module(self.ApiModule(), 'chantiers')
+        self.register_module(self.ApiModule(), 'module_api_test')
         data = self.api.get(f'/api/v1/tickets/{self.ticket.pk}/').json()
-        self.assertEqual(data['modules'], {'chantiers': {'chantier': 'CH-2026-001', 'ticket': self.ticket.pk}})
+        self.assertEqual(data['modules'], {'module_api_test': {'chantier': 'CH-2026-001', 'ticket': self.ticket.pk}})
