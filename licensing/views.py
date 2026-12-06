@@ -158,6 +158,16 @@ def plugin_install_stream_view(request):
                     plugin.save()
                     return
 
+            # Modules requis (SMARTOPS_REQUIRES) : sans eux, on retire le paquet et on s'arrête.
+            missing = PluginInstaller.missing_requirements(plugin.python_path)
+            if missing:
+                yield f"!!! ERREUR : {PluginInstaller.missing_message(missing)}\n"
+                subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y",
+                                *PluginInstaller.distribution_names(plugin.python_path)], capture_output=True, text=True)
+                plugin.is_active = False
+                plugin.save()
+                return
+
             # 4. Migrations, dans un nouveau processus qui connaît le module (voir PluginInstaller.migrate_command)
             yield ">>> Lancement des migrations de base de données...\n"
             process = subprocess.Popen(
@@ -193,6 +203,14 @@ def plugin_uninstall_stream_view(request):
     
     def stream_uninstallation():
         yield f">>> DESINSTALLATION DU MODULE : {plugin.name}...\n"
+
+        # 0. Un module actif qui dépend de celui-ci empêche sa désinstallation (avant toute libération de licence).
+        dependents = PluginInstaller.dependents(plugin.python_path or plugin.slug.replace('-', '_'))
+        if dependents:
+            yield ("!!! ERREUR : désinstallez d'abord le ou les modules qui en dépendent : "
+                   f"{', '.join(dependent.name for dependent in dependents)}.\n")
+            return
+
         
         # 1. Libération de la licence sur le Portail
         yield ">>> Communication avec le Portail pour libérer la licence...\n"

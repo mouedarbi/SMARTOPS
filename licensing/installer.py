@@ -10,6 +10,7 @@ Description : Moteur universel d'installation de modules premium.
 """
 
 import importlib
+import json
 import subprocess
 import sys
 import logging
@@ -20,6 +21,14 @@ import tempfile
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
+
+# Lit SMARTOPS_REQUIRES dans le __init__.py d'un paquet de module (nouveau processus : le paquet vient
+# d'être installé par pip et le processus en cours ne le connaît pas forcément).
+READ_REQUIREMENTS = (
+    "import importlib, json, sys\n"
+    "module = importlib.import_module(sys.argv[1])\n"
+    "print(json.dumps(list(getattr(module, 'SMARTOPS_REQUIRES', []))))"
+)
 
 class PluginInstaller:
     """
@@ -64,6 +73,13 @@ class PluginInstaller:
                 
                 logger.info(f"Pip output : {result.stdout}")
 
+            # 3. Modules requis : sans eux, le paquet est retiré et l'installation refusée.
+            missing = PluginInstaller.missing_requirements(package_name)
+            if missing:
+                subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y",
+                                *PluginInstaller.distribution_names(package_name)], capture_output=True, text=True)
+                return False, PluginInstaller.missing_message(missing)
+
             # 3. Lancement des migrations Django (dont celles du module)
             migrated, output = PluginInstaller.run_migrations()
             if not migrated:
@@ -102,3 +118,41 @@ class PluginInstaller:
             return False, output
         logger.info("Migrations terminées.")
         return True, output
+
+    @staticmethod
+    def missing_message(missing):
+        """Message d'un module requis absent (noms de paquets : chantiers, ...)."""
+        return f"Ce module a besoin du ou des modules suivants, à installer d'abord : {', '.join(missing)}."
+
+    @staticmethod
+    def requirements(package_name):
+        """
+        Paquets des modules dont `package_name` a besoin (SMARTOPS_REQUIRES de son __init__.py),
+        ou None si le paquet est illisible (absent, ou erreur à l'import).
+        """
+        try:
+            result = subprocess.run([sys.executable, '-c', READ_REQUIREMENTS, package_name],
+                                    capture_output=True, text=True, timeout=60, cwd=settings.BASE_DIR)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if result.returncode != 0:
+            return None
+        try:
+            return [str(name) for name in json.loads(result.stdout.strip().splitlines()[-1])]
+        except (ValueError, IndexError):
+            return None
+
+    @staticmethod
+    def missing_requirements(package_name):
+        """Modules requis par `package_name` qui ne sont pas installés et actifs (noms de paquets)."""
+        from .models import Plugin
+        required = PluginInstaller.requirements(package_name) or []
+        active = set(Plugin.objects.filter(is_active=True).values_list('python_path', flat=True))
+        return [name for name in required if name not in active]
+
+    @staticmethod
+    def dependents(package_name):
+        """Modules actifs qui ont besoin de `package_name` (ils empêchent sa désinstallation)."""
+        from .models import Plugin
+        return [plugin for plugin in Plugin.objects.filter(is_active=True).exclude(python_path=package_name)
+                if package_name in (PluginInstaller.requirements(plugin.python_path) or [])]

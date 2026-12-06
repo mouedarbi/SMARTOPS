@@ -7,7 +7,7 @@ Version : 1.0
 Description : Sérialiseurs DRF pour tous les modèles SMARTOPS.
 """
 
-from plugins_system.hooks import ticket_action_blockers
+from plugins_system.hooks import call_hook, ticket_action_blockers
 from datetime import timedelta
 
 from django.utils import timezone
@@ -226,6 +226,7 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
     equipment_detail = serializers.SerializerMethodField()
     building_name = serializers.CharField(source='building.name', read_only=True)
     building_detail = serializers.SerializerMethodField()
+    modules = serializers.SerializerMethodField()
 
     class Meta:
         model = MaintenanceTicket
@@ -239,7 +240,7 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
             'start_latitude', 'start_longitude',
             'status', 'status_display',
             'description', 'intervention_report',
-            'photos',
+            'photos', 'modules',
             'created_at', 'updated_at',
         ]
         # Le statut est fixé par le système (assignation) ou par le technicien (start / stop).
@@ -309,6 +310,11 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         view = self.context.get('view')
         history = equipment_history(obj) if getattr(view, 'action', None) == 'retrieve' else None
         return EquipmentDetailSerializer(obj.equipment, context={'history': history}).data
+
+    @extend_schema_field(serializers.DictField())
+    def get_modules(self, obj):
+        """Données des modules premium actifs, par nom de module (vide sans module)."""
+        return dict(call_hook('extend_ticket_api', ticket=obj, request=self.context.get('request')))
 
     @extend_schema_field(EquipmentBuildingSerializer)
     def get_building_detail(self, obj):

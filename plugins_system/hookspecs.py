@@ -82,6 +82,13 @@ class SmartOpsHookSpecs:
         `user` peut être None (action système).
         """
 
+    @hookspec
+    def extend_ticket_api(self, ticket, request):
+        """
+        Données du module ajoutées au ticket dans l'API (application mobile) : un dictionnaire
+        sérialisable en JSON, placé dans `modules[<nom du paquet>]`. `request` peut être None.
+        """
+
     # --- SUPPRESSIONS ---
 
     @hookspec
