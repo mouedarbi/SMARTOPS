@@ -12,6 +12,7 @@ import os
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -235,3 +236,122 @@ class SystemDocument(models.Model):
     @property
     def filename(self):
         return os.path.basename(self.file.name)
+
+
+# --- Relevé : zones et positions ---------------------------------------------------------
+
+def _next_number(queryset):
+    last = queryset.aggregate(models.Max('number'))['number__max']
+    return (last or 0) + 1
+
+
+class Zone(models.Model):
+    """Zone du relevé : un niveau et un local du lieu (ex. : 01 – Niveau +1, local technique)."""
+    chantier = models.ForeignKey(Chantier, on_delete=models.PROTECT, related_name='zones', verbose_name=_("Chantier"))
+    number = models.PositiveIntegerField(verbose_name=_("Numéro"))
+    level = models.CharField(max_length=50, blank=True, verbose_name=_("Niveau"), help_text=_("Ex. : -1, RDC, +2."))
+    room = models.CharField(max_length=150, blank=True, verbose_name=_("Local"))
+    description = models.TextField(blank=True, verbose_name=_("Description"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+
+    class Meta:
+        ordering = ['chantier', 'number']
+        verbose_name = _("Zone")
+        verbose_name_plural = _("Zones")
+        constraints = [models.UniqueConstraint(fields=['chantier', 'number'], name='unique_zone_number')]
+
+    def __str__(self):
+        label = " – ".join(part for part in (self.level, self.room) if part)
+        return f"{self.code} {label}".strip()
+
+    @property
+    def code(self):
+        return f"{self.number:02d}"
+
+    def save(self, *args, **kwargs):
+        if self.number:
+            return super().save(*args, **kwargs)
+        # Numéro suivant du chantier ; deux ajouts simultanés : on réessaie.
+        for attempt in range(5):
+            self.number = _next_number(Zone.objects.filter(chantier_id=self.chantier_id))
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                if attempt == 4:
+                    raise
+
+
+class StandardText(models.Model):
+    """Texte type réutilisable dans la remarque d'une position (ex. : « Trou à reboucher au mortier »)."""
+    text = models.TextField(verbose_name=_("Texte"))
+    is_active = models.BooleanField(default=True, verbose_name=_("Actif"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+
+    class Meta:
+        ordering = ['text']
+        verbose_name = _("Texte type")
+        verbose_name_plural = _("Textes types")
+
+    def __str__(self):
+        return self.text[:80]
+
+
+class Position(models.Model):
+    """
+    Position du relevé : un endroit à traiter dans une zone, numérotée zone-numéro (01-001).
+    Le système et le classement peuvent rester vides tant que la solution n'est pas choisie.
+    """
+    NATURE_CHOICES = (
+        ('new', _("Nouveau calfeutrement")),
+        ('check', _("Contrôle d'un existant")),
+        ('compliance', _("Mise en conformité")),
+        ('insulation', _("Isolation")),
+    )
+
+    zone = models.ForeignKey(Zone, on_delete=models.PROTECT, related_name='positions', verbose_name=_("Zone"))
+    number = models.PositiveIntegerField(verbose_name=_("Numéro"))
+    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)], verbose_name=_("Quantité"))
+    system = models.ForeignKey(FirestopSystem, on_delete=models.PROTECT, null=True, blank=True,
+                               related_name='positions', verbose_name=_("Système"))
+    fire_rating = models.CharField(max_length=10, blank=True, choices=[(r, r) for r in FIRE_RATINGS],
+                                   verbose_name=_("Classement"))
+    nature = models.CharField(max_length=20, choices=NATURE_CHOICES, default='new', verbose_name=_("Nature"))
+    remark = models.TextField(blank=True, verbose_name=_("Remarque"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='+', verbose_name=_("Créé par"))
+
+    class Meta:
+        ordering = ['zone__number', 'number']
+        verbose_name = _("Position")
+        verbose_name_plural = _("Positions")
+        constraints = [
+            models.UniqueConstraint(fields=['zone', 'number'], name='unique_position_number'),
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name='position_quantity_min_1'),
+        ]
+
+    def __str__(self):
+        return self.code
+
+    @property
+    def code(self):
+        return f"{self.zone.code}-{self.number:03d}"
+
+    def clean(self):
+        if self.system_id and self.fire_rating and self.system.fire_ratings \
+                and self.fire_rating not in self.system.fire_ratings:
+            raise ValidationError({'fire_rating': _("Ce classement n'est pas prévu pour ce système (%(ratings)s).")
+                                   % {'ratings': ", ".join(self.system.fire_ratings)}})
+
+    def save(self, *args, **kwargs):
+        if self.number:
+            return super().save(*args, **kwargs)
+        for attempt in range(5):
+            self.number = _next_number(Position.objects.filter(zone_id=self.zone_id))
+            try:
+                with transaction.atomic():
+                    return super().save(*args, **kwargs)
+            except IntegrityError:
+                if attempt == 4:
+                    raise

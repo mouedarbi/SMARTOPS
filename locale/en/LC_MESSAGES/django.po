@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SMARTOPS Core\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 13:12+0100\n"
+"POT-Creation-Date: 2026-12-06 13:20+0100\n"
 "PO-Revision-Date: 2026-10-12 16:35+0200\n"
 "Last-Translator: Mohamed Ouedarbi\n"
 "Language-Team: English\n"
@@ -92,7 +92,7 @@ msgid "Utilisateurs"
 msgstr "Users"
 
 #: accounts/templates/accounts/profile.html:4
-#: accounts/templates/accounts/profile.html:5 system/templates/base.html:242
+#: accounts/templates/accounts/profile.html:5 system/templates/base.html:246
 #: technician/templates/technician/base_technician.html:64
 #: technician/views.py:177
 msgid "Mon profil"
@@ -136,6 +136,7 @@ msgstr "Last name"
 #: accounts/templates/accounts/profile.html:71
 #: accounts/templates/accounts/user_form.html:73
 #: chantiers/templates/chantiers/chantier_form.html:35
+#: chantiers/templates/chantiers/releve_form.html:23
 #: chantiers/templates/chantiers/system_form.html:29
 #: inventory/templates/inventory/building_form.html:41
 #: inventory/templates/inventory/client_form.html:19
@@ -188,6 +189,7 @@ msgstr "Initial password"
 
 #: accounts/templates/accounts/user_form.html:76
 #: chantiers/templates/chantiers/chantier_form.html:34
+#: chantiers/templates/chantiers/releve_form.html:22
 #: chantiers/templates/chantiers/system_form.html:28
 #: inventory/templates/inventory/building_form.html:38
 #: inventory/templates/inventory/client_form.html:16
@@ -205,8 +207,8 @@ msgstr "System users"
 msgid "Nouvel Utilisateur"
 msgstr "New user"
 
-#: accounts/templates/accounts/user_list.html:23 chantiers/models.py:49
-#: chantiers/templates/chantiers/chantier_list.html:52 chantiers/views.py:76
+#: accounts/templates/accounts/user_list.html:23 chantiers/models.py:50
+#: chantiers/templates/chantiers/chantier_list.html:52 chantiers/views.py:77
 #: inventory/templates/inventory/equipment_detail.html:108
 #: licensing/templates/licensing/plugin_list.html:72 maintenance/models.py:104
 #: maintenance/templates/maintenance/_planning_legend.html:14
@@ -227,8 +229,8 @@ msgstr "Status"
 msgid "Actions"
 msgstr "Actions"
 
-#: accounts/templates/accounts/user_list.html:51 chantiers/models.py:171
-#: inventory/models.py:49 inventory/models.py:131
+#: accounts/templates/accounts/user_list.html:51 chantiers/models.py:172
+#: chantiers/models.py:288 inventory/models.py:49 inventory/models.py:131
 #: inventory/templates/inventory/client_detail.html:16
 #: licensing/templates/licensing/plugin_list.html:100 maintenance/models.py:41
 #: maintenance/templates/maintenance/technician_detail.html:25
@@ -344,16 +346,16 @@ msgid ""
 msgstr ""
 "A started or closed work order cannot be deleted: it stays in the history."
 
-#: chantiers/apps.py:18 chantiers/models.py:66
+#: chantiers/apps.py:18 chantiers/models.py:67
 #: chantiers/templates/chantiers/chantier_list.html:4
 #: chantiers/templates/chantiers/chantier_list.html:5
 #: system/templates/base.html:91
 msgid "Chantiers"
 msgstr "Projects"
 
-#: chantiers/forms.py:31 chantiers/models.py:48
-#: chantiers/templates/chantiers/chantier_detail.html:63
-#: chantiers/templates/chantiers/chantier_list.html:50 chantiers/views.py:75
+#: chantiers/forms.py:32 chantiers/models.py:49
+#: chantiers/templates/chantiers/chantier_detail.html:66
+#: chantiers/templates/chantiers/chantier_list.html:50 chantiers/views.py:76
 #: inventory/models.py:57 inventory/models.py:122
 #: inventory/templates/inventory/equipment_form.html:12
 #: maintenance/templates/maintenance/ticket_detail.html:111
@@ -363,284 +365,383 @@ msgstr "Projects"
 msgid "Lieu"
 msgstr "Site"
 
-#: chantiers/forms.py:76 chantiers/forms.py:123
+#: chantiers/forms.py:77 chantiers/forms.py:124
 #, python-format
 msgid "Type de fichier non accepté (%(types)s)."
 msgstr "File type not accepted (%(types)s)."
 
-#: chantiers/forms.py:79 chantiers/forms.py:125
+#: chantiers/forms.py:80 chantiers/forms.py:126
 msgid "Fichier trop volumineux (50 Mo maximum)."
 msgstr "File too large (50 MB maximum)."
 
-#: chantiers/forms.py:87 chantiers/models.py:169
+#: chantiers/forms.py:88 chantiers/models.py:170
 #: chantiers/templates/chantiers/system_list.html:37
 msgid "Classements possibles"
 msgstr "Possible ratings"
 
-#: chantiers/models.py:31
+#: chantiers/models.py:32
 msgid "En préparation"
 msgstr "In preparation"
 
-#: chantiers/models.py:32 maintenance/models.py:68
+#: chantiers/models.py:33 maintenance/models.py:68
 #: maintenance/templates/maintenance/_planning_legend.html:16
 #: maintenance/templates/maintenance/ticket_list.html:17
 #: technician/templates/technician/profile.html:26
 msgid "En cours"
 msgstr "In progress"
 
-#: chantiers/models.py:33 chantiers/templates/chantiers/chantier_detail.html:35
+#: chantiers/models.py:34 chantiers/templates/chantiers/chantier_detail.html:35
 msgid "Travaux terminés"
 msgstr "Works completed"
 
-#: chantiers/models.py:34
+#: chantiers/models.py:35
 msgid "Réceptionné"
 msgstr "Handed over"
 
-#: chantiers/models.py:44 chantiers/templates/chantiers/chantier_list.html:47
-#: chantiers/views.py:75
+#: chantiers/models.py:45 chantiers/templates/chantiers/chantier_list.html:47
+#: chantiers/views.py:76
 msgid "Référence"
 msgstr "Reference"
 
-#: chantiers/models.py:45
+#: chantiers/models.py:46
 msgid "Nom du chantier"
 msgstr "Project name"
 
-#: chantiers/models.py:47 chantiers/templates/chantiers/chantier_detail.html:58
-#: chantiers/views.py:75
+#: chantiers/models.py:48 chantiers/templates/chantiers/chantier_detail.html:61
+#: chantiers/views.py:76
 msgid "Client (donneur d'ordre)"
 msgstr "Customer (ordering party)"
 
-#: chantiers/models.py:50 chantiers/templates/chantiers/chantier_detail.html:90
-#: chantiers/views.py:76
+#: chantiers/models.py:51 chantiers/templates/chantiers/chantier_detail.html:93
+#: chantiers/views.py:77
 msgid "Sous marque BOSEC"
 msgstr "Under BOSEC mark"
 
-#: chantiers/models.py:51 chantiers/templates/chantiers/chantier_detail.html:86
-#: chantiers/views.py:76
+#: chantiers/models.py:52 chantiers/templates/chantiers/chantier_detail.html:89
+#: chantiers/views.py:77
 msgid "Expert"
 msgstr "Expert"
 
-#: chantiers/models.py:52
+#: chantiers/models.py:53
 msgid "Personne qui choisit les méthodes d'obturation."
 msgstr "Person who chooses the sealing methods."
 
-#: chantiers/models.py:53 chantiers/templates/chantiers/chantier_detail.html:70
+#: chantiers/models.py:54 chantiers/templates/chantiers/chantier_detail.html:73
 msgid "Contact sur place"
 msgstr "On-site contact"
 
-#: chantiers/models.py:54
+#: chantiers/models.py:55
 msgid "Téléphone du contact"
 msgstr "Contact phone"
 
-#: chantiers/models.py:55 chantiers/templates/chantiers/chantier_detail.html:78
-#: chantiers/views.py:76 maintenance/models.py:93
+#: chantiers/models.py:56 chantiers/templates/chantiers/chantier_detail.html:81
+#: chantiers/views.py:77 maintenance/models.py:93
 msgid "Début prévu"
 msgstr "Planned start"
 
-#: chantiers/models.py:56 chantiers/templates/chantiers/chantier_detail.html:82
-#: chantiers/views.py:76 maintenance/models.py:94
+#: chantiers/models.py:57 chantiers/templates/chantiers/chantier_detail.html:85
+#: chantiers/views.py:77 maintenance/models.py:94
 msgid "Fin prévue"
 msgstr "Planned end"
 
-#: chantiers/models.py:57 chantiers/templates/chantiers/chantier_detail.html:95
+#: chantiers/models.py:58 chantiers/templates/chantiers/chantier_detail.html:98
 msgid "Notes de visite"
 msgstr "Survey notes"
 
-#: chantiers/models.py:58 chantiers/models.py:172 chantiers/views.py:76
+#: chantiers/models.py:59 chantiers/models.py:173 chantiers/models.py:255
+#: chantiers/models.py:289 chantiers/models.py:321 chantiers/views.py:77
 #: maintenance/templates/maintenance/_ticket_table.html:11
 msgid "Créé le"
 msgstr "Created on"
 
-#: chantiers/models.py:60
+#: chantiers/models.py:61 chantiers/models.py:323
 msgid "Créé par"
 msgstr "Created by"
 
-#: chantiers/models.py:61
+#: chantiers/models.py:62
 msgid "Statut modifié le"
 msgstr "Status changed on"
 
-#: chantiers/models.py:65 chantiers/models.py:122
+#: chantiers/models.py:66 chantiers/models.py:123 chantiers/models.py:250
 #: chantiers/templates/chantiers/chantier_detail.html:5
-#: chantiers/templates/chantiers/chantier_detail.html:75
-#: chantiers/templates/chantiers/chantier_list.html:48 chantiers/views.py:75
+#: chantiers/templates/chantiers/chantier_detail.html:78
+#: chantiers/templates/chantiers/chantier_list.html:48
+#: chantiers/templates/chantiers/releve_form.html:5 chantiers/views.py:76
 msgid "Chantier"
 msgstr "Project"
 
-#: chantiers/models.py:74
+#: chantiers/models.py:75
 msgid "La fin prévue ne peut pas précéder le début prévu."
 msgstr "The planned end cannot be before the planned start."
 
-#: chantiers/models.py:123 chantiers/models.py:220
-#: chantiers/templates/chantiers/chantier_detail.html:109
-#: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/models.py:124 chantiers/models.py:221
+#: chantiers/templates/chantiers/chantier_detail.html:114
+#: chantiers/templates/chantiers/chantier_detail.html:128
 #: chantiers/templates/chantiers/system_detail.html:42
 #: chantiers/templates/chantiers/system_detail.html:51
 msgid "Titre"
 msgstr "Title"
 
-#: chantiers/models.py:124 chantiers/models.py:221
-#: chantiers/templates/chantiers/chantier_detail.html:113
-#: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/models.py:125 chantiers/models.py:222
+#: chantiers/templates/chantiers/chantier_detail.html:118
+#: chantiers/templates/chantiers/chantier_detail.html:128
 #: chantiers/templates/chantiers/system_detail.html:44
 #: chantiers/templates/chantiers/system_detail.html:51
 #: maintenance/templates/maintenance/ticket_detail.html:339
 msgid "Fichier"
 msgstr "File"
 
-#: chantiers/models.py:125 chantiers/models.py:223
-#: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/models.py:126 chantiers/models.py:224
+#: chantiers/templates/chantiers/chantier_detail.html:128
 msgid "Ajouté le"
 msgstr "Added on"
 
-#: chantiers/models.py:127 chantiers/models.py:225
-#: chantiers/templates/chantiers/chantier_detail.html:123
+#: chantiers/models.py:128 chantiers/models.py:226
+#: chantiers/templates/chantiers/chantier_detail.html:128
 #: chantiers/templates/chantiers/system_detail.html:51
 msgid "Ajouté par"
 msgstr "Added by"
 
-#: chantiers/models.py:131
+#: chantiers/models.py:132
 msgid "Document du chantier"
 msgstr "Project document"
 
-#: chantiers/models.py:132
+#: chantiers/models.py:133
 msgid "Documents du chantier"
 msgstr "Project documents"
 
-#: chantiers/models.py:151
+#: chantiers/models.py:152
 msgid "Mortier"
 msgstr "Mortar"
 
-#: chantiers/models.py:152
+#: chantiers/models.py:153
 msgid "Mastic"
 msgstr "Sealant"
 
-#: chantiers/models.py:153
+#: chantiers/models.py:154
 msgid "Mousse"
 msgstr "Foam"
 
-#: chantiers/models.py:154
+#: chantiers/models.py:155
 msgid "Collier"
 msgstr "Collar"
 
-#: chantiers/models.py:155
+#: chantiers/models.py:156
 msgid "Manchon"
 msgstr "Wrap"
 
-#: chantiers/models.py:156
+#: chantiers/models.py:157
 msgid "Coussin"
 msgstr "Pillow"
 
-#: chantiers/models.py:157
+#: chantiers/models.py:158
 msgid "Revêtement"
 msgstr "Coating"
 
-#: chantiers/models.py:158
+#: chantiers/models.py:159
 msgid "Panneau"
 msgstr "Board"
 
-#: chantiers/models.py:159
+#: chantiers/models.py:160 chantiers/models.py:309
 msgid "Isolation"
 msgstr "Insulation"
 
-#: chantiers/models.py:160 chantiers/models.py:215
+#: chantiers/models.py:161 chantiers/models.py:216
 msgid "Autre"
 msgstr "Other"
 
-#: chantiers/models.py:163
+#: chantiers/models.py:164
 msgid "Fabricant"
 msgstr "Manufacturer"
 
-#: chantiers/models.py:164
+#: chantiers/models.py:165
 msgid "Produit"
 msgstr "Product"
 
-#: chantiers/models.py:165
+#: chantiers/models.py:166
 msgid "Variante"
 msgstr "Variant"
 
-#: chantiers/models.py:166
+#: chantiers/models.py:167
 msgid "Ex. : 2x60mm, joint, Easy Seal."
 msgstr "E.g.: 2x60mm, joint, Easy Seal."
 
-#: chantiers/models.py:167 chantiers/templates/chantiers/system_list.html:36
+#: chantiers/models.py:168 chantiers/templates/chantiers/system_list.html:36
 #: inventory/templates/inventory/building_detail.html:87
 msgid "Catégorie"
 msgstr "Category"
 
-#: chantiers/models.py:168 chantiers/templates/chantiers/system_list.html:38
+#: chantiers/models.py:169 chantiers/templates/chantiers/system_list.html:38
 msgid "Référence ETA"
 msgstr "ETA reference"
 
-#: chantiers/models.py:170 chantiers/templates/chantiers/system_detail.html:32
+#: chantiers/models.py:171 chantiers/templates/chantiers/system_detail.html:32
 msgid "Remarques"
 msgstr "Remarks"
 
-#: chantiers/models.py:176
+#: chantiers/models.py:177
 msgid "Système coupe-feu"
 msgstr "Firestop system"
 
-#: chantiers/models.py:177
+#: chantiers/models.py:178
 msgid "Systèmes coupe-feu"
 msgstr "Firestop systems"
 
-#: chantiers/models.py:208
+#: chantiers/models.py:209
 #: inventory/templates/inventory/building_detail.html:108
 msgid "Fiche technique"
 msgstr "Technical record"
 
-#: chantiers/models.py:209
+#: chantiers/models.py:210
 msgid "Fiche d'application"
 msgstr "Application sheet"
 
-#: chantiers/models.py:210
+#: chantiers/models.py:211
 msgid "Déclaration de performance (DoP)"
 msgstr "Declaration of performance (DoP)"
 
-#: chantiers/models.py:211
+#: chantiers/models.py:212
 msgid "Certificat CE"
 msgstr "CE certificate"
 
-#: chantiers/models.py:212
+#: chantiers/models.py:213
 msgid "ETA"
 msgstr "ETA"
 
-#: chantiers/models.py:213
+#: chantiers/models.py:214
 msgid "Mode opératoire"
 msgstr "Method statement"
 
-#: chantiers/models.py:214
+#: chantiers/models.py:215
 msgid "Procédure de mise en œuvre"
 msgstr "Installation procedure"
 
-#: chantiers/models.py:218 chantiers/templates/chantiers/system_list.html:35
+#: chantiers/models.py:219 chantiers/models.py:316
+#: chantiers/templates/chantiers/_releve.html:30
+#: chantiers/templates/chantiers/_releve.html:57
+#: chantiers/templates/chantiers/system_list.html:35
 msgid "Système"
 msgstr "System"
 
-#: chantiers/models.py:219 chantiers/templates/chantiers/system_detail.html:41
+#: chantiers/models.py:220 chantiers/templates/chantiers/system_detail.html:41
 #: chantiers/templates/chantiers/system_detail.html:51
 msgid "Type de document"
 msgstr "Document type"
 
-#: chantiers/models.py:222 chantiers/templates/chantiers/system_detail.html:43
+#: chantiers/models.py:223 chantiers/templates/chantiers/system_detail.html:43
 #: chantiers/templates/chantiers/system_detail.html:51
 msgid "Version du"
 msgstr "Version of"
 
-#: chantiers/models.py:229
+#: chantiers/models.py:230
 msgid "Document de système"
 msgstr "System document"
 
-#: chantiers/models.py:230
+#: chantiers/models.py:231
 msgid "Documents de système"
 msgstr "System documents"
 
-#: chantiers/templates/chantiers/chantier_detail.html:23
-#: chantiers/templates/chantiers/system_detail.html:19
-#: inventory/templates/inventory/client_detail.html:25
-#: maintenance/templates/maintenance/ticket_cancel.html:39
-msgid "Retour"
-msgstr "Back"
+#: chantiers/models.py:251 chantiers/models.py:313 inventory/models.py:43
+msgid "Numéro"
+msgstr "Number"
 
+#: chantiers/models.py:252 chantiers/templates/chantiers/_releve.html:18
+#: chantiers/templates/chantiers/_releve.html:77
+msgid "Niveau"
+msgstr "Level"
+
+#: chantiers/models.py:252
+msgid "Ex. : -1, RDC, +2."
+msgstr "E.g.: -1, GF, +2."
+
+#: chantiers/models.py:253 chantiers/templates/chantiers/_releve.html:78
+msgid "Local"
+msgstr "Room"
+
+#: chantiers/models.py:254 chantiers/templates/chantiers/_releve.html:79
+msgid "Description"
+msgstr "Description"
+
+#: chantiers/models.py:259 chantiers/models.py:312
+msgid "Zone"
+msgstr "Zone"
+
+#: chantiers/models.py:260 chantiers/templates/chantiers/_releve.html:6
+msgid "Zones"
+msgstr "Zones"
+
+#: chantiers/models.py:287 inventory/models.py:98
+msgid "Texte"
+msgstr "Text"
+
+#: chantiers/models.py:293
+msgid "Texte type"
+msgstr "Standard text"
+
+#: chantiers/models.py:294 chantiers/templates/chantiers/_releve.html:10
+#: chantiers/templates/chantiers/standard_text_list.html:4
+#: chantiers/templates/chantiers/standard_text_list.html:5
+#: system/templates/base.html:168
+msgid "Textes types"
+msgstr "Standard texts"
+
+#: chantiers/models.py:306
+msgid "Nouveau calfeutrement"
+msgstr "New seal"
+
+#: chantiers/models.py:307
+msgid "Contrôle d'un existant"
+msgstr "Check of an existing seal"
+
+#: chantiers/models.py:308
+msgid "Mise en conformité"
+msgstr "Bringing up to compliance"
+
+#: chantiers/models.py:314 chantiers/templates/chantiers/_releve.html:56
+msgid "Quantité"
+msgstr "Quantity"
+
+#: chantiers/models.py:318 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:58
+msgid "Classement"
+msgstr "Rating"
+
+#: chantiers/models.py:319 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:59
+msgid "Nature"
+msgstr "Type of work"
+
+#: chantiers/models.py:320 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:61
+msgid "Remarque"
+msgstr "Remark"
+
+#: chantiers/models.py:327 chantiers/templates/chantiers/_releve.html:30
+msgid "Position"
+msgstr "Position"
+
+#: chantiers/models.py:328 chantiers/templates/chantiers/_releve.html:7
+msgid "Positions"
+msgstr "Positions"
+
+#: chantiers/models.py:344
+#, python-format
+msgid "Ce classement n'est pas prévu pour ce système (%(ratings)s)."
+msgstr "This rating is not provided for this system (%(ratings)s)."
+
+#: chantiers/templates/chantiers/_releve.html:8
+msgid "Quantité totale"
+msgstr "Total quantity"
+
+#: chantiers/templates/chantiers/_releve.html:22
+#, python-format
+msgid "%(counter)s position, quantité %(qty)s"
+msgid_plural "%(counter)s positions, quantité %(qty)s"
+msgstr[0] "%(counter)s position, quantity %(qty)s"
+msgstr[1] "%(counter)s positions, quantity %(qty)s"
+
+#: chantiers/templates/chantiers/_releve.html:23
+#: chantiers/templates/chantiers/_releve.html:43
 #: chantiers/templates/chantiers/chantier_detail.html:27
 #: chantiers/templates/chantiers/system_detail.html:20
 #: inventory/templates/inventory/building_detail.html:30
@@ -650,6 +751,44 @@ msgstr "Back"
 #: inventory/templates/inventory/client_list.html:93
 msgid "Modifier"
 msgstr "Edit"
+
+#: chantiers/templates/chantiers/_releve.html:30
+msgid "Qté"
+msgstr "Qty"
+
+#: chantiers/templates/chantiers/_releve.html:46
+msgid "Aucune position dans cette zone."
+msgstr "No positions in this zone."
+
+#: chantiers/templates/chantiers/_releve.html:53
+msgid "Ajouter une position"
+msgstr "Add a position"
+
+#: chantiers/templates/chantiers/_releve.html:65
+#: chantiers/templates/chantiers/chantier_detail.html:121
+#: chantiers/templates/chantiers/standard_text_list.html:16
+#: chantiers/templates/chantiers/system_detail.html:45
+msgid "Ajouter"
+msgstr "Add"
+
+#: chantiers/templates/chantiers/_releve.html:71
+msgid "Aucune zone : commencez le relevé en ajoutant une zone."
+msgstr "No zones: start the survey by adding a zone."
+
+#: chantiers/templates/chantiers/_releve.html:80
+msgid "Nouvelle zone"
+msgstr "New zone"
+
+#: chantiers/templates/chantiers/_standard_text_picker.html:4
+msgid "Insérer un texte type…"
+msgstr "Insert a standard text…"
+
+#: chantiers/templates/chantiers/chantier_detail.html:23
+#: chantiers/templates/chantiers/system_detail.html:19
+#: inventory/templates/inventory/client_detail.html:25
+#: maintenance/templates/maintenance/ticket_cancel.html:39
+msgid "Retour"
+msgstr "Back"
 
 #: chantiers/templates/chantiers/chantier_detail.html:34
 msgid "Démarrer le chantier"
@@ -664,38 +803,37 @@ msgid "Vue d'ensemble"
 msgstr "Overview"
 
 #: chantiers/templates/chantiers/chantier_detail.html:49
+msgid "Relevé"
+msgstr "Survey"
+
+#: chantiers/templates/chantiers/chantier_detail.html:52
 #: chantiers/templates/chantiers/system_detail.html:38
 #: chantiers/templates/chantiers/system_list.html:39
 msgid "Documents"
 msgstr "Documents"
 
-#: chantiers/templates/chantiers/chantier_detail.html:56
+#: chantiers/templates/chantiers/chantier_detail.html:59
 msgid "Client et lieu"
 msgstr "Customer and site"
 
-#: chantiers/templates/chantiers/chantier_detail.html:65
+#: chantiers/templates/chantiers/chantier_detail.html:68
 msgid "propriétaire"
 msgstr "owner"
 
-#: chantiers/templates/chantiers/chantier_detail.html:91 chantiers/views.py:80
+#: chantiers/templates/chantiers/chantier_detail.html:94 chantiers/views.py:81
 msgid "Oui"
 msgstr "Yes"
 
-#: chantiers/templates/chantiers/chantier_detail.html:91 chantiers/views.py:80
+#: chantiers/templates/chantiers/chantier_detail.html:94 chantiers/views.py:81
 msgid "Non"
 msgstr "No"
 
-#: chantiers/templates/chantiers/chantier_detail.html:98
+#: chantiers/templates/chantiers/chantier_detail.html:101
 #, python-format
 msgid "Créé le %(day)s par %(author)s"
 msgstr "Created on %(day)s by %(author)s"
 
-#: chantiers/templates/chantiers/chantier_detail.html:116
-#: chantiers/templates/chantiers/system_detail.html:45
-msgid "Ajouter"
-msgstr "Add"
-
-#: chantiers/templates/chantiers/chantier_detail.html:118
+#: chantiers/templates/chantiers/chantier_detail.html:123
 msgid ""
 "Plans, cahier des charges, documents du client : PDF, images, DWG/DXF, Word, "
 "Excel, ZIP (50 Mo maximum)."
@@ -703,7 +841,7 @@ msgstr ""
 "Plans, specifications, customer documents: PDF, images, DWG/DXF, Word, "
 "Excel, ZIP (50 MB maximum)."
 
-#: chantiers/templates/chantiers/chantier_detail.html:135
+#: chantiers/templates/chantiers/chantier_detail.html:140
 #: chantiers/templates/chantiers/system_detail.html:65
 msgid "Aucun document."
 msgstr "No documents."
@@ -758,7 +896,7 @@ msgstr "Register of installations (CSV)"
 msgid "Registre"
 msgstr "Register"
 
-#: chantiers/templates/chantiers/chantier_list.html:38 chantiers/views.py:98
+#: chantiers/templates/chantiers/chantier_list.html:38 chantiers/views.py:99
 msgid "Nouveau chantier"
 msgstr "New project"
 
@@ -800,6 +938,40 @@ msgstr "Previous"
 #: inventory/templates/inventory/equipment_list.html:182
 msgid "Suivant"
 msgstr "Next"
+
+#: chantiers/templates/chantiers/releve_form.html:27
+msgid "Supprimer définitivement ?"
+msgstr "Delete permanently?"
+
+#: chantiers/templates/chantiers/releve_form.html:29
+#: maintenance/templates/maintenance/ticket_detail.html:28
+msgid "Supprimer"
+msgstr "Delete"
+
+#: chantiers/templates/chantiers/standard_text_list.html:12
+msgid "Nouveau texte type"
+msgstr "New standard text"
+
+#: chantiers/templates/chantiers/standard_text_list.html:18
+msgid ""
+"Phrases réutilisables proposées dans la remarque des positions du relevé. Un "
+"texte désactivé n'est plus proposé."
+msgstr ""
+"Reusable sentences offered in the remark of survey positions. A deactivated "
+"text is no longer offered."
+
+#: chantiers/templates/chantiers/standard_text_list.html:26
+msgid "Désactiver"
+msgstr "Deactivate"
+
+#: chantiers/templates/chantiers/standard_text_list.html:26
+#: inventory/templates/inventory/_archive_button.html:14
+msgid "Réactiver"
+msgstr "Reactivate"
+
+#: chantiers/templates/chantiers/standard_text_list.html:31
+msgid "Aucun texte type."
+msgstr "No standard texts."
 
 #: chantiers/templates/chantiers/system_detail.html:5
 #: chantiers/templates/chantiers/system_list.html:4
@@ -848,7 +1020,7 @@ msgstr "All categories"
 msgid "Archivés"
 msgstr "Archived"
 
-#: chantiers/templates/chantiers/system_list.html:27 chantiers/views.py:202
+#: chantiers/templates/chantiers/system_list.html:27 chantiers/views.py:226
 msgid "Nouveau système"
 msgstr "New system"
 
@@ -856,65 +1028,117 @@ msgstr "New system"
 msgid "Aucun système trouvé."
 msgstr "No systems found."
 
-#: chantiers/views.py:30
+#: chantiers/views.py:31
 msgid "Chantier en cours."
 msgstr "Project in progress."
 
-#: chantiers/views.py:31
+#: chantiers/views.py:32
 msgid "Travaux terminés."
 msgstr "Works completed."
 
-#: chantiers/views.py:32
+#: chantiers/views.py:33
 msgid "Chantier remis en cours."
 msgstr "Project set back in progress."
 
-#: chantiers/views.py:75 inventory/models.py:54
+#: chantiers/views.py:76 inventory/models.py:54
 #: inventory/templates/inventory/building_detail.html:49
 #: maintenance/templates/maintenance/ticket_form.html:74
 msgid "Adresse du lieu"
 msgstr "Site address"
 
-#: chantiers/views.py:96
+#: chantiers/views.py:97
 #, python-format
 msgid "Chantier %(reference)s créé."
 msgstr "Project %(reference)s created."
 
-#: chantiers/views.py:106 chantiers/views.py:154
+#: chantiers/views.py:107 chantiers/views.py:178 chantiers/views.py:293
 msgid "Chantier réceptionné : il ne peut plus être modifié."
 msgstr "Project handed over: it can no longer be modified."
 
-#: chantiers/views.py:111
+#: chantiers/views.py:112
 msgid "Chantier mis à jour."
 msgstr "Project updated."
 
-#: chantiers/views.py:114
+#: chantiers/views.py:115
 #, python-format
 msgid "Modifier le chantier %(reference)s"
 msgstr "Edit project %(reference)s"
 
-#: chantiers/views.py:141
+#: chantiers/views.py:165
 msgid "Ce changement de statut n'est pas possible."
 msgstr "This status change is not possible."
 
-#: chantiers/views.py:162 chantiers/views.py:252
+#: chantiers/views.py:186 chantiers/views.py:276
 msgid "Document ajouté."
 msgstr "Document added."
 
-#: chantiers/views.py:197
+#: chantiers/views.py:221
 msgid "Système enregistré."
 msgstr "System saved."
 
-#: chantiers/views.py:202
+#: chantiers/views.py:226
 msgid "Modifier le système"
 msgstr "Edit system"
 
-#: chantiers/views.py:237
+#: chantiers/views.py:261
 msgid "Système remis au catalogue."
 msgstr "System restored to the catalogue."
 
-#: chantiers/views.py:237
+#: chantiers/views.py:261
 msgid "Système archivé."
 msgstr "System archived."
+
+#: chantiers/views.py:317
+#, python-format
+msgid "Zone %(code)s ajoutée."
+msgstr "Zone %(code)s added."
+
+#: chantiers/views.py:333
+msgid "Zone mise à jour."
+msgstr "Zone updated."
+
+#: chantiers/views.py:336
+#, python-format
+msgid "Zone %(code)s"
+msgstr "Zone %(code)s"
+
+#: chantiers/views.py:349
+msgid "Seule une zone vide d'un chantier en préparation peut être supprimée."
+msgstr "Only an empty zone of a project in preparation can be deleted."
+
+#: chantiers/views.py:352
+msgid "Zone supprimée."
+msgstr "Zone deleted."
+
+#: chantiers/views.py:367
+#, python-format
+msgid "Position %(code)s ajoutée."
+msgstr "Position %(code)s added."
+
+#: chantiers/views.py:383
+#, python-format
+msgid "Position %(code)s mise à jour."
+msgstr "Position %(code)s updated."
+
+#: chantiers/views.py:386
+#, python-format
+msgid "Position %(code)s"
+msgstr "Position %(code)s"
+
+#: chantiers/views.py:400
+msgid ""
+"Une position ne peut être supprimée que tant que le chantier est en "
+"préparation."
+msgstr "A position can only be deleted while the project is in preparation."
+
+#: chantiers/views.py:404
+#, python-format
+msgid "Position %(code)s supprimée."
+msgstr "Position %(code)s deleted."
+
+#: chantiers/views.py:416
+msgid "Texte type ajouté."
+msgstr "Standard text added."
 
 #: inventory/addresses.py:27
 msgid "Belgique"
@@ -1007,10 +1231,6 @@ msgstr "Site name"
 msgid "Rue"
 msgstr "Street"
 
-#: inventory/models.py:43
-msgid "Numéro"
-msgstr "Number"
-
 #: inventory/models.py:44
 msgid "Boîte"
 msgstr "Box"
@@ -1057,10 +1277,6 @@ msgstr "Equipment type"
 #: system/templates/base.html:159
 msgid "Types d'équipement"
 msgstr "Equipment types"
-
-#: inventory/models.py:98
-msgid "Texte"
-msgstr "Text"
 
 #: inventory/models.py:99
 msgid "Nombre"
@@ -1173,10 +1389,6 @@ msgstr "Reactivate this location's customer first."
 #: inventory/services.py:72
 msgid "Réactivez d'abord le lieu de cet appareil."
 msgstr "Reactivate this equipment's location first."
-
-#: inventory/templates/inventory/_archive_button.html:14
-msgid "Réactiver"
-msgstr "Reactivate"
 
 #: inventory/templates/inventory/_archived_filter.html:4
 msgid "Actifs"
@@ -1612,7 +1824,7 @@ msgid ""
 msgstr "Module '%(name)s' activated and installed. Reloading the application…"
 
 #: licensing/templates/licensing/plugin_list.html:4
-#: system/templates/base.html:179
+#: system/templates/base.html:183
 msgid "Modules premium"
 msgstr "Premium modules"
 
@@ -2407,10 +2619,6 @@ msgstr ""
 "Are you sure you want to permanently delete this work order? This action "
 "cannot be undone."
 
-#: maintenance/templates/maintenance/ticket_detail.html:28
-msgid "Supprimer"
-msgstr "Delete"
-
 #: maintenance/templates/maintenance/ticket_detail.html:36
 msgid "Modifier la description"
 msgstr "Edit the description"
@@ -3002,7 +3210,7 @@ msgstr ""
 "Expected format: 'www.example.com' or 'https://example.com' (underscores '_' "
 "are allowed)"
 
-#: system/templates/base.html:73 system/templates/base.html:222
+#: system/templates/base.html:73 system/templates/base.html:226
 #: system/templates/system/dashboard.html:4
 msgid "Tableau de Bord"
 msgstr "Dashboard"
@@ -3027,35 +3235,35 @@ msgstr "Master data"
 msgid "Paramètres"
 msgstr "Settings"
 
-#: system/templates/base.html:168
+#: system/templates/base.html:172
 msgid "Société & identité"
 msgstr "Company & identity"
 
-#: system/templates/base.html:174
+#: system/templates/base.html:178
 msgid "Utilisateurs & rôles"
 msgstr "Users & roles"
 
-#: system/templates/base.html:184
+#: system/templates/base.html:188
 msgid "Mises à jour"
 msgstr "Updates"
 
-#: system/templates/base.html:196
+#: system/templates/base.html:200
 msgid "Dernière synchro"
 msgstr "Last sync"
 
-#: system/templates/base.html:198
+#: system/templates/base.html:202
 msgid "Connecté au Portail"
 msgstr "Connected to the Portal"
 
-#: system/templates/base.html:203
+#: system/templates/base.html:207
 msgid "Pas de connexion portail"
 msgstr "No portal connection"
 
-#: system/templates/base.html:218
+#: system/templates/base.html:222
 msgid "Afficher ou masquer le menu"
 msgstr "Show or hide the menu"
 
-#: system/templates/base.html:247
+#: system/templates/base.html:251
 #: technician/templates/technician/base_technician.html:72
 #: technician/templates/technician/profile.html:62
 msgid "Déconnexion"

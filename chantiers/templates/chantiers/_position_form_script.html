@@ -1,0 +1,29 @@
+{{ system_ratings|json_script:"system-ratings" }}
+<script>
+// Formulaire de position : classements limités à ceux du système choisi, textes types insérés dans la remarque.
+(function () {
+    var ratings = JSON.parse(document.getElementById('system-ratings').textContent || '{}');
+    document.querySelectorAll('.js-position-form').forEach(function (form) {
+        var system = form.querySelector('[name=system]');
+        var rating = form.querySelector('[name=fire_rating]');
+        var remark = form.querySelector('[name=remark]');
+        var picker = form.querySelector('.js-standard-text');
+        function filterRatings() {
+            var allowed = ratings[system.value] || [];
+            Array.prototype.forEach.call(rating.options, function (option) {
+                option.hidden = !!option.value && allowed.length > 0 && allowed.indexOf(option.value) === -1;
+            });
+            if (rating.selectedOptions[0] && rating.selectedOptions[0].hidden) { rating.value = ''; }
+        }
+        if (system && rating) { system.addEventListener('change', filterRatings); filterRatings(); }
+        if (picker && remark) {
+            picker.addEventListener('change', function () {
+                if (!picker.value) { return; }
+                remark.value = remark.value ? remark.value.replace(/\s+$/, '') + '\n' + picker.value : picker.value;
+                picker.value = '';
+                remark.focus();
+            });
+        }
+    });
+})();
+</script>

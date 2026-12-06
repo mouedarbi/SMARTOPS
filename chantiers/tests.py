@@ -17,7 +17,7 @@ from django.utils import timezone
 
 from accounts.models import CustomUser
 from inventory.models import Building, Client
-from .models import Chantier, FirestopSystem
+from .models import Chantier, FirestopSystem, Position, StandardText, Zone
 
 MEDIA = tempfile.mkdtemp()
 
@@ -187,4 +187,98 @@ class FirestopSystemTestCase(TestCase):
         system.refresh_from_db()
         self.assertTrue(system.is_active)
         for url in (reverse('system_list'), reverse('system_create'), reverse('system_update', args=[system.pk])):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class ReleveTestCase(TestCase):
+    """Relevé : zones, positions numérotées, textes types."""
+
+    def setUp(self):
+        self.manager = CustomUser.objects.create_user(username='chef_rel', password='x', role='manager')
+        owner = Client.objects.create(name='Janssen', address='2 rue J', contact_name='J.', email='j@example.com')
+        site = Building.objects.create(client=owner, name='Site Beerse', city='Beerse')
+        self.chantier = Chantier.objects.create(name='Beerse', client=owner, building=site)
+        self.system = FirestopSystem.objects.create(manufacturer='Flamro', name='Flammotect', variant='2x60mm',
+                                                    fire_ratings=['EI 60', 'EI 120'])
+        self.client.force_login(self.manager)
+
+    def _zone(self, **data):
+        self.client.post(reverse('zone_add', args=[self.chantier.pk]), {'level': '+1', 'room': 'Local', **data})
+        return self.chantier.zones.order_by('-number').first()
+
+    def _position(self, zone, **data):
+        payload = {'quantity': 1, 'nature': 'new', 'system': self.system.pk, 'fire_rating': 'EI 60', 'remark': ''}
+        payload.update(data)
+        return self.client.post(reverse('position_add', args=[zone.pk]), payload)
+
+    def test_zone_and_position_codes(self):
+        zone1, zone2 = self._zone(), self._zone(room='Cave')
+        self.assertEqual((zone1.code, zone2.code), ('01', '02'))
+        self._position(zone1)
+        self._position(zone1, quantity=3)
+        self._position(zone2)
+        self.assertEqual([p.code for p in Position.objects.all()], ['01-001', '01-002', '02-001'])
+        page = self.client.get(reverse('chantier_detail', args=[self.chantier.pk]), {'tab': 'releve'})
+        self.assertContains(page, '01-002')
+        self.assertEqual(page.context['total_quantity'], 5)
+        self.assertEqual(page.context['position_count'], 3)
+
+    def test_rating_must_match_system_and_quantity_positive(self):
+        zone = self._zone()
+        self._position(zone, fire_rating='EI 240')
+        self._position(zone, quantity=0)
+        self.assertFalse(Position.objects.exists())
+        self._position(zone, system='', fire_rating='EI 240')  # système pas encore choisi : libre
+        self.assertEqual(Position.objects.count(), 1)
+
+    def test_archived_system_is_not_offered_but_kept(self):
+        zone = self._zone()
+        self._position(zone)
+        position = Position.objects.get()
+        self.system.is_active = False
+        self.system.save()
+        self.assertEqual(self._position(zone).status_code, 302)
+        self.assertEqual(Position.objects.count(), 1)  # refusé : système archivé
+        response = self.client.post(reverse('position_update', args=[position.pk]), {
+            'quantity': 2, 'nature': 'check', 'system': self.system.pk, 'fire_rating': 'EI 120', 'remark': 'ok'})
+        self.assertEqual(response.status_code, 302)
+        position.refresh_from_db()
+        self.assertEqual((position.quantity, position.fire_rating), (2, 'EI 120'))
+
+    def test_delete_only_in_preparation(self):
+        zone = self._zone()
+        self._position(zone)
+        position = Position.objects.get()
+        self.client.post(reverse('zone_delete', args=[zone.pk]))
+        self.assertTrue(Zone.objects.exists())  # zone non vide
+        self.chantier.apply_action('start')
+        self.client.post(reverse('position_delete', args=[position.pk]))
+        self.assertTrue(Position.objects.exists())
+        self.chantier.status = 'preparation'
+        self.chantier.save()
+        self.client.post(reverse('position_delete', args=[position.pk]))
+        self.client.post(reverse('zone_delete', args=[zone.pk]))
+        self.assertFalse(Zone.objects.exists())
+
+    def test_locked_chantier_is_read_only(self):
+        zone = self._zone()
+        Chantier.objects.filter(pk=self.chantier.pk).update(status='received')
+        self._position(zone)
+        self._zone()
+        self.assertEqual((Zone.objects.count(), Position.objects.count()), (1, 0))
+        self.assertEqual(self.client.get(reverse('zone_update', args=[zone.pk])).status_code, 302)
+
+    def test_standard_texts(self):
+        self.client.post(reverse('standard_text_list'), {'text': 'Trou à reboucher au mortier.'})
+        text = StandardText.objects.get()
+        zone = self._zone()
+        page = self.client.get(reverse('chantier_detail', args=[self.chantier.pk]), {'tab': 'releve'})
+        self.assertContains(page, 'Trou à reboucher au mortier.')
+        self.client.post(reverse('standard_text_toggle', args=[text.pk]))
+        text.refresh_from_db()
+        self.assertFalse(text.is_active)
+        self._position(zone)
+        for url in (reverse('standard_text_list'), reverse('zone_update', args=[zone.pk]),
+                    reverse('position_update', args=[Position.objects.get().pk])):
             self.assertEqual(self.client.get(url).status_code, 200, url)

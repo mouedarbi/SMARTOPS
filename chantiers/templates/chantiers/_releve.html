@@ -1,0 +1,84 @@
+{% load i18n %}
+<!-- Relevé : zones (niveau + local) et positions numérotées zone-numéro -->
+<div class="space-y-6" id="releve">
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-8">
+            <div><p class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Zones" %}</p><p class="text-2xl font-black text-slate-800">{{ zone_count }}</p></div>
+            <div><p class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Positions" %}</p><p class="text-2xl font-black text-slate-800">{{ position_count }}</p></div>
+            <div><p class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Quantité totale" %}</p><p class="text-2xl font-black text-slate-800">{{ total_quantity }}</p></div>
+        </div>
+        <a href="{% url 'standard_text_list' %}" class="text-sm font-bold text-blue-600 hover:underline"><i class="las la-quote-right"></i> {% trans "Textes types" %}</a>
+    </div>
+
+    {% for zone in zones %}
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 space-y-4" id="zone-{{ zone.pk }}">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h3 class="text-lg font-black text-slate-800"><span class="text-blue-600">{{ zone.code }}</span>
+                    {% if zone.level %}· {% trans "Niveau" %} {{ zone.level }}{% endif %}{% if zone.room %} · {{ zone.room }}{% endif %}</h3>
+                {% if zone.description %}<p class="text-sm text-slate-500 whitespace-pre-line">{{ zone.description }}</p>{% endif %}
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-xs font-bold text-slate-400">{% blocktrans count counter=zone.positions.all|length with qty=zone.total_quantity %}{{ counter }} position, quantité {{ qty }}{% plural %}{{ counter }} positions, quantité {{ qty }}{% endblocktrans %}</span>
+                {% if not chantier.is_locked %}<a href="{% url 'zone_update' zone.pk %}" class="text-sm font-bold text-slate-500 hover:text-blue-600"><i class="las la-edit"></i> {% trans "Modifier" %}</a>{% endif %}
+            </div>
+        </div>
+
+        <table class="w-full text-left text-sm">
+            <thead>
+                <tr class="border-b border-slate-200 text-[10px] uppercase tracking-widest text-slate-500">
+                    <th class="py-2 pr-3">{% trans "Position" %}</th><th class="py-2 pr-3">{% trans "Qté" %}</th><th class="py-2 pr-3">{% trans "Système" %}</th>
+                    <th class="py-2 pr-3">{% trans "Classement" %}</th><th class="py-2 pr-3">{% trans "Nature" %}</th><th class="py-2 pr-3">{% trans "Remarque" %}</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for position in zone.positions.all %}
+                <tr class="border-b border-slate-100 align-top">
+                    <td class="py-2 pr-3 font-black text-slate-800 whitespace-nowrap">{{ position.code }}</td>
+                    <td class="py-2 pr-3">{{ position.quantity }}</td>
+                    <td class="py-2 pr-3">{{ position.system|default:"—" }}</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">{{ position.fire_rating|default:"—" }}</td>
+                    <td class="py-2 pr-3">{{ position.get_nature_display }}</td>
+                    <td class="py-2 pr-3 text-slate-600 whitespace-pre-line">{{ position.remark }}</td>
+                    <td class="py-2 text-right">{% if not chantier.is_locked %}<a href="{% url 'position_update' position.pk %}" class="text-slate-400 hover:text-blue-600" title="{% trans "Modifier" %}"><i class="las la-edit text-lg"></i></a>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="py-4 text-center text-slate-400 italic">{% trans "Aucune position dans cette zone." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if not chantier.is_locked %}
+        <details class="bg-slate-50 rounded-2xl p-4">
+            <summary class="cursor-pointer text-sm font-bold text-blue-600"><i class="las la-plus"></i> {% trans "Ajouter une position" %}</summary>
+            <form method="post" action="{% url 'position_add' zone.pk %}" class="grid grid-cols-1 md:grid-cols-6 gap-3 mt-4 js-position-form">
+                {% csrf_token %}
+                <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Quantité" %}</label>{{ position_form.quantity }}</div>
+                <div class="md:col-span-2"><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Système" %}</label>{{ position_form.system }}</div>
+                <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Classement" %}</label>{{ position_form.fire_rating }}</div>
+                <div class="md:col-span-2"><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Nature" %}</label>{{ position_form.nature }}</div>
+                <div class="md:col-span-5">
+                    <label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Remarque" %}</label>
+                    {% include "chantiers/_standard_text_picker.html" %}
+                    {{ position_form.remark }}
+                </div>
+                <div class="flex items-end"><button type="submit" class="w-full bg-blue-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-700 transition">{% trans "Ajouter" %}</button></div>
+            </form>
+        </details>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-12 text-center text-slate-400 font-bold italic">{% trans "Aucune zone : commencez le relevé en ajoutant une zone." %}</div>
+    {% endfor %}
+
+    {% if not chantier.is_locked %}
+    <form method="post" action="{% url 'zone_add' chantier.pk %}" class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 grid grid-cols-1 md:grid-cols-[10rem_1fr_2fr_auto] gap-3 items-end">
+        {% csrf_token %}
+        <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Niveau" %}</label>{{ zone_form.level }}</div>
+        <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Local" %}</label>{{ zone_form.room }}</div>
+        <div><label class="block text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">{% trans "Description" %}</label>{{ zone_form.description }}</div>
+        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white px-6 py-3 rounded-xl font-bold transition"><i class="las la-plus mr-1"></i>{% trans "Nouvelle zone" %}</button>
+    </form>
+    {% endif %}
+</div>
+{% include "chantiers/_position_form_script.html" %}

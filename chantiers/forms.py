@@ -11,7 +11,8 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from inventory.models import Building, Client
-from .models import FIRE_RATINGS, Chantier, ChantierDocument, FirestopSystem, SystemDocument
+from .models import (FIRE_RATINGS, Chantier, ChantierDocument, FirestopSystem, Position, StandardText,
+                     SystemDocument, Zone)
 
 INPUT = 'w-full p-3 border border-slate-200 rounded-xl'
 # Documents acceptés : plans, cahiers des charges, photos, tableurs.
@@ -124,3 +125,42 @@ class SystemDocumentForm(forms.ModelForm):
         if upload.size > MAX_DOCUMENT_SIZE:
             raise forms.ValidationError(_("Fichier trop volumineux (50 Mo maximum)."))
         return upload
+
+
+class ZoneForm(forms.ModelForm):
+    class Meta:
+        model = Zone
+        fields = ['level', 'room', 'description']
+        widgets = {
+            'level': forms.TextInput(attrs={'class': INPUT}),
+            'room': forms.TextInput(attrs={'class': INPUT}),
+            'description': forms.Textarea(attrs={'class': INPUT, 'rows': 2}),
+        }
+
+
+class PositionForm(forms.ModelForm):
+    """Position : systèmes actifs (plus celui déjà choisi s'il a été archivé)."""
+    class Meta:
+        model = Position
+        fields = ['quantity', 'system', 'fire_rating', 'nature', 'remark']
+        widgets = {
+            'quantity': forms.NumberInput(attrs={'class': INPUT, 'min': 1}),
+            'system': forms.Select(attrs={'class': INPUT}),
+            'fire_rating': forms.Select(attrs={'class': INPUT}),
+            'nature': forms.Select(attrs={'class': INPUT}),
+            'remark': forms.Textarea(attrs={'class': INPUT, 'rows': 2}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        systems = FirestopSystem.objects.filter(is_active=True)
+        if self.instance.system_id:
+            systems = systems | FirestopSystem.objects.filter(pk=self.instance.system_id)
+        self.fields['system'].queryset = systems.distinct()
+
+
+class StandardTextForm(forms.ModelForm):
+    class Meta:
+        model = StandardText
+        fields = ['text']
+        widgets = {'text': forms.Textarea(attrs={'class': INPUT, 'rows': 2})}

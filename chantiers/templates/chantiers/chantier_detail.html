@@ -45,6 +45,9 @@
         <a href="?tab=overview" class="border-b-4 {% if tab == 'overview' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %} font-black text-sm pb-4 transition tracking-wider uppercase">
             <i class="las la-info-circle text-lg mr-2"></i>{% trans "Vue d'ensemble" %}
         </a>
+        <a href="?tab=releve" class="border-b-4 {% if tab == 'releve' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %} font-black text-sm pb-4 transition tracking-wider uppercase">
+            <i class="las la-clipboard-list text-lg mr-2"></i>{% trans "Relevé" %} ({{ zone_count }})
+        </a>
         <a href="?tab=documents" class="border-b-4 {% if tab == 'documents' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-600{% endif %} font-black text-sm pb-4 transition tracking-wider uppercase">
             <i class="las la-folder-open text-lg mr-2"></i>{% trans "Documents" %} ({{ documents|length }})
         </a>
@@ -99,6 +102,8 @@
         </div>
     </div>
     {% endif %}
+
+    {% if tab == 'releve' %}{% include "chantiers/_releve.html" %}{% endif %}
 
     {% if tab == 'documents' %}
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 space-y-6">
