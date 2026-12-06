@@ -96,6 +96,7 @@ INSTALLED_APPS = [
     'licensing.apps.LicensingConfig',
     'inventory.apps.InventoryConfig',
     'maintenance.apps.MaintenanceConfig',
+    'chantiers.apps.ChantiersConfig',
     'schedule',
     'technician',
     'api',

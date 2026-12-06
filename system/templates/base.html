@@ -86,6 +86,11 @@
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Interventions" %}</span>
                 </a>
 
+                <a href="{% url 'chantier_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'chantier' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
+                    <i class="las la-hard-hat text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
+                    <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Chantiers" %}</span>
+                </a>
+
                 <a href="{% url 'technician_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'technician' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                     <i class="las la-users-cog text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Techniciens" %}</span>

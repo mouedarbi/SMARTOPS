@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Chantiers" %} | SMARTOPS{% endblock %}
+{% block page_title %}{% trans "Chantiers" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Recherche, filtres, export du registre et création -->
+    <div class="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-4">
+        <form method="get" class="flex-grow flex flex-wrap gap-2">
+            <div class="relative flex-grow min-w-[14rem]">
+                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher (référence, chantier, client, lieu, ville)..." %}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <i class="las la-search absolute left-3 top-3.5 text-slate-400 text-lg"></i>
+            </div>
+            <select name="status" class="py-2.5 px-3 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="">{% trans "Tous les statuts" %}</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <label class="flex items-center gap-2 px-3 text-sm font-bold text-slate-600">
+                <input type="checkbox" name="bosec" value="1"{% if bosec %} checked{% endif %} class="w-4 h-4 rounded"> BOSEC
+            </label>
+            {% if q or status or bosec %}
+            <a href="{% url 'chantier_list' %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-500 font-bold p-2.5 rounded-xl text-sm flex items-center justify-center transition" title="{% trans "Réinitialiser les filtres" %}">
+                <i class="las la-times text-lg"></i>
+            </a>
+            {% endif %}
+            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">{% trans "Rechercher" %}</button>
+        </form>
+        <div class="flex gap-2">
+            <a href="?q={{ q|urlencode }}&status={{ status }}{% if bosec %}&bosec=1{% endif %}&export=csv" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition" title="{% trans "Registre des installations (CSV)" %}">
+                <i class="las la-file-csv text-base"></i> {% trans "Registre" %}
+            </a>
+            <a href="{% url 'chantier_create' %}" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-700 text-sm flex items-center gap-2 shadow-sm transition">
+                <i class="las la-plus text-base"></i> {% trans "Nouveau chantier" %}
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                    <th class="p-4 pl-8 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Référence" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Chantier" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Client" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Lieu" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Dates prévues" %}</th>
+                    <th class="p-4 pr-8 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Statut" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for chantier in page_obj %}
+                <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition">
+                    <td class="p-4 pl-8 font-black text-sm whitespace-nowrap">
+                        <a href="{% url 'chantier_detail' chantier.pk %}" class="text-blue-600 hover:underline">{{ chantier.reference }}</a>
+                        {% if chantier.bosec %}<span class="ml-1 px-2 py-0.5 bg-orange-50 text-orange-700 text-[10px] font-black rounded-full border border-orange-100">BOSEC</span>{% endif %}
+                    </td>
+                    <td class="p-4 font-bold text-slate-800">{{ chantier.name }}</td>
+                    <td class="p-4 text-sm text-slate-600">{{ chantier.client.name }}</td>
+                    <td class="p-4 text-sm text-slate-600">{{ chantier.building.name }}{% if chantier.building.city %}<span class="block text-xs text-slate-400">{{ chantier.building.city }}</span>{% endif %}</td>
+                    <td class="p-4 text-xs font-semibold text-slate-500 whitespace-nowrap">{{ chantier.planned_start|date:"d/m/Y"|default:"—" }} → {{ chantier.planned_end|date:"d/m/Y"|default:"—" }}</td>
+                    <td class="p-4 pr-8">{% include "chantiers/_status_badge.html" %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="p-12 text-center text-slate-400 font-bold italic">{% trans "Aucun chantier trouvé." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+        <span class="text-xs font-semibold text-slate-500">
+            {% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} sur {{ total }}{% endblocktrans %}
+        </span>
+        <div class="flex items-center gap-1">
+            {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&status={{ status }}{% if bosec %}&bosec=1{% endif %}" class="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg border border-slate-100 transition text-xs font-bold">{% trans "Précédent" %}</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&status={{ status }}{% if bosec %}&bosec=1{% endif %}" class="p-2 bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-lg border border-slate-100 transition text-xs font-bold">{% trans "Suivant" %}</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
