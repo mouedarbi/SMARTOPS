@@ -27,7 +27,8 @@ class SmartOpsTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['role'] = user.role
         return token
 from inventory.models import Client, Building, EquipmentType, EquipmentTypeField, Equipment
-from maintenance.models import Technician, MaintenanceTicket, InterventionPhoto
+from maintenance.models import (InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap,
+                                ticket_types)
 from maintenance.calendars import get_technician_calendar
 from maintenance.services import (
     NOT_STARTED, equipment_characteristics, equipment_history, find_schedule_conflict, schedule_conflict_message,
@@ -249,6 +250,13 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         # Lieu facultatif dans la requête : sans lui, le ticket prend celui de son équipement.
         extra_kwargs = {'building': {'required': False}}
 
+    def validate_type(self, value):
+        """Type d'intervention actif de la table des types (celui du ticket reste permis)."""
+        ticket_type = ticket_types().get(value)
+        if ticket_type is None or (not ticket_type.is_active and value != getattr(self.instance, 'type', None)):
+            raise serializers.ValidationError(_("Type d'intervention inconnu ou désactivé."))
+        return value
+
     def validate(self, attrs):
         """
         Refuse un technicien à la création (on l'assigne par une modification),
@@ -295,7 +303,7 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         if status in NOT_STARTED:
             conflict = find_schedule_conflict(current('technician'), start, end, exclude_pk=getattr(instance, 'pk', None))
             # Une urgence peut chevaucher le planning du technicien.
-            if conflict and current('type') != 'emergency':
+            if conflict and not ticket_type_allows_overlap(current('type')):
                 raise serializers.ValidationError({'planned_start': f"Conflit de planning : {schedule_conflict_message(conflict)}"})
         return attrs
 

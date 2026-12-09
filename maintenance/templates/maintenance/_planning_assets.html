@@ -3,7 +3,7 @@ Feuilles de style et scripts FullCalendar partagés par les plannings.
 Fichiers servis par le Core (FullCalendar 5.10.1, licence MIT, dans maintenance/static/maintenance/vendor/),
 et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réutilisable par les modules.
 {% endcomment %}
-{% load static %}
+{% load static ticket_types %}
 <link href='{% static "maintenance/vendor/fullcalendar-5.10.1/main.min.css" %}' rel='stylesheet' />
 <script src='{% static "maintenance/vendor/fullcalendar-5.10.1/main.min.js" %}'></script>
 <script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/fr.js" %}'></script>
@@ -70,9 +70,7 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
         --smo-text: #1e293b;
         --smo-lamp: #3b82f6;
     }
-    .smo-type-maintenance { --smo-band: #93c5fd; }
-    .smo-type-repair { --smo-band: #c4b5fd; }
-    .smo-type-emergency { --smo-band: #fca5a5; }
+    /* Couleur du bandeau par type d'intervention : voir {% ticket_type_styles %} plus bas (Paramètres). */
     .smo-status-pending { --smo-bg: #f8fafc; --smo-text: #64748b; --smo-lamp: #cbd5e1; }
     .smo-status-planned { --smo-bg: #ffffff; --smo-lamp: #3b82f6; }
     .smo-status-in_progress { --smo-bg: #dcfce7; --smo-lamp: #16a34a; }
@@ -210,3 +208,4 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     .smo-legend-swatch.is-status { background: var(--smo-bg); }
     .smo-legend-swatch.is-status .smo-lamp { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; }
 </style>
+{% ticket_type_styles %}

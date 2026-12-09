@@ -1,5 +1,5 @@
 {# Tableau d'interventions partagé par les sections de la liste (rows, show_reason, empty_text, sortable). #}
-{% load i18n %}
+{% load i18n ticket_types %}
     <div class="bg-white rounded-3xl shadow-sm border {% if show_reason %}border-orange-200{% else %}border-slate-100{% endif %} overflow-x-auto">
         <table class="w-full text-left border-collapse">
             <thead>
@@ -55,9 +55,7 @@
                         {% endif %}
                     </td>
                     <td class="px-6 py-4">
-                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest {% if ticket.type == 'emergency' %}bg-rose-50 text-rose-600 border border-rose-100{% elif ticket.type == 'repair' %}bg-amber-50 text-amber-600 border border-amber-100{% else %}bg-blue-50 text-blue-600 border border-blue-100{% endif %}">
-                            {{ ticket.get_type_display }}
-                        </span>
+                        {% ticket_type_badge ticket %}
                     </td>
                     <td class="px-6 py-4">
                         <div class="flex flex-col">

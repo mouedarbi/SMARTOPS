@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from datetime import timedelta, time
-from .models import MaintenanceTicket, Technician, InterventionPhoto
+from .models import InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap, ticket_types
 from .services import NOT_STARTED, find_schedule_conflict, schedule_conflict_message
 from .team import set_team
 
@@ -122,8 +122,13 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
         'reassign': {'technician', 'team', 'planned_date', 'start_time_slot', 'duration_seconds'},
     }
 
-    def __init__(self, *args, mode=None, **kwargs):
+    def __init__(self, *args, mode=None, ticket_types=None, **kwargs):
+        """
+        `ticket_types` : codes des types permis (ex. : ['works'] pour les travaux d'un chantier, écran d'un
+        module). Sans lui : les types actifs proposés dans l'écran Intervention, plus celui du ticket.
+        """
         super().__init__(*args, **kwargs)
+        self._set_type_choices(ticket_types)
         # Pas d'intervention sans consigne pour le technicien (aussi vérifié par le navigateur).
         self.fields['description'].required = True
         # Sans choix (anciens écrans, API) : intervention individuelle.
@@ -214,6 +219,22 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
             self.fields['building'].queryset = Building.objects.filter(
                 Q(is_active=True) | Q(pk=self.instance.building_id))
 
+    def _set_type_choices(self, codes):
+        """Liste des types d'intervention (table TicketType) ; types qui peuvent chevaucher le planning."""
+        types = list(ticket_types().values())
+        current = self.instance.type if self.instance.pk else None
+        if codes is not None:
+            chosen = [t for t in types if t.code in codes and t.is_active]
+        else:
+            chosen = [t for t in types if (t.is_active and t.selectable) or t.code == current]
+        chosen.sort(key=lambda t: (t.position, t.pk))
+        field = self.fields['type']
+        self.fields['type'] = forms.ChoiceField(
+            choices=[(t.code, t.label) for t in chosen], label=field.label, widget=field.widget,
+            initial=current or (chosen[0].code if chosen else None))
+        # Pour le planning de l'écran (créneau orange au lieu de rouge).
+        self.overlap_types = [t.code for t in types if t.allows_overlap]
+
     def clean(self):
         """
         Calcule le début et la fin prévus (heure locale) et refuse un conflit de
@@ -260,7 +281,7 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
     def _check_conflict(self, technician, start, end, ticket_type):
         """Refuse un conflit de planning du technicien ; une urgence passe avec un avertissement."""
         conflict = find_schedule_conflict(technician, start, end, exclude_pk=self.instance.pk)
-        if conflict and ticket_type == 'emergency':
+        if conflict and ticket_type_allows_overlap(ticket_type):
             warning = _(
                 "Urgence placée en chevauchement : %(conflict)s Les créneaux prévus ne bougent pas ; "
                 "le décalage réel se lira dans les heures réelles."

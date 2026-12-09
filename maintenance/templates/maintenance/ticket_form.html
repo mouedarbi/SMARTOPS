@@ -225,7 +225,7 @@
         {% if technician_editable %}
         <!-- Dispatching : planning du technicien choisi, avec le créneau du ticket -->
         <div id="dispatch-planning-section" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100" hidden
-             data-events-url="{% url 'api_events' %}" data-ticket-id="{{ ticket.pk }}" data-ticket-type="{{ ticket.type }}"{% if mode == 'reassign' %} data-focus-technician{% endif %}
+             data-events-url="{% url 'api_events' %}" data-ticket-id="{{ ticket.pk }}" data-ticket-type="{{ ticket.type }}" data-overlap-types="{{ form.overlap_types|join:',' }}"{% if mode == 'reassign' %} data-focus-technician{% endif %}
              data-label-free="{% trans 'Créneau libre chez ce technicien.' %}"
              data-label-conflict="{% trans 'Ce créneau chevauche une autre intervention de ce technicien.' %}"
              data-label-overlap="{% trans 'Chevauchement autorisé pour une urgence : les deux interventions s’affichent côte à côte.' %}"
@@ -422,7 +422,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Une urgence peut chevaucher le planning : orange au lieu de rouge.
         const typeSelect = document.getElementById('id_type');
         const ticketType = typeSelect && !typeSelect.disabled ? typeSelect.value : section.dataset.ticketType;
-        const overlapAllowed = conflict && ticketType === 'emergency';
+        const overlapAllowed = conflict && (section.dataset.overlapTypes || '').split(',').includes(ticketType);
         calendar.addEvent({
             id: 'ticket-slot', start: slot.start, end: slot.end, display: 'background',
             backgroundColor: overlapAllowed ? '#f59e0b' : (conflict ? '#f43f5e' : '#10b981'),
@@ -464,7 +464,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function ticketOverlapAllowed() {
         const typeSelect = document.getElementById('id_type');
         const ticketType = typeSelect && !typeSelect.disabled ? typeSelect.value : section.dataset.ticketType;
-        return ticketType === 'emergency';
+        return (section.dataset.overlapTypes || '').split(',').includes(ticketType);
     }
     function showTeamPlanning() {
         if (!teamSection) return;

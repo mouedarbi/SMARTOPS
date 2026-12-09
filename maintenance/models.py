@@ -8,6 +8,9 @@ Description : Gestion des interventions techniques, des techniciens et
               synchronisation avec django-scheduler.
 """
 
+import time
+
+from django.core.validators import RegexValidator
 from django.db import models
 from django.conf import settings
 from schedule.models import Event, Calendar, EventRelation
@@ -18,7 +21,7 @@ from datetime import timedelta
 from django.utils import timezone
 
 from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import get_language, gettext_lazy as _
 
 from .calendars import (
     ASSIGNMENT, OWNER, TICKET, assignment_events, get_global_calendar, get_technician_calendar, member_event_bounds,
@@ -57,6 +60,84 @@ DELETABLE_STATUSES = NOT_STARTED + ('canceled',)
 OPEN_ASSIGNED_STATUSES = ('planned', 'in_progress')
 
 
+HEX_COLOR = RegexValidator(r'^#[0-9a-fA-F]{6}$', _("Couleur au format #RRGGBB."))
+
+
+class TicketType(models.Model):
+    """
+    Type d'intervention (maintenance préventive, dépannage, urgence, travaux d'un chantier…), géré dans les
+    Paramètres. Le ticket garde le code du type (MaintenanceTicket.type) ; les modules créent les leurs par
+    maintenance.interne.type_intervention(). Un type utilisé ou créé par un module ne se supprime pas.
+    """
+    code = models.SlugField(max_length=50, unique=True, verbose_name=_("Code"),
+                            help_text=_("Identifiant stable, gardé par les tickets (ex. : repair)."))
+    label_fr = models.CharField(max_length=100, verbose_name=_("Libellé (FR)"))
+    label_nl = models.CharField(max_length=100, blank=True, verbose_name=_("Libellé (NL)"))
+    label_en = models.CharField(max_length=100, blank=True, verbose_name=_("Libellé (EN)"))
+    color = models.CharField(max_length=7, default='#93c5fd', validators=[HEX_COLOR], verbose_name=_("Couleur"),
+                             help_text=_("Bandeau des tuiles dans les plannings."))
+    selectable = models.BooleanField(default=True, verbose_name=_("Proposé dans l'écran Intervention"),
+                                     help_text=_("Sinon, seul le module qui l'utilise crée ce type de ticket."))
+    allows_overlap = models.BooleanField(default=False, verbose_name=_("Peut chevaucher le planning"),
+                                         help_text=_("Comme une urgence : placé même sur un créneau occupé, "
+                                                     "avec un avertissement."))
+    module = models.CharField(max_length=100, blank=True, editable=False, verbose_name=_("Créé par le module"))
+    is_active = models.BooleanField(default=True, verbose_name=_("Actif"))
+    position = models.PositiveIntegerField(default=0, verbose_name=_("Ordre"))
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = _("Type d'intervention")
+        verbose_name_plural = _("Types d'intervention")
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def label(self):
+        """Libellé dans la langue de l'utilisateur, en français à défaut."""
+        language = (get_language() or 'fr')[:2]
+        return getattr(self, f'label_{language}', '') or self.label_fr
+
+    @property
+    def is_used(self):
+        return MaintenanceTicket.objects.filter(type=self.code).exists()
+
+    @property
+    def is_deletable(self):
+        return not self.module and not self.is_used
+
+
+# Types lus très souvent (libellé et couleur de chaque ticket) : gardés en mémoire quelques secondes par
+# processus, vidés à chaque enregistrement dans ce processus.
+_TYPES_CACHE = {'at': 0.0, 'types': None}
+TYPES_CACHE_SECONDS = 30
+
+
+def ticket_types():
+    """Tous les types d'intervention (actifs ou non), par code."""
+    now = time.monotonic()
+    if _TYPES_CACHE['types'] is None or now - _TYPES_CACHE['at'] > TYPES_CACHE_SECONDS:
+        _TYPES_CACHE['types'] = {t.code: t for t in TicketType.objects.all()}
+        _TYPES_CACHE['at'] = now
+    return _TYPES_CACHE['types']
+
+
+def clear_ticket_types_cache(*args, **kwargs):
+    _TYPES_CACHE['types'] = None
+
+
+def ticket_type_allows_overlap(code):
+    """Vrai si ce type peut chevaucher le planning d'un technicien (ex. : urgence)."""
+    ticket_type = ticket_types().get(code)
+    return bool(ticket_type and ticket_type.allows_overlap)
+
+
+post_save.connect(clear_ticket_types_cache, sender=TicketType, dispatch_uid='ticket_types_cache_save')
+post_delete.connect(clear_ticket_types_cache, sender=TicketType, dispatch_uid='ticket_types_cache_delete')
+
+
 class MaintenanceTicket(models.Model):
     """
     Ticket d'intervention lié à un équipement et un technicien.
@@ -69,12 +150,6 @@ class MaintenanceTicket(models.Model):
         ("to_reschedule", _("À replanifier")),
         ("done", _("Terminé")),
         ("canceled", _("Annulé")),
-    ]
-
-    TYPE_CHOICES = [
-        ("maintenance", _("Maintenance Préventive")),
-        ("repair", _("Dépannage / Réparation")),
-        ("emergency", _("Urgence")),
     ]
 
     KIND_CHOICES = [
@@ -90,7 +165,8 @@ class MaintenanceTicket(models.Model):
     # chacun avec sa session ; le champ technician reste vide.
     kind = models.CharField(max_length=20, choices=KIND_CHOICES, default="individual", verbose_name=_("Type de ticket"))
     technician = models.ForeignKey(Technician, null=True, blank=True, on_delete=models.PROTECT, related_name="tickets", verbose_name=_("Technicien"))
-    type = models.CharField(max_length=50, choices=TYPE_CHOICES, default="maintenance", verbose_name=_("Type d'intervention"))
+    # Code d'un type d'intervention (TicketType, géré dans les Paramètres).
+    type = models.CharField(max_length=50, default="maintenance", verbose_name=_("Type d'intervention"))
 
     # Planification
     planned_start = models.DateTimeField(verbose_name=_("Début prévu"))
@@ -113,6 +189,16 @@ class MaintenanceTicket(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Date de création"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Date de mise à jour"))
+
+    def get_type_display(self):
+        """Libellé du type d'intervention (table des types), le code à défaut."""
+        ticket_type = ticket_types().get(self.type)
+        return ticket_type.label if ticket_type else self.type
+
+    @property
+    def type_color(self):
+        ticket_type = ticket_types().get(self.type)
+        return ticket_type.color if ticket_type else '#94a3b8'
 
     def clean(self):
         """Vérifie que les fins prévue et réelle suivent les débuts correspondants."""

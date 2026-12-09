@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n ticket_types %}
 {% comment %}
 Légende des tuiles du planning : bandeau = type d'intervention, fond et lampe = statut.
 À gauche du planning sur grand écran (conteneur .smo-planning-layout), au-dessus sinon.
@@ -6,9 +6,9 @@ Légende des tuiles du planning : bandeau = type d'intervention, fond et lampe =
 <div class="smo-legend">
     <div class="smo-legend-group">
         <span class="smo-legend-title">{% trans "Type" %}</span>
-        <span class="smo-legend-item smo-tile smo-type-maintenance"><span class="smo-legend-swatch is-band"></span>{% trans "Maintenance préventive" %}</span>
-        <span class="smo-legend-item smo-tile smo-type-repair"><span class="smo-legend-swatch is-band"></span>{% trans "Dépannage / Réparation" %}</span>
-        <span class="smo-legend-item smo-tile smo-type-emergency"><span class="smo-legend-swatch is-band"></span>{% trans "Urgence" %}</span>
+        {% active_ticket_types as types %}{% for type in types %}
+        <span class="smo-legend-item smo-tile smo-type-{{ type.code }}"><span class="smo-legend-swatch is-band"></span>{{ type.label }}</span>
+        {% endfor %}
     </div>
     <div class="smo-legend-group">
         <span class="smo-legend-title">{% trans "Statut" %}</span>
