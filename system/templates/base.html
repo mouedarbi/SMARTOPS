@@ -218,6 +218,8 @@
                     <h2 class="text-lg font-bold text-slate-800 truncate">{% block page_title %}{% trans "Tableau de Bord" %}{% endblock %}</h2>
                 </div>
 
+                <div class="flex items-center gap-1 sm:gap-2">
+                {% if user.is_authenticated %}{% include "notifications/_bell.html" %}{% endif %}
                 <!-- Utilisateur connecté : avatar + menu (profil, déconnexion) -->
                 <div class="relative no-print">
                     <button type="button" id="user-menu-toggle" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu"
@@ -244,6 +246,7 @@
                             </button>
                         </form>
                     </div>
+                </div>
                 </div>
             </header>
 

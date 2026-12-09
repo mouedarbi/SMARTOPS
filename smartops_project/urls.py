@@ -24,6 +24,7 @@ urlpatterns = [
     path('licensing/', include('licensing.urls')),
     path('inventory/', include('inventory.urls')),
     path('technician/', include('technician.urls')),
+    path('notifications/', include('notifications.urls')),
     # REST API v0.2.0
     path('api/v1/', include('api.urls')),
     # SEO — application privée, indexation interdite

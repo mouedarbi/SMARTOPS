@@ -3480,6 +3480,50 @@ msgstr "Recentere"
 msgid "Plus anciennes"
 msgstr "Oudere"
 
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Plus"
+msgstr "Meer"
+
+#: notifications/apps.py notifications/templates/notifications/_bell.html
+msgid "Notifications"
+msgstr "Meldingen"
+
+#: notifications/models.py
+msgid "Notification"
+msgstr "Melding"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Tout marquer comme lu"
+msgstr "Alles als gelezen markeren"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Aucune notification."
+msgstr "Geen meldingen."
+
+#, python-format
+msgid "Nouvelle intervention #%(id)s"
+msgstr "Nieuwe interventie #%(id)s"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Son"
+msgstr "Geluid"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Afficher aussi hors de l'onglet"
+msgstr "Ook buiten het tabblad tonen"
+
+#: notifications/models.py
+msgid "Genre, ex. : commentaire."
+msgstr "Soort, bv. opmerking."
+
+#: notifications/models.py
+msgid "Module qui l'a créée (vide : Core)."
+msgstr "Module die ze aanmaakte (leeg: Core)."
+
+#: notifications/models.py
+msgid "Lien"
+msgstr "Link"
+
 #: technician/templates/technician/history.html:40
 msgid "Aucune intervention dans l'historique"
 msgstr "Geen interventies in de geschiedenis"

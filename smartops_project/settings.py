@@ -97,6 +97,7 @@ INSTALLED_APPS = [
     'plugins_system',
     'inventory.apps.InventoryConfig',
     'maintenance.apps.MaintenanceConfig',
+    'notifications.apps.NotificationsConfig',
     'schedule',
     'technician',
     'api',

@@ -28,9 +28,12 @@
                 </div>
             </div>
             
-            <button onclick="toggleMenu()" class="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-colors">
-                <i class="fas fa-bars text-lg"></i>
-            </button>
+            <div class="flex items-center gap-1">
+                {% if user.is_authenticated %}{% include "notifications/_bell.html" %}{% endif %}
+                <button onclick="toggleMenu()" class="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-colors">
+                    <i class="fas fa-bars text-lg"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Dynamic Date/Time Bar -->

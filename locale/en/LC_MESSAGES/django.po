@@ -3461,6 +3461,50 @@ msgstr "Newer"
 msgid "Plus anciennes"
 msgstr "Older"
 
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Plus"
+msgstr "More"
+
+#: notifications/apps.py notifications/templates/notifications/_bell.html
+msgid "Notifications"
+msgstr "Notifications"
+
+#: notifications/models.py
+msgid "Notification"
+msgstr "Notification"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Tout marquer comme lu"
+msgstr "Mark all as read"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Aucune notification."
+msgstr "No notifications."
+
+#, python-format
+msgid "Nouvelle intervention #%(id)s"
+msgstr "New intervention #%(id)s"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Son"
+msgstr "Sound"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Afficher aussi hors de l'onglet"
+msgstr "Also show outside the tab"
+
+#: notifications/models.py
+msgid "Genre, ex. : commentaire."
+msgstr "Kind, e.g. comment."
+
+#: notifications/models.py
+msgid "Module qui l'a créée (vide : Core)."
+msgstr "Module that created it (empty: Core)."
+
+#: notifications/models.py
+msgid "Lien"
+msgstr "Link"
+
 #: technician/templates/technician/history.html:40
 msgid "Aucune intervention dans l'historique"
 msgstr "No work orders in the history"

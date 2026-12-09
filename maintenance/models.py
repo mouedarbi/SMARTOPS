@@ -455,6 +455,7 @@ def sync_technician_copies(ticket, fields=None):
     wanted = {get_technician_calendar(technician).pk: bounds for technician, bounds in technician_copy_bounds(ticket).items()}
     copies.exclude(calendar_id__in=wanted).delete()
     existing = {copy.calendar_id: copy for copy in copies.filter(calendar_id__in=wanted)}
+    newly_assigned = []
     for calendar_id, (start, end) in wanted.items():
         copy = existing.get(calendar_id)
         if copy:
@@ -462,6 +463,28 @@ def sync_technician_copies(ticket, fields=None):
         else:
             copy = Event.objects.create(start=start, end=end, calendar_id=calendar_id, **fields)
             EventRelation.objects.create_relation(copy, ticket, ASSIGNMENT)
+            newly_assigned.append(calendar_id)
+    if newly_assigned and ticket.status in ('planned', 'in_progress'):
+        technicians = [t for t in technician_copy_bounds(ticket) if get_technician_calendar(t).pk in newly_assigned]
+        from django.db import transaction
+        transaction.on_commit(lambda: notify_assignment(ticket, technicians))
+
+
+def notify_assignment(ticket, technicians):
+    """Cloche du technicien : une intervention vient de lui être assignée (dans sa langue, lien vers sa fiche)."""
+    from django.urls import reverse
+    from django.utils import translation
+    from notifications.interne import notifier
+    url = reverse('technician_ticket_detail', args=[ticket.pk])
+    place = ticket.building.name if ticket.building_id else ''
+    when = timezone.localtime(ticket.planned_start).strftime('%d/%m %H:%M') if ticket.planned_start else ''
+    for technician in technicians:
+        if not technician.user_id:
+            continue
+        with translation.override(technician.user.language or 'fr'):
+            notifier([technician.user_id], str(_("Nouvelle intervention #%(id)s") % {'id': ticket.pk}),
+                     body=' · '.join(part for part in (when, place, ticket.subject) if part),
+                     url=url, kind='assignment', module='')
 
 
 def ticket_event_fields(ticket):
