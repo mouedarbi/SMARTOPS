@@ -115,6 +115,21 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         response = self.client.get(reverse('technician_ticket_detail', args=[self.ticket.pk]))
         self.assertContains(response, 'module-technician_ticket')
 
+    def test_ticket_panels_go_to_their_zone(self):
+        """Fiche d'intervention : encarts ('side') dans l'en-tête, bloc 'main' (travail à faire) avant les onglets."""
+        class ZoneModule:
+            @hookimpl
+            def register_detail_panels(self, target, obj, request):
+                return [{'title': 'Bloc travail', 'zone': 'main', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'zone-main'}},
+                        {'title': 'Bloc contexte', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'zone-side'}}]
+        self.register_module(ZoneModule(), 'fake_module')
+        html = self.client.get(reverse('ticket_detail', args=[self.ticket.pk])).content.decode()
+        self.assertEqual((html.count('zone-main'), html.count('zone-side')), (1, 1))
+        self.assertLess(html.index('zone-side'), html.index('zone-main'))
+        self.assertLess(html.index('zone-main'), html.index('id="ticket-tabs-box"'))
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')

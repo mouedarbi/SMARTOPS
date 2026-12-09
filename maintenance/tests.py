@@ -312,10 +312,9 @@ class InterventionPhotoTestCase(TestCase):
         http = HttpClient()
         http.login(username='mgr_photo', password='Password123!')
         response = http.get(reverse('ticket_detail', kwargs={'pk': self.ticket.id}))
-        self.assertContains(response, f'href="{reverse("equipment_detail", args=[self.equipment.pk])}"', count=2)
+        self.assertContains(response, f'href="{reverse("equipment_detail", args=[self.equipment.pk])}"', count=1)
         self.assertContains(response, f'href="{reverse("building_detail", args=[self.building.pk])}"')
         self.assertContains(response, f'href="{reverse("client_detail", args=[self.client_obj.pk])}"')
-        self.assertContains(response, "Voir la fiche de l'équipement")
 
     def test_export_pdf_button_prints_and_layout_has_print_stylesheet(self):
         """Le bouton « Exporter PDF » déclenche l'impression ; la mise en page masque menu et en-tête (issue #5)."""
@@ -463,9 +462,9 @@ class TicketListSectionsTestCase(TestCase):
         manager = CustomUser.objects.get(username='chef')
         ticket = MaintenanceTicket.objects.filter(status='to_reschedule').first()
         expected = {
-            'fr': ('Détails de la Planification', "Chronologie de l'intervention", 'Ticket créé', 'Ticket de suite'),
-            'nl': ('Planningsgegevens', 'Tijdlijn van de interventie', 'Ticket aangemaakt', 'Vervolgticket'),
-            'en': ('Scheduling details', 'Work order timeline', 'Ticket created', 'Follow-up ticket'),
+            'fr': ('Durée planifiée', 'Consignes & Description', 'Historique', 'Ticket créé', 'Ticket de suite'),
+            'nl': ('Geplande duur', 'Instructies & beschrijving', 'Geschiedenis', 'Ticket aangemaakt', 'Vervolgticket'),
+            'en': ('Planned duration', 'Instructions & description', 'History', 'Ticket created', 'Follow-up ticket'),
         }
         for language, texts in expected.items():
             manager.language = language

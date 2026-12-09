@@ -1,0 +1,8 @@
+{% comment %}Bloc d'un module sur une fiche à cartes (fiche d'intervention).{% endcomment %}
+<section class="bg-white rounded-2xl border border-slate-200 shadow-sm smo-module-panel">
+    <header class="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
+        <i class="las {{ panel.icon|default:'la-puzzle-piece' }} text-lg text-slate-400"></i>
+        <h3 class="text-sm font-bold text-slate-800">{{ panel.title }}</h3>
+    </header>
+    <div class="p-5">{{ body }}</div>
+</section>

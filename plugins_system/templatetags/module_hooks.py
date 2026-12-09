@@ -20,14 +20,28 @@ logger = logging.getLogger(__name__)
 register = template.Library()
 
 # Appli web technicien : cartes au style de l'appli ; ailleurs : cartes de la gestion.
-PANEL_WRAPPERS = {'technician_ticket': 'plugins_system/_panel_technician.html'}
+PANEL_WRAPPERS = {'technician_ticket': 'plugins_system/_panel_technician.html',
+                  'ticket': 'plugins_system/_panel_card.html',
+                  ('ticket', 'side'): 'plugins_system/_panel_inline.html',
+                  ('ticket', 'context'): 'plugins_system/_panel_context.html',
+                  # Vue d'ensemble d'un chantier : indicateurs (bandeau), travail (colonne large), contexte.
+                  ('chantier', 'kpi'): 'plugins_system/_panel_bare.html',
+                  ('chantier', 'main'): 'plugins_system/_panel_card.html',
+                  ('chantier', 'side'): 'plugins_system/_panel_card.html'}
 
 
 @register.simple_tag(takes_context=True)
-def module_panels(context, target, obj):
-    """Blocs des modules actifs pour la fiche `target` de `obj`, triés par `order`."""
+def module_panels(context, target, obj, zone=None):
+    """
+    Blocs des modules actifs pour la fiche `target` de `obj`, triés par `order`. Une fiche peut passer
+    `zone` : 'main' (le travail à faire, pleine largeur), 'side' (encart compact) 'context' (un élément de la
+    ligne de contexte de l'en-tête) ou 'kpi' (un indicateur du bandeau d'un chantier) ; un bloc choisit sa zone par sa clé
+    `zone` (par défaut 'side'). Sans `zone`, tous les blocs.
+    """
     request = context.get('request')
     panels = collect('register_detail_panels', target=target, obj=obj, request=request)
+    if zone:
+        panels = [p for p in panels if p.get('zone', 'side') == zone]
     html = []
     for panel in sorted(panels, key=lambda p: p.get('order', 100)):
         try:
@@ -35,7 +49,8 @@ def module_panels(context, target, obj):
         except Exception:
             logger.exception("Bloc de module illisible (%s), ignoré.", panel.get('template'))
             continue
-        html.append(render_to_string(PANEL_WRAPPERS.get(target, 'plugins_system/_panel.html'),
+        wrapper = PANEL_WRAPPERS.get((target, zone)) or PANEL_WRAPPERS.get(target, 'plugins_system/_panel.html')
+        html.append(render_to_string(wrapper,
                                      {'panel': panel, 'body': body}, request=request))
     return mark_safe(''.join(html))
 

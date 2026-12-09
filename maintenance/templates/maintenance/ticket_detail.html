@@ -1,416 +1,299 @@
 {% extends "base.html" %}
 {% load ticket_links i18n module_hooks %}
+{% comment %}
+Fiche d'intervention (gestion) : en-tête qui dit qui, où, quand, quoi (liens, encarts compacts des modules :
+chantier, visite…), avancement ; puis le travail en pleine largeur (consignes, blocs « main » des modules : postes et
+points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Aucune colonne latérale.
+{% endcomment %}
 
 {% block title %}{% trans "Intervention" %} #{{ ticket.id }} | SMARTOPS{% endblock %}
 {% block page_title %}{% trans "Intervention" %} #{{ ticket.id }}{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto">
-    
-    <!-- Header / Actions -->
-    <div class="mb-8 flex justify-between items-center">
-        <div class="flex items-center gap-4">
-            <a href="{% url 'ticket_list' %}" class="no-print h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
-                <i class="las la-arrow-left text-xl"></i>
-            </a>
-            <div>
-                <p class="text-slate-500 font-medium italic">{{ ticket.get_type_display }} - {{ ticket.get_status_display }}</p>
-            </div>
-        </div>
-        
-        <div class="no-print flex gap-3">
-            {% if request.user.is_superuser and ticket.is_deletable %}
-            <form method="post" action="{% url 'ticket_delete' ticket.id %}"
-                  onsubmit="return confirm('{% filter escapejs %}{% trans "Êtes-vous sûr de vouloir supprimer définitivement cette intervention ? Cette action est irréversible." %}{% endfilter %}')">
-                {% csrf_token %}
-                <button type="submit" class="px-6 py-3 bg-rose-50 text-rose-600 font-bold rounded-2xl border border-rose-100 hover:bg-rose-100 transition flex items-center gap-2">
-                    <i class="las la-trash-alt text-xl"></i>
-                    {% trans "Supprimer" %}
-                </button>
-            </form>
-            {% endif %}
-            
-            {% if ticket.status == 'pending' or ticket.status == 'planned' %}
-            <a href="{% url 'ticket_update' ticket.id %}" class="px-6 py-3 bg-white text-slate-700 font-bold rounded-2xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
-                <i class="las la-edit text-xl"></i>
-                {% if ticket.status == 'planned' %}{% trans "Modifier la description" %}{% else %}{% trans "Modifier la planification" %}{% endif %}
-            </a>
-            {% endif %}
-            {% if ticket.status == 'pending' or ticket.status == 'planned' %}
-            <a href="{% url 'ticket_cancel' ticket.id %}" class="px-6 py-3 bg-rose-50 text-rose-600 font-bold rounded-2xl border border-rose-100 hover:bg-rose-100 transition flex items-center gap-2">
-                <i class="las la-ban text-xl"></i>
-                {% trans "Annuler le ticket" %}
-            </a>
-            {% endif %}
-            {% if ticket.status == 'planned' %}
-            <a href="{% url 'ticket_reassign' ticket.id %}" class="px-6 py-3 bg-amber-50 text-amber-700 font-bold rounded-2xl border border-amber-200 hover:bg-amber-100 transition flex items-center gap-2">
-                <i class="las la-user-edit text-xl"></i>
-                {% trans "Réassigner" %}
-            </a>
-            {% endif %}
-            <button type="button" onclick="window.print()" title="{% trans "Ouvre la boîte d'impression : choisissez « Enregistrer au format PDF »" %}" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl shadow-lg hover:bg-black transition flex items-center gap-2">
-                <i class="las la-print text-xl"></i>
-                {% trans "Exporter PDF" %}
-            </button>
-        </div>
-    </div>
+<div class="max-w-7xl mx-auto space-y-6">
 
-    <!-- Bandeau terrain : en cours (bleu), clôturée (vert) ou clôturée à replanifier (orange) -->
-    {% if ticket.effective_start or ticket.effective_end %}
-    {% if ticket.status == 'to_reschedule' %}
-    <div class="mb-8 p-6 bg-orange-50 border border-orange-200 rounded-[32px] flex flex-wrap items-center justify-between gap-4 text-orange-700">
-    {% elif ticket.status == 'in_progress' %}
-    <div class="mb-8 p-6 bg-blue-50 border border-blue-100 rounded-[32px] flex flex-wrap items-center justify-between gap-4 text-blue-700">
-    {% else %}
-    <div class="mb-8 p-6 bg-emerald-50 border border-emerald-100 rounded-[32px] flex flex-wrap items-center justify-between gap-4 text-emerald-700">
-    {% endif %}
-        <div class="flex items-center gap-6">
-            <div class="h-14 w-14 bg-white/70 rounded-2xl flex items-center justify-center text-2xl">
-                <i class="las {% if ticket.status == 'to_reschedule' %}la-redo-alt{% elif ticket.status == 'in_progress' %}la-clock{% else %}la-check-circle{% endif %}"></i>
-            </div>
-            <div class="grid grid-cols-2 gap-8">
-                <div>
-                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60 block mb-1">{% trans "Début Réel (Terrain)" %}</span>
-                    <span class="text-xl font-black">{{ ticket.effective_start|date:"H:i"|default:"--" }}</span>
-                    <span class="text-[10px] block opacity-60">{{ ticket.effective_start|date:"d/m/Y" }}</span>
-                </div>
-                <div>
-                    <span class="text-[10px] font-black uppercase tracking-widest opacity-60 block mb-1">{% trans "Fin Réelle (Terrain)" %}</span>
-                    <span class="text-xl font-black">{% if ticket.effective_end %}{{ ticket.effective_end|date:"H:i" }}{% else %}{% trans "En cours..." %}{% endif %}</span>
-                    <span class="text-[10px] block opacity-60">{{ ticket.effective_end|date:"d/m/Y" }}</span>
-                </div>
-            </div>
-        </div>
-        <div class="text-right space-y-2">
-            <span class="inline-block px-4 py-2 bg-white/70 rounded-full text-xs font-black uppercase tracking-widest">
-                {% if ticket.status == 'to_reschedule' %}{% trans "Clôturée : travail non effectué, à replanifier" %}{% elif ticket.status == 'in_progress' %}{% trans "Travail en cours" %}{% else %}{% trans "Intervention Clôturée" %}{% endif %}
-            </span>
-            {% if follow_up %}
-            <a href="{% url 'ticket_detail' follow_up.pk %}" class="block text-sm font-bold underline">{% trans "Ticket de suite" %} #{{ follow_up.pk }} ({{ follow_up.get_status_display }})</a>
-            {% endif %}
-        </div>
-    </div>
-    {% endif %}
-
-    <!-- Main Content Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Sidebar : Informations Client & Équipement -->
-        <div class="lg:col-span-1 space-y-6">
-            <!-- Client & Lieu -->
-            <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-                <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                    <i class="las la-building text-lg"></i> {% trans "Informations Client & Lieu" %}
-                </h4>
-                <div class="space-y-4">
-                    <div>
-                        <span class="text-[10px] font-black text-blue-600 uppercase block mb-1">{% trans "Client" %}</span>
-                        <a href="{% url 'client_detail' ticket.building.client.pk %}" class="font-bold text-slate-800 text-lg hover:text-blue-600 hover:underline">{{ ticket.building.client.name }}</a>
+    <!-- ============ En-tête ============ -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div class="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+            <div class="flex items-start gap-4 min-w-0">
+                <a href="{% url 'ticket_list' %}" title="{% trans "Retour" %}" class="no-print shrink-0 h-10 w-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-200 transition">
+                    <i class="las la-arrow-left text-lg"></i>
+                </a>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="text-sm font-black text-slate-400">#{{ ticket.id }}</span>
+                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-800 border" style="background-color: {{ ticket.type_color }}33; border-color: {{ ticket.type_color }};">{{ ticket.get_type_display }}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
+                            {% if ticket.status == 'done' %}bg-emerald-100 text-emerald-700
+                            {% elif ticket.status == 'in_progress' %}bg-blue-100 text-blue-700
+                            {% elif ticket.status == 'planned' %}bg-indigo-50 text-indigo-700
+                            {% elif ticket.status == 'to_reschedule' %}bg-orange-100 text-orange-700
+                            {% elif ticket.status == 'canceled' %}bg-rose-100 text-rose-700
+                            {% else %}bg-slate-100 text-slate-600{% endif %}">{{ ticket.get_status_display }}</span>
+                        {% if ticket.is_team %}<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600"><i class="las la-users"></i> {% trans "Intervention d'équipe" %}</span>{% endif %}
                     </div>
-                    <div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Lieu" %}</span>
-                        <a href="{% url 'building_detail' ticket.building.pk %}" class="font-bold text-slate-700 hover:text-blue-600 hover:underline">{{ ticket.building.name }}</a>
-                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">{{ ticket.building.address }}</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Équipement (facultatif : une intervention peut porter sur le lieu seul) -->
-            {% if ticket.equipment_id %}
-            <div class="bg-white p-8 rounded-[32px] shadow-sm border border-slate-100">
-                <h4 class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                    <i class="las la-tools text-lg"></i> {% trans "Détails Équipement" %}
-                </h4>
-                <div class="space-y-4">
-                    <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                        <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Modèle / Nom" %}</span>
-                        <a href="{% url 'equipment_detail' ticket.equipment.pk %}" class="font-black text-slate-800 hover:text-blue-600 hover:underline">{{ ticket.equipment.name }}</a>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">S/N</span>
-                            <p class="text-sm font-bold text-slate-700">{{ ticket.equipment.serial_number }}</p>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Type" %}</span>
-                            <p class="text-sm font-bold text-slate-700">{{ ticket.equipment.equipment_type.name }}</p>
-                        </div>
-                    </div>
-                    <a href="{% url 'equipment_detail' ticket.equipment.pk %}" class="flex items-center justify-center gap-2 w-full bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-4 rounded-xl text-xs transition">
-                        <i class="las la-history text-base"></i> {% trans "Voir la fiche de l'équipement" %}
-                    </a>
-                </div>
-            </div>
-            {% endif %}
-            <!-- Blocs des modules premium -->
-            {% module_panels 'ticket' ticket %}
-        </div>
-
-
-        <!-- Main Panel : Intervention & Tabs -->
-        <div class="lg:col-span-2 space-y-6">
-            <!-- Tabs Header -->
-            <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-flex flex-wrap gap-1" id="ticket-tabs">
-                <button type="button" data-tab="intervention"
-                        class="ticket-tab px-6 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition bg-slate-900 text-white">
-                    {% trans "Intervention" %}
-                </button>
-                <button type="button" data-tab="rapport"
-                        class="ticket-tab px-6 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition text-slate-400 hover:bg-slate-50">
-                    {% trans "Rapport" %}
-                </button>
-                <button type="button" data-tab="photos"
-                        class="ticket-tab px-6 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition text-slate-400 hover:bg-slate-50">
-                    {% trans "Photos" %}
-                </button>
-                <button type="button" data-tab="historique"
-                        class="ticket-tab px-6 py-2 text-xs font-black uppercase tracking-widest rounded-xl transition text-slate-400 hover:bg-slate-50">
-                    {% trans "Historique" %}
-                </button>
-            </div>
-
-            <!-- ======================= ONGLET : INTERVENTION ======================= -->
-            <div class="ticket-panel" data-panel="intervention">
-                <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="p-8 border-b border-slate-50">
-                        <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2">
-                            <i class="las la-info-circle text-lg"></i> {% trans "Détails de la Planification" %}
-                        </h4>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div class="space-y-6">
-                                {% if ticket.is_team %}
-                                <div>
-                                    <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Intervention d'équipe" %}</span>
-                                    <p class="font-bold text-slate-800">{% blocktrans count counter=team_members|length %}{{ counter }} technicien{% plural %}{{ counter }} techniciens{% endblocktrans %}</p>
-                                </div>
-                                {% else %}
-                                <div>
-                                    <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Technicien assigné" %}</span>
-                                    <div class="flex items-center gap-3">
-                                        <div class="h-10 w-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-black">
-                                            {{ ticket.technician.user.username|slice:":1"|upper }}
-                                        </div>
-                                        {% if ticket.technician %}
-                                        {# Fiche du technicien, ouverte sur son planning #}
-                                        <a href="{% url 'technician_detail' ticket.technician.pk %}" class="font-bold text-slate-800 hover:text-blue-600 hover:underline">{{ ticket.technician }}</a>
-                                        {% else %}
-                                        <span class="font-bold text-slate-400">{% trans "Non assigné" %}</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                {% endif %}
-                                <div>
-                                    <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Statut actuel" %}</span>
-                                    <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-black uppercase tracking-widest">
-                                        {{ ticket.get_status_display }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="space-y-6">
-                                <div>
-                                    <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Horaire prévu" %}</span>
-                                    <p class="text-lg font-black text-slate-800">{{ ticket.planned_start|date:"d F Y" }}</p>
-                                    <p class="text-sm font-bold text-slate-400">{{ ticket.planned_start|date:"H:i" }} - {{ ticket.planned_end|date:"H:i" }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {% if ticket.is_team %}
-                    {% include "maintenance/_team_sessions.html" %}
-                    {% endif %}
-
-                    <div class="p-8 bg-slate-50/50">
-                        <span class="text-[10px] font-black text-slate-400 uppercase block mb-3">{% trans "Consignes & Description" %}</span>
-                        {% if ticket.description %}
-                        <div class="bg-white p-6 rounded-2xl border border-slate-100 text-slate-600 leading-relaxed italic whitespace-pre-line">{% ticket_links ticket.description 'ticket_detail' %}</div>
-                        {% else %}
-                        <div class="bg-white p-6 rounded-2xl border border-slate-100 text-slate-600 leading-relaxed italic">
-                                {% trans "Aucune consigne spécifique n'a été renseignée pour cette intervention." %}
-                        </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
+                        <a href="{% url 'client_detail' ticket.building.client.pk %}" class="hover:text-blue-600">{{ ticket.building.client.name }}</a>
+                        <span class="text-slate-300 font-normal">/</span>
+                        <a href="{% url 'building_detail' ticket.building.pk %}" class="hover:text-blue-600">{{ ticket.building.name }}</a>
+                    </h1>
+                    <p class="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {% if ticket.building.address %}<span><i class="las la-map-marker"></i> {{ ticket.building.address }}</span>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ ticket.building.address|urlencode }}" target="_blank" rel="noopener" class="no-print font-bold text-blue-600 hover:underline"><i class="las la-directions"></i> {% trans "Itinéraire" %}</a>{% endif %}
+                    </p>
+                    <!-- Faits clés : quand, qui, temps réel, équipement -->
+                    <p class="mt-3 text-sm text-slate-700 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                        <span class="font-bold"><i class="las la-calendar text-slate-400"></i> {{ ticket.planned_start|date:"D d/m/Y"|default:"--" }} · {{ ticket.planned_start|date:"H:i" }}{% if ticket.planned_end %}–{{ ticket.planned_end|date:"H:i" }}{% endif %}</span>
+                        <span><i class="las la-user-hard-hat text-slate-400"></i>
+                            {% if ticket.is_team %}{% for member in team_members %}<a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold hover:text-blue-600">{{ member.technician }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-slate-400">{% trans "Non assigné" %}</span>{% endfor %}
+                            {% elif ticket.technician %}<a href="{% url 'technician_detail' ticket.technician.pk %}" class="font-bold hover:text-blue-600">{{ ticket.technician }}</a>
+                            {% else %}<span class="font-bold text-slate-400">{% trans "Non assigné" %}</span>{% endif %}
+                        </span>
+                        {% if ticket.effective_start %}
+                        <span><i class="las la-play-circle text-slate-400"></i> {% trans "Début réel" %} <b>{{ ticket.effective_start|date:"H:i" }}</b>{% if ticket.effective_start|date:"Ymd" != ticket.planned_start|date:"Ymd" %} ({{ ticket.effective_start|date:"d/m" }}){% endif %}</span>
                         {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- ======================= ONGLET : RAPPORT ======================= -->
-            <div class="ticket-panel hidden" data-panel="rapport">
-                <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
-
-                    {% if closure %}
-                    <div class="p-8 border-b border-slate-50 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Durée planifiée" %}</span>
-                            <p class="text-lg font-black text-slate-800">{{ closure.planned_label|default:"--" }}</p>
-                        </div>
-                        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                            <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Durée réelle" %}</span>
-                            <p class="text-lg font-black text-slate-800">
-                                {% if closure.in_progress %}<span class="text-blue-600">{% trans "En cours…" %}</span>{% else %}{{ closure.real_label|default:"--" }}{% endif %}
-                            </p>
-                        </div>
-                        <div class="p-4 rounded-2xl border
-                            {% if closure.delta_minutes and closure.delta_minutes > 0 %}bg-rose-50 border-rose-100
-                            {% elif closure.delta_minutes and closure.delta_minutes < 0 %}bg-emerald-50 border-emerald-100
-                            {% else %}bg-slate-50 border-slate-100{% endif %}">
-                            <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Écart / planning" %}</span>
-                            <p class="text-lg font-black
-                                {% if closure.delta_minutes and closure.delta_minutes > 0 %}text-rose-600
-                                {% elif closure.delta_minutes and closure.delta_minutes < 0 %}text-emerald-600
-                                {% else %}text-slate-800{% endif %}">
-                                {% if closure.in_progress or not closure.delta_label %}--{% else %}{% if closure.delta_minutes > 0 %}+{% endif %}{{ closure.delta_label }}{% endif %}
-                            </p>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <div class="p-8">
-                        <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2">
-                            <i class="las la-file-alt text-lg"></i> {% trans "Rapport d'intervention" %}
-                        </h4>
-
-                        {% if ticket.intervention_report %}
-                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-slate-700 leading-relaxed whitespace-pre-line">{{ ticket.intervention_report }}</div>
-                        {% else %}
-                        <div class="p-8 text-center">
-                            <i class="las la-hourglass-half text-4xl text-slate-300 mb-3 block"></i>
-                            <p class="text-sm font-bold text-slate-400">
-                                {% if ticket.status == 'done' %}
-                                    {% trans "Aucun rapport n'a été saisi lors de la clôture de cette intervention." %}
-                                {% else %}
-                                    {% trans "Le rapport sera renseigné par le technicien à la clôture de l'intervention." %}
-                                {% endif %}
-                            </p>
-                        </div>
+                        {% if closure %}
+                        <span><i class="las la-hourglass-half text-slate-400"></i> {% if closure.in_progress %}<b class="text-blue-600">{% trans "En cours…" %}</b>{% else %}<b>{{ closure.real_label|default:"--" }}</b>{% endif %} / {{ closure.planned_label|default:"--" }}
+                            {% if not closure.in_progress and closure.delta_label %}<b class="{% if closure.delta_minutes > 0 %}text-rose-600{% elif closure.delta_minutes < 0 %}text-emerald-600{% endif %}">({% if closure.delta_minutes > 0 %}+{% endif %}{{ closure.delta_label }})</b>{% endif %}
+                        </span>
                         {% endif %}
-
-                        {% if ticket.effective_end %}
-                        <p class="mt-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            {% blocktrans with day=ticket.effective_end|date:"d/m/Y" time=ticket.effective_end|date:"H:i" %}Clôturé le {{ day }} à {{ time }}{% endblocktrans %}
-                            {% if ticket.technician %} · <a href="{% url 'technician_detail' ticket.technician.pk %}" class="hover:text-blue-600 hover:underline">{{ ticket.technician }}</a>{% endif %}
-                        </p>
+                        {% module_panels 'ticket' ticket 'context' %}
+                        {% if ticket.equipment_id %}
+                        <span><i class="las la-tools text-slate-400"></i> <a href="{% url 'equipment_detail' ticket.equipment.pk %}" class="font-bold hover:text-blue-600">{{ ticket.equipment.name }}</a>{% if ticket.equipment.serial_number %} <span class="text-slate-400">S/N {{ ticket.equipment.serial_number }}</span>{% endif %}</span>
                         {% endif %}
-                    </div>
-                </div>
-            </div>
-
-            <!-- ======================= ONGLET : PHOTOS ======================= -->
-            <div class="ticket-panel hidden" data-panel="photos">
-                <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="p-8">
-                        <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-6 flex items-center gap-2">
-                            <i class="las la-images text-lg"></i> {% trans "Photos de l'intervention" %}
-                            <span class="text-slate-300">({{ photos|length }})</span>
-                        </h4>
-
-                        {% if photos %}
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
-                            {% for photo in photos %}
-                            <figure class="group relative rounded-2xl overflow-hidden border border-slate-100 bg-slate-50">
-                                <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy"
-                                     class="h-36 w-full object-cover cursor-zoom-in js-lightbox-trigger"
-                                     data-full="{{ photo.image.url }}" data-caption="{{ photo.caption }}">
-                                <figcaption class="absolute inset-x-0 bottom-0 bg-slate-900/70 text-white text-[10px] font-bold px-2 py-1 flex items-center justify-between">
-                                    <span class="uppercase tracking-widest">{{ photo.get_phase_display }}</span>
-                                    <form method="post" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
-                                        {% csrf_token %}
-                                        <input type="hidden" name="action" value="delete_photo">
-                                        <input type="hidden" name="photo_id" value="{{ photo.id }}">
-                                        <button type="submit" class="opacity-0 group-hover:opacity-100 transition text-rose-300 hover:text-rose-100">
-                                            <i class="las la-trash-alt"></i>
-                                        </button>
-                                    </form>
-                                </figcaption>
-                                {% if photo.caption %}
-                                <div class="px-2 py-1 text-[11px] text-slate-500 bg-white">{{ photo.caption }}</div>
-                                {% endif %}
-                            </figure>
-                            {% endfor %}
-                        </div>
-                        {% else %}
-                        <div class="p-6 mb-8 text-center">
-                            <i class="las la-camera text-4xl text-slate-300 mb-3 block"></i>
-                            <p class="text-sm font-bold text-slate-400">{% trans "Aucune photo n'a encore été ajoutée à cette intervention." %}</p>
-                        </div>
-                        {% endif %}
-
-                        <form method="post" enctype="multipart/form-data" class="border-t border-slate-100 pt-6 space-y-4">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="add_photo">
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div class="sm:col-span-1">
-                                    <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Fichier" %}</label>
-                                    <input type="file" name="image" accept="image/*" required
-                                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-900 file:text-white file:font-bold file:text-xs">
-                                </div>
-                                <div>
-                                    <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Moment" %}</label>
-                                    <select name="phase" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-                                        <option value="before">{% trans "Avant intervention" %}</option>
-                                        <option value="during" selected>{% trans "Pendant intervention" %}</option>
-                                        <option value="after">{% trans "Après intervention" %}</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="text-[10px] font-black text-slate-400 uppercase block mb-1">{% trans "Légende" %}</label>
-                                    <input type="text" name="caption" maxlength="255" placeholder="{% trans "Optionnel" %}"
-                                           class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
-                                </div>
-                            </div>
-                            <button type="submit" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl shadow-lg hover:bg-black transition flex items-center gap-2 text-sm">
-                                <i class="las la-upload text-lg"></i> {% trans "Ajouter la photo" %}
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ======================= ONGLET : HISTORIQUE ======================= -->
-            <div class="ticket-panel hidden" data-panel="historique">
-                <div class="bg-white rounded-[32px] shadow-sm border border-slate-100 p-8">
-                    <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 mb-8 flex items-center gap-2">
-                        <i class="las la-history text-lg"></i> {% trans "Chronologie de l'intervention" %}
-                    </h4>
-
-                    <ol class="relative border-l-2 border-slate-100 ml-3 space-y-8">
-                        {% for event in timeline %}
-                        <li class="ml-8">
-                            <span class="absolute -left-[13px] flex h-6 w-6 items-center justify-center rounded-full
-                                {% if event.color == 'emerald' %}bg-emerald-100 text-emerald-600
-                                {% elif event.color == 'blue' %}bg-blue-100 text-blue-600
-                                {% else %}bg-slate-100 text-slate-500{% endif %}">
-                                <i class="las {{ event.icon }} text-sm"></i>
-                            </span>
-                            <div class="flex items-baseline justify-between gap-4">
-                                <p class="font-bold text-slate-800 text-sm">{{ event.label }}</p>
-                                <time class="text-[10px] font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">
-                                    {{ event.at|date:"d/m/Y H:i" }}
-                                </time>
-                            </div>
-                            {% if event.detail %}
-                            <p class="text-xs text-slate-500 mt-1">{{ event.detail }}</p>
-                            {% endif %}
-                        </li>
-                        {% empty %}
-                        <li class="ml-8 text-sm font-bold text-slate-400">{% trans "Aucun évènement enregistré." %}</li>
-                        {% endfor %}
-                    </ol>
-
-                    <p class="mt-8 text-[10px] text-slate-300 italic">
-                        {% trans "Chronologie reconstituée à partir des horodatages de l'intervention." %}
                     </p>
                 </div>
             </div>
+
+            <!-- Actions : principales visibles, les autres dans « Plus » -->
+            <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+                {% if ticket.status == 'pending' or ticket.status == 'planned' %}
+                <a href="{% url 'ticket_update' ticket.id %}" class="px-4 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 transition flex items-center gap-2">
+                    <i class="las la-edit text-lg"></i>
+                    {% if ticket.status == 'planned' %}{% trans "Modifier la description" %}{% else %}{% trans "Modifier la planification" %}{% endif %}
+                </a>
+                {% endif %}
+                {% if ticket.status == 'planned' %}
+                <a href="{% url 'ticket_reassign' ticket.id %}" class="px-4 py-2.5 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
+                    <i class="las la-user-edit text-lg"></i> {% trans "Réassigner" %}
+                </a>
+                {% endif %}
+                <button type="button" onclick="window.print()" title="{% trans "Ouvre la boîte d'impression : choisissez « Enregistrer au format PDF »" %}" class="px-4 py-2.5 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
+                    <i class="las la-print text-lg"></i> {% trans "Exporter PDF" %}
+                </button>
+                {% if ticket.status == 'pending' or ticket.status == 'planned' or request.user.is_superuser and ticket.is_deletable %}
+                <details class="relative js-menu">
+                    <summary class="list-none cursor-pointer h-[42px] w-[42px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50" title="{% trans "Plus" %}">
+                        <i class="las la-ellipsis-h text-xl"></i>
+                    </summary>
+                    <div class="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-slate-200 shadow-lg p-1.5 z-20">
+                        {% if ticket.status == 'pending' or ticket.status == 'planned' %}
+                        <a href="{% url 'ticket_cancel' ticket.id %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-rose-600 hover:bg-rose-50">
+                            <i class="las la-ban text-lg"></i> {% trans "Annuler le ticket" %}
+                        </a>
+                        {% endif %}
+                        {% if request.user.is_superuser and ticket.is_deletable %}
+                        <form method="post" action="{% url 'ticket_delete' ticket.id %}"
+                              onsubmit="return confirm('{% filter escapejs %}{% trans "Êtes-vous sûr de vouloir supprimer définitivement cette intervention ? Cette action est irréversible." %}{% endfilter %}')">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-rose-600 hover:bg-rose-50">
+                                <i class="las la-trash-alt text-lg"></i> {% trans "Supprimer" %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </details>
+                {% endif %}
+            </div>
         </div>
 
+        <!-- Encarts de contexte des modules (chantier, visite technique…) -->
+        {% module_panels 'ticket' ticket 'side' as side_panels %}
+        {% if side_panels %}
+        <div class="px-5 sm:px-6 pb-5 flex flex-wrap gap-3">{{ side_panels }}</div>
+        {% endif %}
+
+        <!-- Avancement -->
+        {% if ticket.status == 'canceled' %}
+        <div class="px-6 py-3 border-t border-slate-100 bg-rose-50/60 text-sm font-bold text-rose-700 flex items-center gap-2 rounded-b-2xl">
+            <i class="las la-ban text-lg"></i> {{ ticket.get_status_display }}
+        </div>
+        {% else %}
+        <ol class="px-5 sm:px-6 py-4 border-t border-slate-100 grid grid-cols-4 gap-2 text-xs font-bold">
+            {% with s=ticket.status %}
+            <li class="flex items-center gap-2 text-emerald-600">
+                <span class="h-6 w-6 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i class="las la-check"></i></span>
+                <span class="truncate">{% trans "En attente" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.created_at|date:"d/m/Y H:i" }}</span></span>
+            </li>
+            {% if s == 'pending' %}
+            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "Planifié" %}</span></li>
+            {% else %}
+            <li class="flex items-center gap-2 text-emerald-600">
+                <span class="h-6 w-6 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i class="las la-check"></i></span>
+                <span class="truncate">{% trans "Planifié" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.planned_start|date:"d/m/Y H:i" }}</span></span>
+            </li>
+            {% endif %}
+            {% if ticket.effective_start %}
+            <li class="flex items-center gap-2 {% if s == 'in_progress' %}text-blue-600{% else %}text-emerald-600{% endif %}">
+                <span class="h-6 w-6 shrink-0 rounded-full {% if s == 'in_progress' %}bg-blue-500 animate-pulse{% else %}bg-emerald-500{% endif %} text-white flex items-center justify-center"><i class="las {% if s == 'in_progress' %}la-play{% else %}la-check{% endif %}"></i></span>
+                <span class="truncate">{% trans "En cours" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.effective_start|date:"d/m/Y H:i" }}</span></span>
+            </li>
+            {% else %}
+            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "En cours" %}</span></li>
+            {% endif %}
+            {% if s == 'done' or s == 'to_reschedule' %}
+            <li class="flex items-center gap-2 {% if s == 'to_reschedule' %}text-orange-600{% else %}text-emerald-600{% endif %}">
+                <span class="h-6 w-6 shrink-0 rounded-full {% if s == 'to_reschedule' %}bg-orange-500{% else %}bg-emerald-500{% endif %} text-white flex items-center justify-center"><i class="las {% if s == 'to_reschedule' %}la-redo-alt{% else %}la-check{% endif %}"></i></span>
+                <span class="truncate">{{ ticket.get_status_display }}<span class="hidden md:block font-medium text-slate-400">{{ ticket.effective_end|date:"d/m/Y H:i" }}</span></span>
+            </li>
+            {% else %}
+            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "Terminé" %}</span></li>
+            {% endif %}
+            {% endwith %}
+        </ol>
+        {% endif %}
+    </section>
+
+    {% if ticket.status == 'to_reschedule' or follow_up %}
+    <div class="p-4 rounded-2xl border border-orange-200 bg-orange-50 text-orange-800 flex flex-wrap items-center justify-between gap-3">
+        <p class="font-bold flex items-center gap-2"><i class="las la-redo-alt text-xl"></i> {% trans "Clôturée : travail non effectué, à replanifier" %}</p>
+        {% if follow_up %}
+        <a href="{% url 'ticket_detail' follow_up.pk %}" class="px-4 py-2 bg-white rounded-xl text-sm font-bold border border-orange-200 hover:bg-orange-100">{% trans "Ticket de suite" %} #{{ follow_up.pk }} ({{ follow_up.get_status_display }}) →</a>
+        {% endif %}
     </div>
+    {% endif %}
+
+    <!-- ============ Travail : pleine largeur ============ -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+                <header class="px-5 py-3.5 border-b border-slate-100 flex items-center gap-2">
+                    <i class="las la-clipboard-list text-lg text-slate-400"></i>
+                    <h3 class="text-sm font-bold text-slate-800">{% trans "Consignes & Description" %}</h3>
+                </header>
+                <div class="p-5">
+                    {% if ticket.description %}
+                    <div class="text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">{% ticket_links ticket.description 'ticket_detail' %}</div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">{% trans "Aucune consigne spécifique n'a été renseignée pour cette intervention." %}</p>
+                    {% endif %}
+                </div>
+    </section>
+
+    {% module_panels 'ticket' ticket 'main' %}
+
+    <!-- ============ Onglets ============ -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm" id="ticket-tabs-box">
+        <nav class="px-3 border-b border-slate-200 flex flex-wrap gap-1 text-sm font-bold" id="ticket-tabs">
+            <button type="button" data-tab="rapport" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Rapport" %}</button>
+            <button type="button" data-tab="photos" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Photos" %} <span class="ml-1 px-1.5 rounded-full bg-slate-100 text-xs text-slate-500">{{ photos|length }}</span></button>
+            <button type="button" data-tab="presences" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% if ticket.is_team %}{% trans "Équipe" %}{% else %}{% trans "Horodatage réel" %}{% endif %}</button>
+            <button type="button" data-tab="historique" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Historique" %}</button>
+        </nav>
+        <div class="ticket-panel" data-panel="rapport">
+            <div class="px-5 pt-4 text-xs text-slate-400">{% if ticket.effective_end %}
+                    <p class="text-xs text-slate-400">
+                        {% blocktrans with day=ticket.effective_end|date:"d/m/Y" time=ticket.effective_end|date:"H:i" %}Clôturé le {{ day }} à {{ time }}{% endblocktrans %}
+                        {% if ticket.technician %} · <a href="{% url 'technician_detail' ticket.technician.pk %}" class="hover:text-blue-600 hover:underline">{{ ticket.technician }}</a>{% endif %}
+                    </p>
+                    {% endif %}</div>
+                <div class="p-5">
+                    {% if ticket.intervention_report %}
+                    <div class="text-[15px] text-slate-700 leading-relaxed whitespace-pre-line">{{ ticket.intervention_report }}</div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">
+                        {% if ticket.status == 'done' %}{% trans "Aucun rapport n'a été saisi lors de la clôture de cette intervention." %}{% else %}{% trans "Le rapport sera renseigné par le technicien à la clôture de l'intervention." %}{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+        </div>
+        <div class="ticket-panel" data-panel="photos">
+            <div class="px-5 pt-4 flex justify-end no-print">
+                <button type="button" class="js-photo-add px-3 py-1.5 rounded-lg text-sm font-bold text-blue-600 hover:bg-blue-50 flex items-center gap-1"><i class="las la-plus"></i> {% trans "Ajouter la photo" %}</button>
+            </div>
+                <div class="p-5 space-y-5">
+                    <form method="post" enctype="multipart/form-data" id="photo-add-form" class="no-print hidden p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_photo">
+                        <div class="sm:col-span-2">
+                            <label class="text-xs font-bold text-slate-500 block mb-1">{% trans "Fichier" %}</label>
+                            <input type="file" name="image" accept="image/*" required
+                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:font-bold file:text-xs">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 block mb-1">{% trans "Moment" %}</label>
+                            <select name="phase" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm bg-white">
+                                <option value="before">{% trans "Avant intervention" %}</option>
+                                <option value="during" selected>{% trans "Pendant intervention" %}</option>
+                                <option value="after">{% trans "Après intervention" %}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 block mb-1">{% trans "Légende" %}</label>
+                            <input type="text" name="caption" maxlength="255" placeholder="{% trans "Optionnel" %}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-4 flex justify-end">
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                                <i class="las la-upload text-lg"></i> {% trans "Ajouter la photo" %}
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if photos %}
+                    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+                        {% for photo in photos %}
+                        <figure class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                            <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy"
+                                 class="aspect-[4/3] w-full object-cover cursor-zoom-in js-lightbox-trigger"
+                                 data-full="{{ photo.image.url }}" data-caption="{{ photo.caption }}">
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[11px] font-bold">{{ photo.get_phase_display }}</span>
+                            <form method="post" class="no-print absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_photo">
+                                <input type="hidden" name="photo_id" value="{{ photo.id }}">
+                                <button type="submit" title="{% trans "Supprimer" %}" class="h-7 w-7 rounded-md bg-white/90 text-rose-600 hover:bg-white flex items-center justify-center"><i class="las la-trash-alt"></i></button>
+                            </form>
+                            {% if photo.caption %}<figcaption class="px-2.5 py-1.5 text-xs text-slate-600 bg-white truncate">{{ photo.caption }}</figcaption>{% endif %}
+                        </figure>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-sm text-slate-400 italic">{% trans "Aucune photo n'a encore été ajoutée à cette intervention." %}</p>
+                    {% endif %}
+                </div>
+        </div>
+        <div class="ticket-panel" data-panel="presences">
+                {% if ticket.is_team %}{% include "maintenance/_team_sessions.html" %}{% endif %}
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Début Réel (Terrain)" %}</p><p class="text-lg font-bold text-slate-900">{{ ticket.effective_start|date:"d/m/Y H:i"|default:"--" }}</p></div>
+                    <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Fin Réelle (Terrain)" %}</p><p class="text-lg font-bold text-slate-900">{% if ticket.effective_end %}{{ ticket.effective_end|date:"d/m/Y H:i" }}{% elif ticket.effective_start %}{% trans "En cours..." %}{% else %}--{% endif %}</p></div>
+                    <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Durée réelle" %} / {% trans "Durée planifiée" %}</p><p class="text-lg font-bold text-slate-900">{% if closure %}{% if closure.in_progress %}{% trans "En cours…" %}{% else %}{{ closure.real_label|default:"--" }}{% endif %} / {{ closure.planned_label|default:"--" }}{% else %}--{% endif %}</p></div>
+                </div>
+        </div>
+        <div class="ticket-panel" data-panel="historique">
+                <ol class="p-5 space-y-4">
+                    {% for event in timeline %}
+                    <li class="flex gap-3">
+                        <span class="mt-0.5 h-6 w-6 shrink-0 flex items-center justify-center rounded-full
+                            {% if event.color == 'emerald' %}bg-emerald-100 text-emerald-600{% elif event.color == 'blue' %}bg-blue-100 text-blue-600{% else %}bg-slate-100 text-slate-500{% endif %}">
+                            <i class="las {{ event.icon }} text-sm"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-800">{{ event.label }}</p>
+                            <time class="text-xs text-slate-400">{{ event.at|date:"d/m/Y H:i" }}</time>
+                            {% if event.detail %}<p class="text-xs text-slate-500 mt-0.5">{{ event.detail }}</p>{% endif %}
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="text-sm text-slate-400">{% trans "Aucun évènement enregistré." %}</li>
+                    {% endfor %}
+                </ol>
+        </div>
+    </section>
 </div>
 
 <!-- Lightbox photos -->
 <div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/90 p-6" onclick="this.classList.add('hidden');this.classList.remove('flex')">
-    <figure class="max-w-4xl w-full text-center">
-        <img id="photo-lightbox-img" src="" alt="" class="max-h-[80vh] w-auto mx-auto rounded-2xl shadow-2xl">
+    <figure class="max-w-5xl w-full text-center">
+        <img id="photo-lightbox-img" src="" alt="" class="max-h-[85vh] w-auto mx-auto rounded-xl shadow-2xl">
         <figcaption id="photo-lightbox-caption" class="mt-4 text-white text-sm font-bold"></figcaption>
         <p class="mt-2 text-slate-400 text-xs">{% trans "Cliquer n'importe où pour fermer" %}</p>
     </figure>
@@ -429,45 +312,34 @@
             lb.classList.add('flex');
         });
     });
-})();
-
-(function () {
-    const container = document.getElementById('ticket-tabs');
-    if (!container) return;
-
-    const tabs = Array.from(document.querySelectorAll('.ticket-tab'));
-    const panels = Array.from(document.querySelectorAll('.ticket-panel'));
-    const VALID = tabs.map(t => t.dataset.tab);
-
-    function activate(name, updateHash) {
-        if (!VALID.includes(name)) name = VALID[0];
-
-        tabs.forEach(function (tab) {
-            const on = tab.dataset.tab === name;
-            tab.classList.toggle('bg-slate-900', on);
-            tab.classList.toggle('text-white', on);
-            tab.classList.toggle('text-slate-400', !on);
-            tab.classList.toggle('hover:bg-slate-50', !on);
-        });
-
-        panels.forEach(function (panel) {
-            panel.classList.toggle('hidden', panel.dataset.panel !== name);
-        });
-
-        if (updateHash) {
-            history.replaceState(null, '', '#' + name);
-        }
-    }
-
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            activate(tab.dataset.tab, true);
+    const form = document.getElementById('photo-add-form');
+    document.querySelectorAll('.js-photo-add').forEach(function (button) {
+        button.addEventListener('click', function () {
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden')) form.querySelector('input[type=file]').focus();
         });
     });
-
-    // Deep-link : #rapport, #photos, #historique (utile après un POST/redirect)
-    const initial = (window.location.hash || '').replace('#', '');
-    activate(initial || VALID[0], false);
+    // Onglets, avec lien direct : #rapport, #photos, #presences, #historique (utile après un envoi de photo).
+    const tabs = Array.from(document.querySelectorAll('.ticket-tab'));
+    const panels = Array.from(document.querySelectorAll('.ticket-panel'));
+    function activate(name, push) {
+        if (!tabs.some(function (t) { return t.dataset.tab === name; })) name = tabs[0].dataset.tab;
+        tabs.forEach(function (t) {
+            const on = t.dataset.tab === name;
+            t.classList.toggle('border-blue-600', on); t.classList.toggle('text-blue-600', on);
+            t.classList.toggle('border-transparent', !on); t.classList.toggle('text-slate-500', !on);
+        });
+        panels.forEach(function (p) { p.classList.toggle('hidden', p.dataset.panel !== name); });
+        if (push) history.replaceState(null, '', '#' + name);
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', function () { activate(t.dataset.tab, true); }); });
+    const hash = (location.hash || '').slice(1);
+    activate(hash, false);
+    if (tabs.some(function (t) { return t.dataset.tab === hash; })) document.getElementById('ticket-tabs-box').scrollIntoView();
+    // Menu « Plus » : se ferme en cliquant ailleurs.
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.js-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+    });
 })();
 </script>
 {% endblock %}
