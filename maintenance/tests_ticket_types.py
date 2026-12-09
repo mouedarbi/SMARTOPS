@@ -1,6 +1,7 @@
 """
 Tests : types d'intervention en base (#72), leur gestion dans les Paramètres (#73) et leurs API (#74).
 """
+import re
 from datetime import timedelta
 
 from django.test import Client as HttpClient, TestCase, override_settings
@@ -85,6 +86,9 @@ class TicketTypeTestCase(TestCase):
         self.ticket('repair')
         page = self.web.get(reverse('ticket_create'))
         self.assertContains(page, '.smo-type-repair { --smo-band: #123456; }')
+        # Pas de bloc <style> imbriqué : sinon la fin du CSS s'affiche en texte sous le planning.
+        tags = re.findall(r'<style|</style>', page.content.decode())
+        self.assertEqual(tags, ['<style', '</style>'] * (len(tags) // 2))
         self.assertContains(page, 'smo-type-works')
         listing = self.web.get(reverse('ticket_list') + '?tab=toutes')
         self.assertContains(listing, 'border-color: #123456;')
