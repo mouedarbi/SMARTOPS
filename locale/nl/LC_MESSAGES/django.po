@@ -3806,6 +3806,139 @@ msgstr "Aanmelden"
 msgid "Système Auto-Hébergé."
 msgstr "Zelf-gehost systeem."
 
+#: maintenance/models.py
+msgid "Couleur au format #RRGGBB."
+msgstr "Kleur in het formaat #RRGGBB."
+
+#: maintenance/models.py maintenance/templates/maintenance/ticket_type_list.html
+msgid "Code"
+msgstr "Code"
+
+#: maintenance/models.py
+msgid "Identifiant stable, gardé par les tickets (ex. : repair)."
+msgstr "Vaste code, bewaard door de tickets (bv. repair)."
+
+#: maintenance/models.py
+msgid "Libellé (FR)"
+msgstr "Benaming (FR)"
+
+#: maintenance/models.py
+msgid "Libellé (NL)"
+msgstr "Benaming (NL)"
+
+#: maintenance/models.py
+msgid "Libellé (EN)"
+msgstr "Benaming (EN)"
+
+#: maintenance/models.py
+msgid "Couleur"
+msgstr "Kleur"
+
+#: maintenance/models.py
+msgid "Bandeau des tuiles dans les plannings."
+msgstr "Kleurstrook van de tegels in de planningen."
+
+#: maintenance/models.py
+msgid "Proposé dans l'écran Intervention"
+msgstr "Voorgesteld in het scherm Interventie"
+
+#: maintenance/models.py
+msgid "Sinon, seul le module qui l'utilise crée ce type de ticket."
+msgstr "Anders maakt alleen de module die het gebruikt dit soort ticket aan."
+
+#: maintenance/models.py
+msgid "Peut chevaucher le planning"
+msgstr "Mag de planning overlappen"
+
+#: maintenance/models.py
+msgid ""
+"Comme une urgence : placé même sur un créneau occupé, avec un avertissement."
+msgstr ""
+"Zoals een dringende interventie: ook op een bezet tijdslot geplaatst, met een "
+"waarschuwing."
+
+#: maintenance/models.py
+msgid "Créé par le module"
+msgstr "Aangemaakt door de module"
+
+#: maintenance/models.py
+msgid "Ordre"
+msgstr "Volgorde"
+
+#: maintenance/models.py system/templates/base.html
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Types d'intervention"
+msgstr "Interventietypes"
+
+#: api/serializers.py
+msgid "Type d'intervention inconnu ou désactivé."
+msgstr "Onbekend of gedeactiveerd interventietype."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » enregistré."
+msgstr "Interventietype « %(label)s » opgeslagen."
+
+#: maintenance/ticket_type_views.py
+msgid "Ce type est créé par un module : désactivez-le plutôt."
+msgstr "Dit type is aangemaakt door een module: deactiveer het in plaats daarvan."
+
+#: maintenance/ticket_type_views.py
+msgid ""
+"Des interventions ont ce type : il reste comme preuve, désactivez-le plutôt."
+msgstr ""
+"Er zijn interventies van dit type: het blijft als bewijs, deactiveer het in "
+"plaats daarvan."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » supprimé."
+msgstr "Interventietype « %(label)s » verwijderd."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid ""
+"Les types proposés apparaissent dans l'écran Intervention ; les autres sont "
+"créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des "
+"interventions ou créé par un module se désactive, il ne se supprime pas."
+msgstr ""
+"De voorgestelde types verschijnen in het scherm Interventie; de andere worden "
+"door de modules aangemaakt (bv. werken van een werf). Een type dat door "
+"interventies gebruikt wordt of door een module aangemaakt is, wordt "
+"gedeactiveerd, niet verwijderd."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Ajouter un type"
+msgstr "Type toevoegen"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Écran Intervention"
+msgstr "Scherm Interventie"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Désactivé"
+msgstr "Gedeactiveerd"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Supprimer ce type d'intervention ?"
+msgstr "Dit interventietype verwijderen?"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Aucun type d'intervention."
+msgstr "Geen interventietypes."
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+msgid "Nouveau type d'intervention"
+msgstr "Nieuw interventietype"
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+#, python-format
+msgid ""
+"Type créé par le module « %(module)s » : libellés, couleur et ordre se "
+"modifient ; il ne se supprime pas."
+msgstr ""
+"Type aangemaakt door de module « %(module)s »: benamingen, kleur en volgorde "
+"zijn aanpasbaar; het wordt niet verwijderd."
+
 #~ msgid "Le planning affiché est celui du dernier technicien coché."
 #~ msgstr "De getoonde planning is die van de laatst aangevinkte technicus."
 

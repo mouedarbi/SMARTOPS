@@ -16,7 +16,8 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from datetime import timedelta, time
-from .models import InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap, ticket_types
+from .models import (InterventionPhoto, MaintenanceTicket, Technician, TicketType, ticket_type_allows_overlap,
+                     ticket_types)
 from .services import NOT_STARTED, find_schedule_conflict, schedule_conflict_message
 from .team import set_team
 
@@ -354,3 +355,26 @@ class InterventionPhotoForm(forms.ModelForm):
     class Meta:
         model = InterventionPhoto
         fields = ['image', 'caption']
+
+
+class TicketTypeForm(forms.ModelForm):
+    """Type d'intervention (Paramètres). Le code ne change plus une fois créé : les tickets le gardent."""
+    INPUT = 'w-full p-3 border border-slate-200 rounded-xl'
+
+    class Meta:
+        model = TicketType
+        fields = ['code', 'label_fr', 'label_nl', 'label_en', 'color', 'position', 'selectable', 'allows_overlap',
+                  'is_active']
+        widgets = {'color': forms.TextInput(attrs={'type': 'color'})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            if isinstance(field.widget, forms.CheckboxInput):
+                field.widget.attrs.setdefault('class', 'w-5 h-5 rounded border-slate-300')
+            elif field.widget.attrs.get('type') == 'color':
+                field.widget.attrs.setdefault('class', 'h-12 w-24 p-1 border border-slate-200 rounded-xl')
+            else:
+                field.widget.attrs.setdefault('class', self.INPUT)
+        if self.instance.pk:
+            self.fields['code'].disabled = True

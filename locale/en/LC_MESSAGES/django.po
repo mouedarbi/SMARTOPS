@@ -3785,6 +3785,135 @@ msgstr "Sign in"
 msgid "Système Auto-Hébergé."
 msgstr "Self-hosted system."
 
+#: maintenance/models.py
+msgid "Couleur au format #RRGGBB."
+msgstr "Colour in #RRGGBB format."
+
+#: maintenance/models.py maintenance/templates/maintenance/ticket_type_list.html
+msgid "Code"
+msgstr "Code"
+
+#: maintenance/models.py
+msgid "Identifiant stable, gardé par les tickets (ex. : repair)."
+msgstr "Stable identifier, kept by the tickets (e.g. repair)."
+
+#: maintenance/models.py
+msgid "Libellé (FR)"
+msgstr "Label (FR)"
+
+#: maintenance/models.py
+msgid "Libellé (NL)"
+msgstr "Label (NL)"
+
+#: maintenance/models.py
+msgid "Libellé (EN)"
+msgstr "Label (EN)"
+
+#: maintenance/models.py
+msgid "Couleur"
+msgstr "Colour"
+
+#: maintenance/models.py
+msgid "Bandeau des tuiles dans les plannings."
+msgstr "Band of the tiles in the schedules."
+
+#: maintenance/models.py
+msgid "Proposé dans l'écran Intervention"
+msgstr "Offered in the Intervention screen"
+
+#: maintenance/models.py
+msgid "Sinon, seul le module qui l'utilise crée ce type de ticket."
+msgstr "Otherwise, only the module that uses it creates this type of ticket."
+
+#: maintenance/models.py
+msgid "Peut chevaucher le planning"
+msgstr "May overlap the schedule"
+
+#: maintenance/models.py
+msgid ""
+"Comme une urgence : placé même sur un créneau occupé, avec un avertissement."
+msgstr "Like an emergency: placed even on a busy slot, with a warning."
+
+#: maintenance/models.py
+msgid "Créé par le module"
+msgstr "Created by the module"
+
+#: maintenance/models.py
+msgid "Ordre"
+msgstr "Order"
+
+#: maintenance/models.py system/templates/base.html
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Types d'intervention"
+msgstr "Intervention types"
+
+#: api/serializers.py
+msgid "Type d'intervention inconnu ou désactivé."
+msgstr "Unknown or deactivated intervention type."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » enregistré."
+msgstr "Intervention type “%(label)s” saved."
+
+#: maintenance/ticket_type_views.py
+msgid "Ce type est créé par un module : désactivez-le plutôt."
+msgstr "This type was created by a module: deactivate it instead."
+
+#: maintenance/ticket_type_views.py
+msgid ""
+"Des interventions ont ce type : il reste comme preuve, désactivez-le plutôt."
+msgstr ""
+"Interventions have this type: it stays as evidence, deactivate it instead."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » supprimé."
+msgstr "Intervention type “%(label)s” deleted."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid ""
+"Les types proposés apparaissent dans l'écran Intervention ; les autres sont "
+"créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des "
+"interventions ou créé par un module se désactive, il ne se supprime pas."
+msgstr ""
+"Offered types appear in the Intervention screen; the others are created by "
+"the modules (e.g. works on a project). A type used by interventions or "
+"created by a module is deactivated, never deleted."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Ajouter un type"
+msgstr "Add a type"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Écran Intervention"
+msgstr "Intervention screen"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Désactivé"
+msgstr "Deactivated"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Supprimer ce type d'intervention ?"
+msgstr "Delete this intervention type?"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Aucun type d'intervention."
+msgstr "No intervention type."
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+msgid "Nouveau type d'intervention"
+msgstr "New intervention type"
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+#, python-format
+msgid ""
+"Type créé par le module « %(module)s » : libellés, couleur et ordre se "
+"modifient ; il ne se supprime pas."
+msgstr ""
+"Type created by the module “%(module)s”: labels, colour and order can be "
+"changed; it is not deleted."
+
 #~ msgid "Le planning affiché est celui du dernier technicien coché."
 #~ msgstr "The schedule shown is that of the last technician ticked."
 

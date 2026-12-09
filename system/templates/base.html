@@ -81,7 +81,7 @@
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Planning" %}</span>
                 </a>
 
-                <a href="{% url 'ticket_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'ticket' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
+                <a href="{% url 'ticket_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'ticket' in request.resolver_match.url_name and 'ticket_type' not in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                     <i class="las la-clipboard-list text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                     <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Interventions" %}</span>
                 </a>
@@ -149,9 +149,14 @@
                     </summary>
                     <div class="mt-1 space-y-1">
 
-                    <a href="{% url 'equipment_type_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'type' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
+                    <a href="{% url 'equipment_type_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'equipment_type' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                         <i class="las la-tags text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                         <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Types d'équipement" %}</span>
+                    </a>
+
+                    <a href="{% url 'ticket_type_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'ticket_type' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
+                        <i class="las la-clipboard-check text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
+                        <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Types d'intervention" %}</span>
                     </a>
 
                     <a href="{% url 'system_config' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if request.resolver_match.url_name == 'system_config' %}sidebar-item-active{% endif %}">

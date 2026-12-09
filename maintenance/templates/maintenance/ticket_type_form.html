@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if ticket_type %}{{ ticket_type.label }}{% else %}{% trans "Nouveau type d'intervention" %}{% endif %} | SMARTOPS{% endblock %}
+{% block page_title %}{% if ticket_type %}{% trans "Type d'intervention" %} : {{ ticket_type.label }}{% else %}{% trans "Nouveau type d'intervention" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="p-4 rounded-2xl bg-rose-50 text-rose-700 text-sm">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+        {% if ticket_type.module %}<p class="p-4 rounded-2xl bg-blue-50 text-blue-700 text-sm">{% blocktrans with module=ticket_type.module %}Type créé par le module « {{ module }} » : libellés, couleur et ordre se modifient ; il ne se supprime pas.{% endblocktrans %}</p>{% endif %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for field in form %}{% if field.name in "code label_fr label_nl label_en color position" %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="mt-1 text-xs text-slate-400">{{ field.help_text }}</p>{% endif %}
+                {% for error in field.errors %}<p class="mt-1 text-xs font-bold text-rose-600">{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}{% endfor %}
+        </div>
+        <div class="space-y-4">
+            {% for field in form %}{% if field.name in "selectable allows_overlap is_active" %}
+            <label class="flex items-start gap-3 cursor-pointer">
+                {{ field }}
+                <span><span class="font-bold text-slate-800">{{ field.label }}</span>{% if field.help_text %}<span class="block text-xs text-slate-400">{{ field.help_text }}</span>{% endif %}</span>
+            </label>
+            {% endif %}{% endfor %}
+        </div>
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'ticket_type_list' %}" class="bg-slate-50 border border-slate-100 text-slate-600 font-bold py-2 px-6 rounded-xl">{% trans "Annuler" %}</a>
+            <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700">{% trans "Enregistrer" %}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

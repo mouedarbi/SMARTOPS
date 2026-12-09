@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Types d'intervention" %} | SMARTOPS{% endblock %}
+{% block page_title %}{% trans "Types d'intervention" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-slate-500 max-w-2xl">{% trans "Les types proposés apparaissent dans l'écran Intervention ; les autres sont créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des interventions ou créé par un module se désactive, il ne se supprime pas." %}</p>
+        <a href="{% url 'ticket_type_create' %}" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700"><i class="las la-plus"></i> {% trans "Ajouter un type" %}</a>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Type" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Code" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Écran Intervention" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Chevauchement" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Module" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Interventions" %}</th>
+                    <th class="p-4 font-bold text-slate-700">{% trans "Actions" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for type in types %}
+                <tr class="border-b border-slate-100 hover:bg-slate-50 {% if not type.is_active %}opacity-50{% endif %}">
+                    <td class="p-4">
+                        <span class="inline-flex items-center gap-3 font-bold text-slate-800"><span class="w-2 h-6 rounded" style="background: {{ type.color }}"></span>{{ type.label }}</span>
+                        {% if not type.is_active %}<span class="ml-2 text-[10px] font-black uppercase text-slate-400">{% trans "Désactivé" %}</span>{% endif %}
+                    </td>
+                    <td class="p-4 font-mono text-slate-500">{{ type.code }}</td>
+                    <td class="p-4">{% if type.selectable %}<i class="las la-check text-emerald-600 text-lg"></i>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+                    <td class="p-4">{% if type.allows_overlap %}<i class="las la-check text-amber-600 text-lg"></i>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
+                    <td class="p-4 text-slate-500">{{ type.module|default:"—" }}</td>
+                    <td class="p-4 text-slate-500">{{ type.ticket_count }}</td>
+                    <td class="p-4 whitespace-nowrap">
+                        <a href="{% url 'ticket_type_edit' type.pk %}" class="text-blue-600 font-bold hover:underline">{% trans "Modifier" %}</a>
+                        {% if not type.module and not type.ticket_count %}
+                        <form method="post" action="{% url 'ticket_type_delete' type.pk %}" class="inline" onsubmit="return confirm('{% trans "Supprimer ce type d'intervention ?" as c %}{{ c|escapejs }}');">
+                            {% csrf_token %}<button class="ml-3 text-rose-600 font-bold hover:underline">{% trans "Supprimer" %}</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="p-8 text-center text-slate-400 italic">{% trans "Aucun type d'intervention." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
