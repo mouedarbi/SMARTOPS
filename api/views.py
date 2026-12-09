@@ -39,6 +39,7 @@ from maintenance.team import assigned_to
 TEAM_TICKET_WEB_ONLY = "Intervention d'équipe : démarrez et arrêtez votre session depuis l'application web technicien."
 
 from .serializers import (
+    TicketTypeSerializer,
     MeSerializer,
     UserSerializer,
     ClientSerializer,
@@ -149,6 +150,16 @@ class BuildingViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.Model
         if client_id:
             qs = qs.filter(client_id=client_id)
         return qs
+
+
+@extend_schema(tags=['Maintenance'], responses=TicketTypeSerializer(many=True))
+class TicketTypeListView(APIView):
+    """Types d'intervention actifs (libellés dans la langue de l'utilisateur, couleurs des plannings)."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        from maintenance.interne import types_intervention
+        return Response(TicketTypeSerializer(types_intervention(), many=True).data)
 
 
 @extend_schema(tags=['Inventaire'])

@@ -217,6 +217,17 @@ class EquipmentDetailSerializer(serializers.ModelSerializer):
         return None if history is None else EquipmentHistorySerializer(history, many=True).data
 
 
+class TicketTypeSerializer(serializers.Serializer):
+    """Type d'intervention (Paramètres) : libellé dans la langue de l'utilisateur, couleur des plannings."""
+    code = serializers.CharField()
+    label = serializers.CharField()
+    color = serializers.CharField()
+    selectable = serializers.BooleanField(help_text="Proposé à la création d'une intervention.")
+    allows_overlap = serializers.BooleanField(help_text="Peut chevaucher le planning d'un technicien.")
+    module = serializers.CharField(help_text="Module qui a créé le type (vide : Core).")
+    is_active = serializers.BooleanField()
+
+
 class MaintenanceTicketSerializer(serializers.ModelSerializer):
     """Ticket de maintenance avec ses libellés et ses photos."""
     equipment_name = serializers.CharField(source='equipment.name', read_only=True)

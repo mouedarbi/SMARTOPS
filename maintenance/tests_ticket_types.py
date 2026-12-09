@@ -122,3 +122,41 @@ class TicketTypeTestCase(TestCase):
         self.web.post(reverse('ticket_type_delete', args=[maintenance.pk]))
         self.assertFalse(TicketType.objects.filter(code='maintenance').exists())
         self.assertNotIn('maintenance', ticket_types())
+
+    # --- API (#74) ---------------------------------------------------------------------------
+
+    def test_internal_api_creates_a_module_type_once(self):
+        from maintenance import interne
+        created = interne.type_intervention('inspection', 'Inspection', 'Inspectie', 'Inspection', color='#f59e0b',
+                                            module='module-test')
+        self.assertEqual((created['code'], created['selectable'], created['module']),
+                         ('inspection', False, 'module-test'))
+        inspection = TicketType.objects.get(code='inspection')
+        self.assertEqual(inspection.position, 50)
+        # Réglages de l'admin gardés : un second appel ne les écrase pas.
+        TicketType.objects.filter(code='inspection').update(label_fr='Inspection annuelle', is_active=False)
+        TicketType.objects.get(code='inspection').save()
+        again = interne.type_intervention('inspection', 'Inspection', color='#000000', module='module-test')
+        self.assertEqual((again['label'], again['color'], again['is_active']), ('Inspection annuelle', '#f59e0b', False))
+        self.assertNotIn('inspection', [t['code'] for t in interne.types_intervention()])
+        self.assertIn('inspection', [t['code'] for t in interne.types_intervention(active_only=False)])
+
+    def test_web_api_lists_active_types_in_the_user_language(self):
+        api = APIClient()
+        self.assertEqual(api.get('/api/v1/ticket-types/').status_code, 401)
+        api.force_authenticate(self.tech.user)
+        response = api.get('/api/v1/ticket-types/', HTTP_ACCEPT_LANGUAGE='nl')
+        self.assertEqual(response.status_code, 200)
+        codes = [t['code'] for t in response.json()]
+        self.assertEqual(codes, ['maintenance', 'repair', 'emergency', 'works'])
+        works = response.json()[-1]
+        self.assertEqual((works['color'], works['selectable'], works['module']), ('#86efac', False, 'visite-chantier'))
+        # API des tickets : type inconnu refusé, type d'un module accepté.
+        manager_api = APIClient()
+        manager_api.force_authenticate(self.manager)
+        start = timezone.now() + timedelta(days=5)
+        data = {'building': self.site.pk, 'type': 'inconnu', 'planned_start': start.isoformat(),
+                'planned_end': (start + timedelta(hours=1)).isoformat(), 'description': 'x'}
+        self.assertEqual(manager_api.post('/api/v1/tickets/', data).status_code, 400)
+        data['type'] = 'works'
+        self.assertEqual(manager_api.post('/api/v1/tickets/', data).status_code, 201)

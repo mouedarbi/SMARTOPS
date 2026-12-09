@@ -23,6 +23,7 @@ from .views import (
     MaintenanceTicketViewSet,
     MyInterventionsView,
     MobileLicenseVerifyView,
+    TicketTypeListView,
 )
 
 router = DefaultRouter()
@@ -34,6 +35,7 @@ router.register(r'technicians', TechnicianViewSet, basename='technician')
 router.register(r'tickets', MaintenanceTicketViewSet, basename='ticket')
 
 urlpatterns = [
+    path('ticket-types/', TicketTypeListView.as_view(), name='api_ticket_types'),
     # Auth JWT
     path('auth/token/', ThrottledTokenObtainPairView.as_view(), name='api_token_obtain'),
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='api_token_refresh'),
