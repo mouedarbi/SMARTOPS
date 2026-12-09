@@ -130,6 +130,18 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         self.assertLess(html.index('zone-side'), html.index('zone-main'))
         self.assertLess(html.index('zone-main'), html.index('id="ticket-tabs-box"'))
 
+    def test_bare_panel_has_no_wrapper(self):
+        """Bloc `zone: 'bare'` : le module fournit son cadre, le Core ne l'habille pas."""
+        class BareModule:
+            @hookimpl
+            def register_detail_panels(self, target, obj, request):
+                return [{'title': 'Cadre du module', 'zone': 'bare', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'bloc-sans-cadre'}}]
+        self.register_module(BareModule(), 'fake_module')
+        response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
+        self.assertContains(response, 'bloc-sans-cadre')
+        self.assertNotContains(response, 'smo-module-panel')
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')

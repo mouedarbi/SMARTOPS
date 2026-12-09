@@ -36,7 +36,7 @@ def module_panels(context, target, obj, zone=None):
     Blocs des modules actifs pour la fiche `target` de `obj`, triés par `order`. Une fiche peut passer
     `zone` : 'main' (le travail à faire, pleine largeur), 'side' (encart compact) 'context' (un élément de la
     ligne de contexte de l'en-tête) ou 'kpi' (un indicateur du bandeau d'un chantier) ; un bloc choisit sa zone par sa clé
-    `zone` (par défaut 'side'). Sans `zone`, tous les blocs.
+    `zone` (par défaut 'side'). Sans `zone`, tous les blocs. Un bloc `zone: 'bare'` n'est jamais habillé.
     """
     request = context.get('request')
     panels = collect('register_detail_panels', target=target, obj=obj, request=request)
@@ -49,7 +49,10 @@ def module_panels(context, target, obj, zone=None):
         except Exception:
             logger.exception("Bloc de module illisible (%s), ignoré.", panel.get('template'))
             continue
-        wrapper = PANEL_WRAPPERS.get((target, zone)) or PANEL_WRAPPERS.get(target, 'plugins_system/_panel.html')
+        if panel.get('zone') == 'bare':  # le module fournit lui-même son cadre (ex. : explorateur du relevé)
+            wrapper = 'plugins_system/_panel_bare.html'
+        else:
+            wrapper = PANEL_WRAPPERS.get((target, zone)) or PANEL_WRAPPERS.get(target, 'plugins_system/_panel.html')
         html.append(render_to_string(wrapper,
                                      {'panel': panel, 'body': body}, request=request))
     return mark_safe(''.join(html))
