@@ -462,9 +462,9 @@ class TicketListSectionsTestCase(TestCase):
         manager = CustomUser.objects.get(username='chef')
         ticket = MaintenanceTicket.objects.filter(status='to_reschedule').first()
         expected = {
-            'fr': ('Durée planifiée', 'Consignes & Description', 'Historique', 'Ticket créé', 'Ticket de suite'),
-            'nl': ('Geplande duur', 'Instructies & beschrijving', 'Geschiedenis', 'Ticket aangemaakt', 'Vervolgticket'),
-            'en': ('Planned duration', 'Instructions & description', 'History', 'Ticket created', 'Follow-up ticket'),
+            'fr': ('Début Réel (Terrain)', 'Consignes & Description', 'Historique', 'Ticket créé', 'Ticket de suite'),
+            'nl': ('Werkelijke start (terrein)', 'Instructies & beschrijving', 'Geschiedenis', 'Ticket aangemaakt', 'Vervolgticket'),
+            'en': ('Actual start (on site)', 'Instructions & description', 'History', 'Ticket created', 'Follow-up ticket'),
         }
         for language, texts in expected.items():
             manager.language = language

@@ -21,8 +21,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                 </a>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span class="text-sm font-black text-slate-400">#{{ ticket.id }}</span>
-                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold text-slate-800 border" style="background-color: {{ ticket.type_color }}33; border-color: {{ ticket.type_color }};">{{ ticket.get_type_display }}</span>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600"><span class="h-2 w-2 rounded-full" style="background-color: {{ ticket.type_color }};"></span>{{ ticket.get_type_display }}</span>
                         <span class="px-2.5 py-0.5 rounded-full text-xs font-bold
                             {% if ticket.status == 'done' %}bg-emerald-100 text-emerald-700
                             {% elif ticket.status == 'in_progress' %}bg-blue-100 text-blue-700
@@ -39,7 +38,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                     </h1>
                     <p class="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                         {% if ticket.building.address %}<span><i class="las la-map-marker"></i> {{ ticket.building.address }}</span>
-                        <a href="https://www.google.com/maps/search/?api=1&query={{ ticket.building.address|urlencode }}" target="_blank" rel="noopener" class="no-print font-bold text-blue-600 hover:underline"><i class="las la-directions"></i> {% trans "Itinéraire" %}</a>{% endif %}
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ ticket.building.address|urlencode }}" target="_blank" rel="noopener" class="no-print font-bold text-slate-600 hover:text-blue-600 hover:underline"><i class="las la-directions"></i> {% trans "Itinéraire" %}</a>{% endif %}
                     </p>
                     <!-- Faits clés : quand, qui, temps réel, équipement -->
                     <p class="mt-3 text-sm text-slate-700 flex flex-wrap items-center gap-x-5 gap-y-1.5">
@@ -50,12 +49,10 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                             {% else %}<span class="font-bold text-slate-400">{% trans "Non assigné" %}</span>{% endif %}
                         </span>
                         {% if ticket.effective_start %}
-                        <span><i class="las la-play-circle text-slate-400"></i> {% trans "Début réel" %} <b>{{ ticket.effective_start|date:"H:i" }}</b>{% if ticket.effective_start|date:"Ymd" != ticket.planned_start|date:"Ymd" %} ({{ ticket.effective_start|date:"d/m" }}){% endif %}</span>
+                        <span><i class="las la-play text-slate-400"></i> {% trans "Démarré" %} <b>{{ ticket.effective_start|date:"d/m H:i" }}</b></span>
                         {% endif %}
-                        {% if closure %}
-                        <span><i class="las la-hourglass-half text-slate-400"></i> {% if closure.in_progress %}<b class="text-blue-600">{% trans "En cours…" %}</b>{% else %}<b>{{ closure.real_label|default:"--" }}</b>{% endif %} / {{ closure.planned_label|default:"--" }}
-                            {% if not closure.in_progress and closure.delta_label %}<b class="{% if closure.delta_minutes > 0 %}text-rose-600{% elif closure.delta_minutes < 0 %}text-emerald-600{% endif %}">({% if closure.delta_minutes > 0 %}+{% endif %}{{ closure.delta_label }})</b>{% endif %}
-                        </span>
+                        {% if ticket.effective_end %}
+                        <span><i class="las la-stop text-slate-400"></i> {% trans "Arrêté" %} <b>{{ ticket.effective_end|date:"d/m H:i" }}</b></span>
                         {% endif %}
                         {% module_panels 'ticket' ticket 'context' %}
                         {% if ticket.equipment_id %}
@@ -113,45 +110,6 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
         <div class="px-5 sm:px-6 pb-5 flex flex-wrap gap-3">{{ side_panels }}</div>
         {% endif %}
 
-        <!-- Avancement -->
-        {% if ticket.status == 'canceled' %}
-        <div class="px-6 py-3 border-t border-slate-100 bg-rose-50/60 text-sm font-bold text-rose-700 flex items-center gap-2 rounded-b-2xl">
-            <i class="las la-ban text-lg"></i> {{ ticket.get_status_display }}
-        </div>
-        {% else %}
-        <ol class="px-5 sm:px-6 py-4 border-t border-slate-100 grid grid-cols-4 gap-2 text-xs font-bold">
-            {% with s=ticket.status %}
-            <li class="flex items-center gap-2 text-emerald-600">
-                <span class="h-6 w-6 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i class="las la-check"></i></span>
-                <span class="truncate">{% trans "En attente" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.created_at|date:"d/m/Y H:i" }}</span></span>
-            </li>
-            {% if s == 'pending' %}
-            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "Planifié" %}</span></li>
-            {% else %}
-            <li class="flex items-center gap-2 text-emerald-600">
-                <span class="h-6 w-6 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center"><i class="las la-check"></i></span>
-                <span class="truncate">{% trans "Planifié" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.planned_start|date:"d/m/Y H:i" }}</span></span>
-            </li>
-            {% endif %}
-            {% if ticket.effective_start %}
-            <li class="flex items-center gap-2 {% if s == 'in_progress' %}text-blue-600{% else %}text-emerald-600{% endif %}">
-                <span class="h-6 w-6 shrink-0 rounded-full {% if s == 'in_progress' %}bg-blue-500 animate-pulse{% else %}bg-emerald-500{% endif %} text-white flex items-center justify-center"><i class="las {% if s == 'in_progress' %}la-play{% else %}la-check{% endif %}"></i></span>
-                <span class="truncate">{% trans "En cours" %}<span class="hidden md:block font-medium text-slate-400">{{ ticket.effective_start|date:"d/m/Y H:i" }}</span></span>
-            </li>
-            {% else %}
-            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "En cours" %}</span></li>
-            {% endif %}
-            {% if s == 'done' or s == 'to_reschedule' %}
-            <li class="flex items-center gap-2 {% if s == 'to_reschedule' %}text-orange-600{% else %}text-emerald-600{% endif %}">
-                <span class="h-6 w-6 shrink-0 rounded-full {% if s == 'to_reschedule' %}bg-orange-500{% else %}bg-emerald-500{% endif %} text-white flex items-center justify-center"><i class="las {% if s == 'to_reschedule' %}la-redo-alt{% else %}la-check{% endif %}"></i></span>
-                <span class="truncate">{{ ticket.get_status_display }}<span class="hidden md:block font-medium text-slate-400">{{ ticket.effective_end|date:"d/m/Y H:i" }}</span></span>
-            </li>
-            {% else %}
-            <li class="flex items-center gap-2 text-slate-400"><span class="h-6 w-6 shrink-0 rounded-full border-2 border-slate-200"></span><span class="truncate">{% trans "Terminé" %}</span></li>
-            {% endif %}
-            {% endwith %}
-        </ol>
-        {% endif %}
     </section>
 
     {% if ticket.status == 'to_reschedule' or follow_up %}
@@ -262,10 +220,9 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
         </div>
         <div class="ticket-panel" data-panel="presences">
                 {% if ticket.is_team %}{% include "maintenance/_team_sessions.html" %}{% endif %}
-                <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Début Réel (Terrain)" %}</p><p class="text-lg font-bold text-slate-900">{{ ticket.effective_start|date:"d/m/Y H:i"|default:"--" }}</p></div>
                     <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Fin Réelle (Terrain)" %}</p><p class="text-lg font-bold text-slate-900">{% if ticket.effective_end %}{{ ticket.effective_end|date:"d/m/Y H:i" }}{% elif ticket.effective_start %}{% trans "En cours..." %}{% else %}--{% endif %}</p></div>
-                    <div class="p-4 rounded-xl border border-slate-200"><p class="text-xs font-bold text-slate-400 mb-1">{% trans "Durée réelle" %} / {% trans "Durée planifiée" %}</p><p class="text-lg font-bold text-slate-900">{% if closure %}{% if closure.in_progress %}{% trans "En cours…" %}{% else %}{{ closure.real_label|default:"--" }}{% endif %} / {{ closure.planned_label|default:"--" }}{% else %}--{% endif %}</p></div>
                 </div>
         </div>
         <div class="ticket-panel" data-panel="historique">

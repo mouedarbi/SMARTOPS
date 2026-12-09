@@ -3096,6 +3096,10 @@ msgstr "On break"
 msgid "Arrêté"
 msgstr "Stopped"
 
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Démarré"
+msgstr "Started"
+
 #: maintenance/views.py:247
 msgid "Ticket créé"
 msgstr "Ticket created"

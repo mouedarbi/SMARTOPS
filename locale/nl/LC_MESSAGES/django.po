@@ -3115,6 +3115,10 @@ msgstr "Gepauzeerd"
 msgid "Arrêté"
 msgstr "Gestopt"
 
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Démarré"
+msgstr "Gestart"
+
 #: maintenance/views.py:247
 msgid "Ticket créé"
 msgstr "Ticket aangemaakt"
