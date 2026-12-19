@@ -99,7 +99,7 @@
 
                 {% if plugin_menus %}
                 <!-- SECTION : EXTENSIONS (Dynamique via Pluggy, repliable) -->
-                <details class="smo-nav-section mt-4" data-section="extensions" open>
+                <details class="smo-nav-section mt-4" data-section="extensions">
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Extensions" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -303,11 +303,16 @@
         }
         function closeSidebar() { setSidebar(false); }
 
-        // Sections repliables du menu (Opérations reste toujours ouverte) : Extensions ouverte par défaut,
-        // Référentiel et Paramètres (les moins utilisées) repliées par défaut ; état choisi mémorisé dans le
-        // navigateur ; la section de la page courante reste ouverte.
+        // Sections repliables du menu (Opérations reste toujours ouverte) : Extensions, Référentiel et Paramètres
+        // repliées par défaut ; état choisi mémorisé dans le navigateur ; la section de la page courante est ouverte
+        // (Extensions : la page d'un module, reconnue à l'adresse de son entrée de menu).
         document.querySelectorAll('.smo-nav-section').forEach(function (section) {
-            const key = 'smo-nav2-' + section.dataset.section;
+            const key = 'smo-nav3-' + section.dataset.section;
+            if (!section.hasAttribute('data-active') && Array.prototype.some.call(section.querySelectorAll('a[href]'),
+                    function (a) { const href = a.getAttribute('href'); return href.length > 1 && location.pathname.indexOf(href) === 0; })) {
+                section.open = true;
+                section.setAttribute('data-active', '');
+            }
             if (!section.hasAttribute('data-active')) {
                 try {
                     const saved = localStorage.getItem(key);
