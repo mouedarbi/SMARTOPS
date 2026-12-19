@@ -142,6 +142,39 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         self.assertContains(response, 'bloc-sans-cadre')
         self.assertNotContains(response, 'smo-module-panel')
 
+    def test_dashboard_droplets(self):
+        """Tableau de bord : un droplet par module actif, trié par `order`, avec son lien ; module cassé ignoré."""
+        from system.models import SystemConfiguration
+        config = SystemConfiguration.get_instance()
+        config.company_name = 'Société Test'
+        config.save()
+
+        class DropletModule:
+            @hookimpl
+            def register_dashboard_widgets(self, request):
+                return [{'title': 'Droplet B', 'icon': 'la-star', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'droplet-b', 'obj': 'x'}, 'order': 20, 'url': '/app/fake/'},
+                        {'title': 'Droplet A', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'droplet-a', 'obj': request.user.username}, 'order': 10, 'wide': True}]
+
+        class BrokenDroplet:
+            @hookimpl
+            def register_dashboard_widgets(self, request):
+                raise RuntimeError("module cassé")
+
+        dashboard = reverse('dashboard')
+        self.assertNotContains(self.client.get(dashboard), 'smo-droplet')
+        self.register_module(DropletModule(), 'fake_module')
+        self.register_module(BrokenDroplet(), 'broken_module')
+        self.register_module(DropletModule(), 'inactive_module', active=False)
+        with self.assertLogs('plugins_system.hooks', level='ERROR'):
+            html = self.client.get(dashboard).content.decode()
+        self.assertEqual((html.count('droplet-a'), html.count('droplet-b')), (1, 1))
+        self.assertLess(html.index('droplet-a'), html.index('droplet-b'))
+        self.assertIn('droplet-a : chef_hooks', html)
+        self.assertIn('href="/app/fake/"', html)
+        self.assertIn('md:col-span-2', html)
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')

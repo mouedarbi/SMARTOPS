@@ -4,8 +4,8 @@ Projet : SMARTOPS (Core Application)
 Module : plugins_system
 Auteur : Mohamed Ouedarbi
 Version : 1.0
-Description : Balises de gabarit des modules : blocs de fiche ({% module_panels %}) et champs
-              ajoutés aux formulaires ({% module_form_fields %}).
+Description : Balises de gabarit des modules : blocs de fiche ({% module_panels %}), droplets du tableau
+              de bord ({% module_droplets %}) et champs ajoutés aux formulaires ({% module_form_fields %}).
 """
 
 import logging
@@ -55,6 +55,22 @@ def module_panels(context, target, obj, zone=None):
             wrapper = PANEL_WRAPPERS.get((target, zone)) or PANEL_WRAPPERS.get(target, 'plugins_system/_panel.html')
         html.append(render_to_string(wrapper,
                                      {'panel': panel, 'body': body}, request=request))
+    return mark_safe(''.join(html))
+
+
+@register.simple_tag(takes_context=True)
+def module_droplets(context):
+    """Droplets des modules actifs pour le tableau de bord, triés par `order` (vide sans module)."""
+    request = context.get('request')
+    html = []
+    droplets = collect('register_dashboard_widgets', request=request)
+    for droplet in sorted(droplets, key=lambda d: d.get('order', 100)):
+        try:
+            body = render_to_string(droplet['template'], droplet.get('context', {}), request=request)
+        except Exception:
+            logger.exception("Droplet de module illisible (%s), ignoré.", droplet.get('template'))
+            continue
+        html.append(render_to_string('plugins_system/_droplet.html', {'droplet': droplet, 'body': body}, request=request))
     return mark_safe(''.join(html))
 
 

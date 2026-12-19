@@ -24,8 +24,13 @@ class SmartOpsHookSpecs:
         """Entrées de la barre latérale : [{'label', 'url', 'icon'}]."""
 
     @hookspec
-    def register_dashboard_widgets(self):
-        """Widgets du tableau de bord (pas encore appelé par le Core)."""
+    def register_dashboard_widgets(self, request):
+        """
+        Droplets du tableau de bord : un résumé du module (chiffres, éléments à traiter, lien vers ses pages).
+        Retourne une liste : {'title': str, 'icon': 'la-…', 'template': 'paquet/_droplet.html', 'context': dict,
+        'url': str (facultatif : lien « Ouvrir »), 'wide': bool (facultatif : deux colonnes), 'order': int
+        (facultatif, 100 par défaut)}. Le gabarit reçoit `request` et les clés de `context`.
+        """
 
     @hookspec
     def enrich_template_context(self, context, request):

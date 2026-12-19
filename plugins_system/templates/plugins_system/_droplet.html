@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}Droplet d'un module sur le tableau de bord du Core : en-tête (icône, titre, lien) et contenu du module.{% endcomment %}
+<section class="smo-droplet bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden flex flex-col{% if droplet.wide %} md:col-span-2{% endif %}">
+    <header class="px-6 py-4 border-b border-slate-50 flex items-center gap-3">
+        <div class="h-9 w-9 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 shrink-0">
+            <i class="las {{ droplet.icon|default:'la-puzzle-piece' }} text-xl"></i>
+        </div>
+        <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide truncate">{{ droplet.title }}</h3>
+        {% if droplet.url %}<a href="{{ droplet.url }}" class="ml-auto text-xs font-bold text-blue-600 hover:text-blue-800 whitespace-nowrap">{% trans "Ouvrir" %} →</a>{% endif %}
+    </header>
+    <div class="p-6 flex-1">{{ body }}</div>
+</section>
