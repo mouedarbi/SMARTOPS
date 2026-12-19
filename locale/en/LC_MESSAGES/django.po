@@ -3370,6 +3370,10 @@ msgstr "No work orders yet."
 msgid "Votre Entreprise"
 msgstr "Your company"
 
+#: plugins_system/templates/plugins_system/_droplet.html:9
+msgid "Ouvrir"
+msgstr "Open"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identity validated"

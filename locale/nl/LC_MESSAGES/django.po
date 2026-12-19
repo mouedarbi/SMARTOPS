@@ -3389,6 +3389,10 @@ msgstr "Nog geen interventies."
 msgid "Votre Entreprise"
 msgstr "Uw bedrijf"
 
+#: plugins_system/templates/plugins_system/_droplet.html:9
+msgid "Ouvrir"
+msgstr "Openen"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identiteit gevalideerd"
