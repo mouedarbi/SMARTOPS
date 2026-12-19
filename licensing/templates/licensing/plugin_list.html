@@ -69,6 +69,7 @@
                         <th class="px-10 py-5">{% trans "Module" %}</th>
                         <th class="px-10 py-5">{% trans "Version" %}</th>
                         <th class="px-10 py-5">{% trans "Date d'installation" %}</th>
+                        <th class="px-10 py-5">{% trans "Tableau de bord" %}</th>
                         <th class="px-10 py-5 text-right">{% trans "Statut" %}</th>
                     </tr>
                 </thead>
@@ -92,6 +93,23 @@
                         <td class="px-10 py-6 text-sm font-medium text-slate-500">
                             {{ plugin.installed_at|date:"d M Y" }}
                         </td>
+                        <td class="px-10 py-6">
+                            {% if plugin.is_active %}
+                            <!-- Droplet du module sur le tableau de bord : affiché ou masqué -->
+                            <form method="post" action="{% url 'plugin_dashboard_toggle' plugin.pk %}" class="smo-dashboard-toggle">
+                                {% csrf_token %}
+                                <input type="hidden" name="show" value="{% if plugin.show_on_dashboard %}0{% else %}1{% endif %}">
+                                <button type="submit" role="switch" aria-checked="{% if plugin.show_on_dashboard %}true{% else %}false{% endif %}"
+                                        title="{% if plugin.show_on_dashboard %}{% trans "Masquer le droplet du tableau de bord" %}{% else %}{% trans "Afficher le droplet sur le tableau de bord" %}{% endif %}"
+                                        class="inline-flex items-center gap-3 text-xs font-bold {% if plugin.show_on_dashboard %}text-emerald-700{% else %}text-slate-400{% endif %}">
+                                    <span class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition {% if plugin.show_on_dashboard %}bg-emerald-500{% else %}bg-slate-200{% endif %}">
+                                        <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all {% if plugin.show_on_dashboard %}left-[22px]{% else %}left-0.5{% endif %}"></span>
+                                    </span>
+                                    {% if plugin.show_on_dashboard %}{% trans "Affiché" %}{% else %}{% trans "Masqué" %}{% endif %}
+                                </button>
+                            </form>
+                            {% else %}<span class="text-xs text-slate-300">—</span>{% endif %}
+                        </td>
                         <td class="px-10 py-6 text-right">
                             <div class="flex items-center justify-end gap-4">
                                 {% if plugin.is_active %}
@@ -112,7 +130,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="px-10 py-20 text-center">
+                        <td colspan="5" class="px-10 py-20 text-center">
                             <div class="h-20 w-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-200">
                                 <i class="las la-search text-4xl"></i>
                             </div>

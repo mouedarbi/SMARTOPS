@@ -9,6 +9,7 @@ Description : Modèle pour la gestion des plugins premium installés.
 """
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 import hashlib
 
 class Plugin(models.Model):
@@ -36,6 +37,8 @@ class Plugin(models.Model):
         help_text="Clé de licence (UUID) utilisée pour ce module"
     )
     is_active = models.BooleanField(default=False, verbose_name="Statut d'Activation")
+    # Droplet du module sur le tableau de bord du Core : affiché ou masqué (Paramètres > Modules).
+    show_on_dashboard = models.BooleanField(default=True, db_default=True, verbose_name=_("Droplet sur le tableau de bord"))
     installed_at = models.DateTimeField(auto_now_add=True, verbose_name="Date d'Installation")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Dernière Mise à Jour")
 

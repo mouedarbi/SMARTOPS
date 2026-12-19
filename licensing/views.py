@@ -93,6 +93,21 @@ def plugin_list_view(request):
 
 @login_required
 @user_passes_test(is_admin)
+def plugin_dashboard_toggle_view(request, pk):
+    """Affiche ou masque le droplet d'un module sur le tableau de bord du Core (POST)."""
+    if request.method != 'POST':
+        return redirect('plugin_list')
+    plugin = get_object_or_404(Plugin, pk=pk)
+    plugin.show_on_dashboard = request.POST.get('show') == '1'
+    plugin.save(update_fields=['show_on_dashboard', 'updated_at'])
+    if plugin.show_on_dashboard:
+        messages.success(request, _("Le droplet de « %(name)s » est affiché sur le tableau de bord.") % {'name': plugin.name})
+    else:
+        messages.success(request, _("Le droplet de « %(name)s » est masqué du tableau de bord.") % {'name': plugin.name})
+    return redirect('plugin_list')
+
+@login_required
+@user_passes_test(is_admin)
 def plugin_install_stream_view(request):
     """
     Vue de streaming qui exécute l'installation et renvoie les logs en live.

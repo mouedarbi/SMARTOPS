@@ -14,7 +14,7 @@ from django import template
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
-from plugins_system.hooks import collect
+from plugins_system.hooks import call_hook, collect
 
 logger = logging.getLogger(__name__)
 register = template.Library()
@@ -63,7 +63,16 @@ def module_droplets(context):
     """Droplets des modules actifs pour le tableau de bord, triés par `order` (vide sans module)."""
     request = context.get('request')
     html = []
-    droplets = collect('register_dashboard_widgets', request=request)
+    # Droplets des modules dont l'affichage est activé (Paramètres > Modules, colonne « Tableau de bord »).
+    try:
+        from licensing.models import Plugin
+        hidden = set(Plugin.objects.filter(show_on_dashboard=False).values_list('python_path', flat=True))
+    except Exception:
+        hidden = set()
+    droplets = []
+    for name, result in call_hook('register_dashboard_widgets', request=request):
+        if name not in hidden:
+            droplets.extend(result if isinstance(result, (list, tuple)) else [result])
     for droplet in sorted(droplets, key=lambda d: d.get('order', 100)):
         try:
             body = render_to_string(droplet['template'], droplet.get('context', {}), request=request)

@@ -175,6 +175,44 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         self.assertIn('href="/app/fake/"', html)
         self.assertIn('md:col-span-2', html)
 
+    def test_dashboard_droplet_can_be_hidden(self):
+        """Paramètres > Modules : l'administrateur masque ou réaffiche le droplet d'un module ; la gestion ne le peut pas."""
+        from licensing.models import Plugin
+        from system.models import SystemConfiguration
+        config = SystemConfiguration.get_instance()
+        config.company_name = 'Société Test'
+        config.save()
+
+        class DropletModule:
+            @hookimpl
+            def register_dashboard_widgets(self, request):
+                return [{'title': 'Droplet masquable', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'droplet-x', 'obj': 'y'}}]
+
+        self.register_module(DropletModule(), 'fake_module')
+        plugin = Plugin.objects.get(python_path='fake_module')
+        toggle = reverse('plugin_dashboard_toggle', args=[plugin.pk])
+        dashboard = reverse('dashboard')
+        self.assertContains(self.client.get(dashboard), 'droplet-x')
+        self.client.post(toggle, {'show': '0'})  # gestionnaire : refusé
+        plugin.refresh_from_db()
+        self.assertTrue(plugin.show_on_dashboard)
+        admin = CustomUser.objects.create_user(username='admin_hooks', password='x', role='admin')
+        self.client.force_login(admin)
+        page = self.client.get(reverse('plugin_list'))
+        self.assertContains(page, toggle)
+        self.assertContains(page, 'aria-checked="true"')
+        self.assertRedirects(self.client.post(toggle, {'show': '0'}), reverse('plugin_list'), fetch_redirect_response=False)
+        plugin.refresh_from_db()
+        self.assertFalse(plugin.show_on_dashboard)
+        self.assertNotContains(self.client.get(dashboard), 'droplet-x')
+        self.assertContains(self.client.get(reverse('plugin_list')), 'aria-checked="false"')
+        self.client.get(toggle)  # GET : rien ne change
+        self.client.post(toggle, {'show': '1'})
+        plugin.refresh_from_db()
+        self.assertTrue(plugin.show_on_dashboard)
+        self.assertContains(self.client.get(dashboard), 'droplet-x')
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')
