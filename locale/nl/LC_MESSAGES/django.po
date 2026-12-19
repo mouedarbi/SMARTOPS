@@ -3393,6 +3393,40 @@ msgstr "Uw bedrijf"
 msgid "Ouvrir"
 msgstr "Openen"
 
+#: licensing/templates/licensing/plugin_list.html
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masquer le droplet du tableau de bord"
+msgstr "Droplet verbergen op het dashboard"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Afficher le droplet sur le tableau de bord"
+msgstr "Droplet tonen op het dashboard"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Affiché"
+msgstr "Getoond"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masqué"
+msgstr "Verborgen"
+
+#: licensing/models.py
+msgid "Droplet sur le tableau de bord"
+msgstr "Droplet op het dashboard"
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet de « %(name)s » est affiché sur le tableau de bord."
+msgstr "De droplet van « %(name)s » wordt op het dashboard getoond."
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet de « %(name)s » est masqué du tableau de bord."
+msgstr "De droplet van « %(name)s » is verborgen op het dashboard."
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identiteit gevalideerd"
