@@ -113,11 +113,14 @@ class MyProfileTests(TestCase):
         self.assertRedirects(r, reverse('technician_profile'), fetch_redirect_response=False)
 
     def test_menu_sections(self):
-        """Opérations toujours ouverte (non repliable) ; les autres sections sont repliables, ouvertes par défaut."""
+        """Opérations toujours ouverte (non repliable) ; Référentiel et Paramètres repliées, sauf sur leurs pages."""
         r = self.client.get(reverse('ticket_list'))
         self.assertNotContains(r, 'data-section="operations"')
-        self.assertContains(r, 'data-section="referentiel" open>')
-        self.assertContains(r, 'data-section="parametres" open>')
+        self.assertContains(r, 'data-section="referentiel">')
+        self.assertContains(r, 'data-section="parametres">')
+        r = self.client.get(reverse('client_list'))
+        self.assertContains(r, 'data-section="referentiel" open data-active>')
+        self.assertContains(r, 'data-section="parametres">')
         r = self.client.get(reverse('equipment_type_list'))
         self.assertContains(r, 'data-section="parametres" open data-active>')
 

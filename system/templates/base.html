@@ -117,7 +117,7 @@
                 {% endif %}
 
                 <!-- SECTION : RÉFÉRENTIEL (clients, lieux, matériel, repliable) -->
-                <details class="smo-nav-section mt-4" data-section="referentiel" open{% if 'client' in nav_name or 'building' in nav_name or 'equipment' in nav_name and 'type' not in nav_name %} data-active{% endif %}>
+                <details class="smo-nav-section mt-4" data-section="referentiel"{% if 'client' in nav_name or 'building' in nav_name or 'equipment' in nav_name and 'type' not in nav_name %} open data-active{% endif %}>
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Référentiel" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -142,7 +142,7 @@
                 </details>
 
                 <!-- SECTION : PARAMÈTRES (avec séparateur, repliable) -->
-                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres" open{% if 'type' in nav_name or 'user' in nav_name or nav_name == 'system_config' or nav_name == 'plugin_list' or nav_name == 'sync_portal' %} data-active{% endif %}>
+                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres"{% if 'type' in nav_name or 'user' in nav_name or nav_name == 'system_config' or nav_name == 'plugin_list' or nav_name == 'sync_portal' %} open data-active{% endif %}>
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Paramètres" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -303,10 +303,11 @@
         }
         function closeSidebar() { setSidebar(false); }
 
-        // Sections repliables du menu (Opérations reste toujours ouverte) : ouvertes par défaut,
-        // état choisi mémorisé dans le navigateur ; la section de la page courante reste ouverte.
+        // Sections repliables du menu (Opérations reste toujours ouverte) : Extensions ouverte par défaut,
+        // Référentiel et Paramètres (les moins utilisées) repliées par défaut ; état choisi mémorisé dans le
+        // navigateur ; la section de la page courante reste ouverte.
         document.querySelectorAll('.smo-nav-section').forEach(function (section) {
-            const key = 'smo-nav-' + section.dataset.section;
+            const key = 'smo-nav2-' + section.dataset.section;
             if (!section.hasAttribute('data-active')) {
                 try {
                     const saved = localStorage.getItem(key);
