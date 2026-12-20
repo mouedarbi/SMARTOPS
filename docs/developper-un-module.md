@@ -58,7 +58,7 @@ déclarés dans `plugins_system/hookspecs.py` du Core. Deux règles valent pour 
 
 Un module peut appeler lui-même ces hooks génériques pour ses propres objets, avec ses propres noms
 (`target`, `form_name`) : c'est ainsi que Chantiers ouvre sa fiche, son formulaire et son onglet Relevé aux modules de métier.
-| `register_dashboard_widgets(request)` | Tableau de bord (droplets, entre les chiffres et l'activité récente) | `[{'title', 'icon', 'template', 'context', 'url', 'wide', 'order'}]` ; une carte par droplet, `wide` = deux colonnes, `url` = lien « Ouvrir » |
+| `register_dashboard_widgets(request)` | Tableau de bord (droplets, entre les chiffres et l'activité récente) | `[{'key', 'title', 'icon', 'template', 'context', 'url', 'wide', 'order', 'default'}]` ; une carte par droplet, `wide` = deux colonnes, `url` = lien « Ouvrir », `key` = identifiant stable du droplet dans le module (`main` par défaut), `default: False` = masqué tant que l'administrateur ne l'active pas (Paramètres > Modules), `context` peut être une fonction, appelée seulement si le droplet est affiché |
 | `extend_ticket_api(ticket, request)` | Sérialisation d'un ticket dans l'API (application mobile) | Dictionnaire JSON, placé dans `modules[<paquet>]` |
 
 Pas encore appelés par le Core : `enrich_template_context`, `register_periodic_tasks`,

@@ -3427,6 +3427,28 @@ msgstr "De droplet van « %(name)s » wordt op het dashboard getoond."
 msgid "Le droplet de « %(name)s » est masqué du tableau de bord."
 msgstr "De droplet van « %(name)s » is verborgen op het dashboard."
 
+#: licensing/views.py
+#, python-format
+msgid "Le droplet « %(title)s » de « %(name)s » est affiché sur le tableau de bord."
+msgstr "De droplet « %(title)s » van « %(name)s » wordt op het dashboard getoond."
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet « %(title)s » de « %(name)s » est masqué du tableau de bord."
+msgstr "De droplet « %(title)s » van « %(name)s » is verborgen op het dashboard."
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masquer ce droplet du tableau de bord"
+msgstr "Deze droplet verbergen op het dashboard"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Afficher ce droplet sur le tableau de bord"
+msgstr "Deze droplet op het dashboard tonen"
+
+#: licensing/models.py
+msgid "Droplets affichés"
+msgstr "Getoonde droplets"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identiteit gevalideerd"

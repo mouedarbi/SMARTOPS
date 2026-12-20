@@ -213,6 +213,58 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         self.assertTrue(plugin.show_on_dashboard)
         self.assertContains(self.client.get(dashboard), 'droplet-x')
 
+    def test_dashboard_droplets_chosen_one_by_one(self):
+        """Un module propose plusieurs droplets : l'administrateur active ceux qu'il veut ; un droplet masqué
+        par défaut n'apparaît (ni n'est calculé) qu'une fois activé ; masquer le module les masque tous."""
+        from licensing.models import Plugin
+        from system.models import SystemConfiguration
+        config = SystemConfiguration.get_instance()
+        config.company_name = 'Société Test'
+        config.save()
+        computed = []
+
+        def latest():
+            computed.append(1)
+            return {'label': 'droplet-liste', 'obj': 'z'}
+
+        class TwoDroplets:
+            @hookimpl
+            def register_dashboard_widgets(self, request):
+                return [{'key': 'chiffres', 'title': 'Chiffres du module', 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'droplet-chiffres', 'obj': 'y'}},
+                        {'key': 'derniers', 'title': 'Derniers éléments', 'default': False,
+                         'template': 'fake_module/_panel.html', 'context': latest}]
+
+        self.register_module(TwoDroplets(), 'fake_module')
+        plugin = Plugin.objects.get(python_path='fake_module')
+        toggle = reverse('plugin_dashboard_toggle', args=[plugin.pk])
+        dashboard = reverse('dashboard')
+        html = self.client.get(dashboard).content.decode()
+        self.assertIn('droplet-chiffres', html)
+        self.assertNotIn('droplet-liste', html)
+        self.assertEqual(computed, [])
+        self.client.post(toggle, {'droplet': 'derniers', 'show': '1'})  # gestionnaire : refusé
+        plugin.refresh_from_db()
+        self.assertEqual(plugin.dashboard_droplets, {})
+        admin = CustomUser.objects.create_user(username='admin_droplets', password='x', role='admin')
+        self.client.force_login(admin)
+        page = self.client.get(reverse('plugin_list')).content.decode()
+        self.assertIn('Chiffres du module', page)
+        self.assertIn('Derniers éléments', page)
+        self.assertIn('value="derniers"', page)
+        self.client.post(toggle, {'droplet': 'derniers', 'show': '1'})
+        self.client.post(toggle, {'droplet': 'chiffres', 'show': '0'})
+        plugin.refresh_from_db()
+        self.assertEqual(plugin.dashboard_droplets, {'derniers': True, 'chiffres': False})
+        self.assertTrue(plugin.show_on_dashboard)
+        html = self.client.get(dashboard).content.decode()
+        self.assertIn('droplet-liste', html)
+        self.assertNotIn('droplet-chiffres', html)
+        self.client.post(toggle, {'show': '0'})  # module entier masqué
+        html = self.client.get(dashboard).content.decode()
+        self.assertNotIn('droplet-liste', html)
+        self.assertNotIn('smo-droplet', html)
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')

@@ -3408,6 +3408,28 @@ msgstr "The droplet of “%(name)s” is shown on the dashboard."
 msgid "Le droplet de « %(name)s » est masqué du tableau de bord."
 msgstr "The droplet of “%(name)s” is hidden from the dashboard."
 
+#: licensing/views.py
+#, python-format
+msgid "Le droplet « %(title)s » de « %(name)s » est affiché sur le tableau de bord."
+msgstr "The “%(title)s” droplet of “%(name)s” is shown on the dashboard."
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet « %(title)s » de « %(name)s » est masqué du tableau de bord."
+msgstr "The “%(title)s” droplet of “%(name)s” is hidden from the dashboard."
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masquer ce droplet du tableau de bord"
+msgstr "Hide this droplet from the dashboard"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Afficher ce droplet sur le tableau de bord"
+msgstr "Show this droplet on the dashboard"
+
+#: licensing/models.py
+msgid "Droplets affichés"
+msgstr "Shown droplets"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identity validated"

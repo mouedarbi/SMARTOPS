@@ -84,7 +84,18 @@ def plugin_list_view(request):
             messages.warning(request, _("Veuillez saisir une clé de licence."))
         return redirect('plugin_list')
 
-    plugins = Plugin.objects.all().order_by('-installed_at')
+    plugins = list(Plugin.objects.all().order_by('-installed_at'))
+    # Droplets proposés par chaque module actif, avec le choix de l'administrateur.
+    from plugins_system.templatetags.module_hooks import droplets_by_module
+    offered = {}
+    for name, droplet in droplets_by_module(request):
+        offered.setdefault(name, []).append(droplet)
+    for plugin in plugins:
+        plugin.droplets = [
+            {'key': d['key'], 'title': d.get('title') or d['key'],
+             'shown': bool((plugin.dashboard_droplets or {}).get(d['key'], d['default']))}
+            for d in sorted(offered.get(plugin.python_path, []), key=lambda d: d.get('order', 100))
+        ] if plugin.is_active else []
     context = {
         'plugins': plugins,
         'page_title': "Gestion des Modules Premium"
@@ -94,11 +105,25 @@ def plugin_list_view(request):
 @login_required
 @user_passes_test(is_admin)
 def plugin_dashboard_toggle_view(request, pk):
-    """Affiche ou masque le droplet d'un module sur le tableau de bord du Core (POST)."""
+    """Affiche ou masque sur le tableau de bord du Core un module entier ou l'un de ses droplets (`droplet`, POST)."""
     if request.method != 'POST':
         return redirect('plugin_list')
     plugin = get_object_or_404(Plugin, pk=pk)
-    plugin.show_on_dashboard = request.POST.get('show') == '1'
+    show = request.POST.get('show') == '1'
+    key = request.POST.get('droplet', '').strip()[:100]
+    if key:
+        # Un droplet du module : choix gardé même si le module est masqué.
+        plugin.dashboard_droplets = {**(plugin.dashboard_droplets or {}), key: show}
+        plugin.save(update_fields=['dashboard_droplets', 'updated_at'])
+        from plugins_system.templatetags.module_hooks import droplets_by_module
+        title = next((d.get('title') or key for name, d in droplets_by_module(request)
+                      if name == plugin.python_path and d['key'] == key), key)
+        if show:
+            messages.success(request, _("Le droplet « %(title)s » de « %(name)s » est affiché sur le tableau de bord.") % {'title': title, 'name': plugin.name})
+        else:
+            messages.success(request, _("Le droplet « %(title)s » de « %(name)s » est masqué du tableau de bord.") % {'title': title, 'name': plugin.name})
+        return redirect('plugin_list')
+    plugin.show_on_dashboard = show
     plugin.save(update_fields=['show_on_dashboard', 'updated_at'])
     if plugin.show_on_dashboard:
         messages.success(request, _("Le droplet de « %(name)s » est affiché sur le tableau de bord.") % {'name': plugin.name})

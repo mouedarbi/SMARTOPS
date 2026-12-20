@@ -58,24 +58,41 @@ def module_panels(context, target, obj, zone=None):
     return mark_safe(''.join(html))
 
 
+def droplets_by_module(request):
+    """Droplets proposés par les modules actifs : [(nom du module, droplet)], `key` et `default` complétés."""
+    found = []
+    for name, result in call_hook('register_dashboard_widgets', request=request):
+        for droplet in (result if isinstance(result, (list, tuple)) else [result]):
+            if isinstance(droplet, dict):
+                droplet.setdefault('key', 'main')
+                droplet.setdefault('default', True)
+                found.append((name, droplet))
+    return found
+
+
 @register.simple_tag(takes_context=True)
 def module_droplets(context):
-    """Droplets des modules actifs pour le tableau de bord, triés par `order` (vide sans module)."""
+    """Droplets affichés des modules actifs pour le tableau de bord, triés par `order` (vide sans module)."""
     request = context.get('request')
     html = []
-    # Droplets des modules dont l'affichage est activé (Paramètres > Modules, colonne « Tableau de bord »).
+    # Choix de l'administrateur (Paramètres > Modules) : module affiché, puis droplet par droplet.
     try:
         from licensing.models import Plugin
-        hidden = set(Plugin.objects.filter(show_on_dashboard=False).values_list('python_path', flat=True))
+        plugins = {p.python_path: p for p in Plugin.objects.all()}
     except Exception:
-        hidden = set()
+        plugins = {}
     droplets = []
-    for name, result in call_hook('register_dashboard_widgets', request=request):
-        if name not in hidden:
-            droplets.extend(result if isinstance(result, (list, tuple)) else [result])
+    for name, droplet in droplets_by_module(request):
+        plugin = plugins.get(name)
+        if plugin is None or plugin.droplet_shown(droplet['key'], droplet['default']):
+            droplets.append(droplet)
     for droplet in sorted(droplets, key=lambda d: d.get('order', 100)):
         try:
-            body = render_to_string(droplet['template'], droplet.get('context', {}), request=request)
+            data = droplet.get('context') or {}
+            # Contenu calculé seulement pour un droplet affiché.
+            if callable(data):
+                data = data()
+            body = render_to_string(droplet['template'], data, request=request)
         except Exception:
             logger.exception("Droplet de module illisible (%s), ignoré.", droplet.get('template'))
             continue

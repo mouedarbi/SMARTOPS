@@ -59,7 +59,7 @@
                 <i class="las la-cubes text-2xl text-blue-600"></i>
                 {% trans "Modules Installés" %}
             </h3>
-            <span class="px-4 py-1 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase">{% blocktrans count counter=plugins.count %}{{ counter }} module{% plural %}{{ counter }} modules{% endblocktrans %}</span>
+            <span class="px-4 py-1 bg-slate-100 rounded-full text-[10px] font-black text-slate-500 uppercase">{% blocktrans count counter=plugins|length %}{{ counter }} module{% plural %}{{ counter }} modules{% endblocktrans %}</span>
         </div>
         
         <div class="overflow-x-auto">
@@ -108,6 +108,28 @@
                                     {% if plugin.show_on_dashboard %}{% trans "Affiché" %}{% else %}{% trans "Masqué" %}{% endif %}
                                 </button>
                             </form>
+                            {% if plugin.droplets|length > 1 or plugin.droplets and plugin.droplets.0.key != 'main' %}
+                            <!-- Droplets proposés par le module : chacun affiché ou masqué -->
+                            <ul class="smo-droplet-choices mt-3 space-y-2 border-l-2 border-slate-100 pl-3{% if not plugin.show_on_dashboard %} opacity-50{% endif %}">
+                                {% for droplet in plugin.droplets %}
+                                <li>
+                                    <form method="post" action="{% url 'plugin_dashboard_toggle' plugin.pk %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="droplet" value="{{ droplet.key }}">
+                                        <input type="hidden" name="show" value="{% if droplet.shown %}0{% else %}1{% endif %}">
+                                        <button type="submit" role="switch" aria-checked="{% if droplet.shown %}true{% else %}false{% endif %}"
+                                                title="{% if droplet.shown %}{% trans "Masquer ce droplet du tableau de bord" %}{% else %}{% trans "Afficher ce droplet sur le tableau de bord" %}{% endif %}"
+                                                class="inline-flex items-center gap-2 text-[11px] font-semibold {% if droplet.shown %}text-slate-700{% else %}text-slate-400{% endif %}">
+                                            <span class="relative inline-flex h-4 w-7 shrink-0 rounded-full transition {% if droplet.shown %}bg-emerald-500{% else %}bg-slate-200{% endif %}">
+                                                <span class="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all {% if droplet.shown %}left-[14px]{% else %}left-0.5{% endif %}"></span>
+                                            </span>
+                                            <span class="text-left">{{ droplet.title }}</span>
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
                             {% else %}<span class="text-xs text-slate-300">—</span>{% endif %}
                         </td>
                         <td class="px-10 py-6 text-right">

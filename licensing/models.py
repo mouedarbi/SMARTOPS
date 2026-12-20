@@ -39,6 +39,8 @@ class Plugin(models.Model):
     is_active = models.BooleanField(default=False, verbose_name="Statut d'Activation")
     # Droplet du module sur le tableau de bord du Core : affiché ou masqué (Paramètres > Modules).
     show_on_dashboard = models.BooleanField(default=True, db_default=True, verbose_name=_("Droplet sur le tableau de bord"))
+    # Choix de l'administrateur droplet par droplet : {clé du droplet: affiché}. Sans choix : `default` du droplet.
+    dashboard_droplets = models.JSONField(default=dict, blank=True, null=True, verbose_name=_("Droplets affichés"))
     installed_at = models.DateTimeField(auto_now_add=True, verbose_name="Date d'Installation")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="Dernière Mise à Jour")
 
@@ -48,6 +50,12 @@ class Plugin(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.slug}) - {'Actif' if self.is_active else 'Inactif'}"
+
+    def droplet_shown(self, key, default=True):
+        """Droplet `key` du module affiché sur le tableau de bord (module affiché, puis choix ou défaut du droplet)."""
+        if not self.show_on_dashboard:
+            return False
+        return bool((self.dashboard_droplets or {}).get(key, default))
 
     @staticmethod
     def hash_key(key):

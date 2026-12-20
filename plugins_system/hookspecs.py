@@ -29,7 +29,11 @@ class SmartOpsHookSpecs:
         Droplets du tableau de bord : un résumé du module (chiffres, éléments à traiter, lien vers ses pages).
         Retourne une liste : {'title': str, 'icon': 'la-…', 'template': 'paquet/_droplet.html', 'context': dict,
         'url': str (facultatif : lien « Ouvrir »), 'wide': bool (facultatif : deux colonnes), 'order': int
-        (facultatif, 100 par défaut)}. Le gabarit reçoit `request` et les clés de `context`.
+        (facultatif, 100 par défaut), 'key': str (facultatif : identifiant stable du droplet dans le module,
+        'main' par défaut), 'default': bool (facultatif : affiché tant que l'administrateur n'a rien choisi,
+        True par défaut)}. Le gabarit reçoit `request` et les clés de `context` ; `context` peut être une fonction
+        sans argument, appelée seulement si le droplet est affiché. L'administrateur choisit les droplets affichés
+        dans Paramètres > Modules.
         """
 
     @hookspec
