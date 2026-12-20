@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,9 +8,9 @@
     <!-- Indexation interdite -->
     <meta name="robots" content="noindex, nofollow">
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{% static 'system/vendor/tailwindcss-3.4.17/tailwindcss.js' %}"></script>
     <!-- Icons (Line Awesome) -->
-    <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+    <link rel="stylesheet" href="{% static 'system/vendor/line-awesome-1.3.0/css/line-awesome.min.css' %}">
     
     <style>
         @media print {

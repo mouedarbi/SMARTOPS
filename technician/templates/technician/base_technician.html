@@ -1,11 +1,12 @@
+{% load static %}
 {% load i18n %}<!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE|default:"fr" }}" class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% block title %}{{ page_title }}{% endblock %} - SMARTOPS</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="{% static 'system/vendor/tailwindcss-3.4.17/tailwindcss.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'system/vendor/fontawesome-free-6.0.0/css/all.min.css' %}">
     <style>
         body { -webkit-tap-highlight-color: transparent; }
         .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; }
