@@ -5,7 +5,7 @@
 {% block page_title %}{% trans "Types d'intervention" %}{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto space-y-6">
+<div class="w-full space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-sm text-slate-500 max-w-2xl">{% trans "Les types proposés apparaissent dans l'écran Intervention ; les autres sont créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des interventions ou créé par un module se désactive, il ne se supprime pas." %}</p>
         <a href="{% url 'ticket_type_create' %}" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700"><i class="las la-plus"></i> {% trans "Ajouter un type" %}</a>

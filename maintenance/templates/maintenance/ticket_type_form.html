@@ -5,7 +5,7 @@
 {% block page_title %}{% if ticket_type %}{% trans "Type d'intervention" %} : {{ ticket_type.label }}{% else %}{% trans "Nouveau type d'intervention" %}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
+<div class="w-full bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
     <form method="post" class="space-y-6">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="p-4 rounded-2xl bg-rose-50 text-rose-700 text-sm">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
