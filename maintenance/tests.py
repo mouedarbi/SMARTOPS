@@ -986,9 +986,12 @@ class TechnicianCalendarTestCase(TestCase):
         http = HttpClient()
         http.login(username='chef_cal', password='Password123!')
         expected = {
-            'fr': ('Calendrier des Interventions', 'Nouveau Ticket', 'Dépannage / Réparation', "SMO_CALENDAR_LOCALE = 'fr'"),
-            'nl': ('Interventiekalender', 'Nieuw ticket', 'Panne / Herstelling', "SMO_CALENDAR_LOCALE = 'nl'"),
-            'en': ('Work order calendar', 'New ticket', 'Breakdown / Repair', "SMO_CALENDAR_LOCALE = 'en-gb'"),
+            'fr': ('Calendrier des Interventions', 'Nouvelle intervention', 'Par technicien', 'Tous les techniciens',
+                   'Dépannage / Réparation', "SMO_CALENDAR_LOCALE = 'fr'"),
+            'nl': ('Interventiekalender', 'Nieuwe interventie', 'Per technicus', 'Alle technici',
+                   'Panne / Herstelling', "SMO_CALENDAR_LOCALE = 'nl'"),
+            'en': ('Work order calendar', 'New work order', 'By technician', 'All technicians',
+                   'Breakdown / Repair', "SMO_CALENDAR_LOCALE = 'en-gb'"),
         }
         for language, texts in expected.items():
             self.manager.language = language
@@ -996,6 +999,22 @@ class TechnicianCalendarTestCase(TestCase):
             response = http.get(reverse('maintenance_calendar'))
             for text in texts:
                 self.assertContains(response, text, msg_prefix=language)
+
+    def test_planning_all_technicians_tab(self):
+        """Onglet « Tous les techniciens » : une ligne par technicien, événements de tous les techniciens."""
+        http = HttpClient()
+        http.login(username='chef_cal', password='Password123!')
+        response = http.get(reverse('maintenance_calendar') + '?vue=tous')
+        self.assertEqual(response.context['view_mode'], 'tous')
+        ids = [t.pk for t in Technician.objects.all()]
+        self.assertEqual(sorted(r['id'] for r in response.context['resources']), sorted(ids))
+        self.assertContains(response, 'SmoResources.create')
+        self.assertIn('?technicians=', response.context['events_url'])
+        self.assertNotContains(response, 'id="technician-filter"')
+        # Onglet par défaut : un technicien à la fois, avec le choix du technicien.
+        response = http.get(reverse('maintenance_calendar'))
+        self.assertEqual(response.context['view_mode'], 'technicien')
+        self.assertContains(response, 'id="technician-filter"')
 
     def test_technician_pages_are_translated(self):
         """Étape 5 de la traduction : équipe technique et fiche technicien en FR / NL / EN."""
@@ -1029,13 +1048,13 @@ class TechnicianCalendarTestCase(TestCase):
         self.assertEqual(response.context['events_url'], expected)
 
     def test_planning_shows_one_technician_at_a_time(self):
-        """Pas de vue « tous les techniciens » au Planning : un technicien par défaut, jamais le planning global."""
+        """Onglet par défaut du Planning : un technicien à la fois (la vue de tous est dans son propre onglet)."""
         http = HttpClient()
         http.login(username='chef_cal', password='Password123!')
         response = http.get(reverse('maintenance_calendar'))
         self.assertIsNotNone(response.context['selected_technician'])
         self.assertIn('?technician=', response.context['events_url'])
-        self.assertNotContains(response, 'Tous les techniciens')
+        self.assertEqual(response.context['view_mode'], 'technicien')
 
     def test_technician_api_reads_calendar(self):
         """L'API technicien lit son calendrier et expose son slug."""

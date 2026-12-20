@@ -2478,6 +2478,18 @@ msgstr "Planning"
 msgid "Nouveau Ticket"
 msgstr "Nieuw ticket"
 
+#: maintenance/templates/maintenance/calendar.html
+msgid "Nouvelle intervention"
+msgstr "Nieuwe interventie"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Par technicien"
+msgstr "Per technicus"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Tous les techniciens"
+msgstr "Alle technici"
+
 #: maintenance/templates/maintenance/calendar.html:32
 msgid "Aucun technicien enregistré."
 msgstr "Geen technicus geregistreerd."

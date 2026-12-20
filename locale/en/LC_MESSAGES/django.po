@@ -2467,6 +2467,18 @@ msgstr "Schedule"
 msgid "Nouveau Ticket"
 msgstr "New ticket"
 
+#: maintenance/templates/maintenance/calendar.html
+msgid "Nouvelle intervention"
+msgstr "New work order"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Par technicien"
+msgstr "By technician"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Tous les techniciens"
+msgstr "All technicians"
+
 #: maintenance/templates/maintenance/calendar.html:32
 msgid "Aucun technicien enregistré."
 msgstr "No technician registered."

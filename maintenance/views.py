@@ -503,19 +503,27 @@ def technician_detail(request, pk):
 @user_passes_test(is_management_staff)
 def maintenance_calendar(request):
     """
-    Planning d'un technicien à la fois (?technician=, le premier par défaut) : tous les techniciens
-    ensemble seraient illisibles. La vue d'ensemble se fait dans la liste des interventions.
+    Planning en deux onglets :
+    - « Par technicien » (par défaut) : le calendrier d'un technicien (?technician=, le premier par défaut) ;
+    - « Tous les techniciens » (?vue=tous) : une ligne par technicien sur la semaine, pour voir la charge
+      de chacun et qui est libre (interventions et travaux de chantier).
     """
     technicians = Technician.objects.select_related('user').order_by('user__first_name', 'user__last_name', 'user__username')
-    technician_id = request.GET.get('technician') or ''
-    selected_technician = (technicians.filter(pk=technician_id).first() if technician_id.isdigit() else None) or technicians.first()
-    events_url = f"{reverse('api_events')}?technician={selected_technician.pk}" if selected_technician else None
+    view_mode = 'tous' if request.GET.get('vue') == 'tous' else 'technicien'
     context = {
         'page_title': "Calendrier des Interventions",
         'technicians': technicians,
-        'selected_technician': selected_technician,
-        'events_url': events_url,
+        'view_mode': view_mode,
     }
+    if view_mode == 'tous':
+        ids = ','.join(str(t.pk) for t in technicians)
+        context['resources'] = [{'id': t.pk, 'title': str(t)} for t in technicians]
+        context['events_url'] = f"{reverse('api_events')}?technicians={ids}" if ids else None
+    else:
+        technician_id = request.GET.get('technician') or ''
+        selected_technician = (technicians.filter(pk=technician_id).first() if technician_id.isdigit() else None) or technicians.first()
+        context['selected_technician'] = selected_technician
+        context['events_url'] = f"{reverse('api_events')}?technician={selected_technician.pk}" if selected_technician else None
     return render(request, 'maintenance/calendar.html', context)
 
 from django.http import JsonResponse
