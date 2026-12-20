@@ -77,10 +77,9 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">{{ droplets }}</div>
     {% endif %}
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Activité Récente (Grand) -->
-        <div class="lg:col-span-2">
+    <div>
+        <!-- Activité récente (toute la largeur) -->
+        <div>
             <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
                 <div class="p-8 border-b border-slate-50 flex items-center justify-between">
                     <h3 class="text-xl font-bold text-slate-800 flex items-center gap-3">
@@ -129,44 +128,6 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- Infos Entreprise (Petit) -->
-        <div>
-            <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                <div class="p-6 bg-slate-50 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-800 flex items-center gap-2 text-sm uppercase tracking-wide">
-                        <i class="las la-info-circle text-lg text-blue-600"></i>
-                        {% trans "Votre Entreprise" %}
-                    </h3>
-                </div>
-                <div class="p-8">
-                    <div class="text-center mb-6">
-                        {% if config.company_logo %}
-                            <img src="{{ config.company_logo.url }}" alt="Logo" class="max-h-24 mx-auto mb-4 rounded-xl shadow-sm p-1 bg-white border border-slate-100">
-                        {% else %}
-                            <div class="h-20 w-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400 font-bold">SM</div>
-                        {% endif %}
-                        <h4 class="text-xl font-black text-slate-800 leading-tight">{{ config.company_name }}</h4>
-                        <p class="text-xs text-slate-400 mt-1 uppercase tracking-widest font-black">{% trans "Identité Validée" %}</p>
-                    </div>
-
-                    <div class="space-y-4 pt-6 border-t border-slate-50">
-                        <div class="flex items-center gap-3 text-slate-600">
-                            <i class="las la-map-marker-alt text-xl text-blue-400"></i>
-                            <span class="text-xs font-bold">{{ config.company_address|truncatechars:40 }}</span>
-                        </div>
-                        <div class="flex items-center gap-3 text-slate-600">
-                            <i class="las la-at text-xl text-blue-400"></i>
-                            <span class="text-xs font-bold">{{ config.company_email }}</span>
-                        </div>
-                    </div>
-                    
-                    <a href="{% url 'system_config' %}" class="mt-8 block w-full bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold text-center py-3 rounded-xl text-sm transition border border-slate-100">
-                        {% trans "Éditer les informations" %}
-                    </a>
                 </div>
             </div>
         </div>
