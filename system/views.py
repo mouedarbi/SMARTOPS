@@ -7,7 +7,11 @@ Version : 1.0
 Description : Vues pour la gestion de la configuration système.
 """
 
+import json
+
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.utils.translation import gettext as _
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -15,7 +19,7 @@ from .models import SystemConfiguration
 from .forms import SystemConfigurationForm
 from inventory.models import Equipment, Building, Client
 from maintenance.models import MaintenanceTicket
-from accounts.views import is_management_staff
+from accounts.views import is_admin, is_management_staff
 
 @login_required
 @user_passes_test(is_management_staff)
@@ -48,6 +52,22 @@ def dashboard_view(request):
         'recent_tickets': recent_tickets,
     }
     return render(request, 'system/dashboard.html', context)
+
+@login_required
+@user_passes_test(is_admin)
+@require_POST
+def dashboard_layout_view(request):
+    """Enregistre la disposition du tableau de bord (JSON du glisser-déposer, administrateur, pour tout le monde)."""
+    from plugins_system.templatetags.module_hooks import clean_layout
+    try:
+        data = json.loads(request.body or b'{}')
+    except ValueError:
+        return JsonResponse({'ok': False}, status=400)
+    config = SystemConfiguration.get_instance()
+    layout = clean_layout(data)
+    config.dashboard_layout = layout if layout['rows'] else {}
+    config.save(update_fields=['dashboard_layout'])
+    return JsonResponse({'ok': True})
 
 @login_required
 @user_passes_test(is_management_staff)

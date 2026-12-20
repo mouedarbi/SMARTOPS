@@ -265,6 +265,53 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         self.assertNotIn('droplet-liste', html)
         self.assertNotIn('smo-droplet', html)
 
+    def test_dashboard_layout_by_admin(self):
+        """Tableau de bord sur mesure : l'administrateur enregistre des rangées de 1 à 3 colonnes pour tout le monde ;
+        droplet non placé ajouté à la fin ; repères inconnus ou doublés ignorés ; gestionnaire refusé ; retour au défaut."""
+        import json
+        from system.models import SystemConfiguration
+        config = SystemConfiguration.get_instance()
+        config.company_name = 'Société Test'
+        config.save()
+
+        class ThreeDroplets:
+            @hookimpl
+            def register_dashboard_widgets(self, request):
+                return [{'key': k, 'title': k, 'template': 'fake_module/_panel.html',
+                         'context': {'label': 'droplet-' + k, 'obj': 'y'}, 'order': i}
+                        for i, k in enumerate(('un', 'deux', 'trois'))]
+
+        self.register_module(ThreeDroplets(), 'fake_module')
+        dashboard, save = reverse('dashboard'), reverse('dashboard_layout')
+        html = self.client.get(dashboard).content.decode()
+        self.assertIn('md:grid-cols-3', html)
+        self.assertNotIn('data-save-url', html)  # gestionnaire : pas de « Personnaliser »
+        layout = {'rows': [{'cols': 1, 'cells': [['fake_module:trois']]},
+                           {'cols': 2, 'cells': [['fake_module:un', 'inconnu:x'], ['fake_module:trois']]}]}
+        response = self.client.post(save, json.dumps(layout), content_type='application/json')
+        self.assertEqual(response.status_code, 302)  # gestionnaire refusé
+        config.refresh_from_db()
+        self.assertFalse(config.dashboard_layout)
+        admin = CustomUser.objects.create_user(username='admin_layout', password='x', role='admin')
+        self.client.force_login(admin)
+        self.assertIn('data-save-url', self.client.get(dashboard).content.decode())
+        self.assertEqual(self.client.get(save).status_code, 405)
+        response = self.client.post(save, json.dumps(layout), content_type='application/json')
+        self.assertEqual(response.json(), {'ok': True})
+        config.refresh_from_db()
+        self.assertEqual(config.dashboard_layout['rows'][1]['cells'], [['fake_module:un', 'inconnu:x'], []])
+        html = self.client.get(dashboard).content.decode()
+        rows = html[html.index('data-smo-rows'):]
+        # Rangée pleine largeur avec « trois », puis 2 colonnes avec « un », puis « deux » non placé à la fin.
+        self.assertLess(rows.index('droplet-trois'), rows.index('md:grid-cols-2'))
+        self.assertLess(rows.index('md:grid-cols-2'), rows.index('droplet-un'))
+        self.assertLess(rows.index('droplet-un'), rows.index('droplet-deux'))
+        self.assertEqual(rows.count('droplet-trois'), 1)
+        self.assertEqual(self.client.post(save, 'pas du json', content_type='application/json').status_code, 400)
+        self.client.post(save, json.dumps({'rows': []}), content_type='application/json')
+        config.refresh_from_db()
+        self.assertEqual(config.dashboard_layout, {})
+
     def test_no_module_no_panel(self):
         response = self.client.get(reverse('client_detail', args=[self.customer.pk]))
         self.assertNotContains(response, 'smo-module-panel')

@@ -1,0 +1,75 @@
+{% load i18n static %}
+{% comment %}
+Zone des droplets du tableau de bord : rangées de 1, 2 ou 3 colonnes choisies par l'administrateur.
+« Personnaliser » (administrateur) : glisser-déposer des droplets (SortableJS servi par le Core), rangées
+ajoutées, supprimées, déplacées, nombre de colonnes changé, puis enregistrement (system/js/smo-dashboard.js).
+{% endcomment %}
+{% if has_droplets %}
+<section id="smo-dashboard" class="mb-10"
+         {% if can_edit %}data-save-url="{% url 'dashboard_layout' %}"
+         data-msg-error="{% trans "La disposition n'a pas pu être enregistrée." %}"
+         data-msg-last-row="{% trans "Le tableau de bord garde au moins une rangée." %}"
+         data-msg-reset="{% trans "Revenir à la disposition par défaut ?" %}"{% endif %}>
+    {% if can_edit %}
+    {% csrf_token %}
+    <div class="flex flex-wrap items-center justify-end gap-2 mb-4">
+        <button type="button" data-smo-dash="edit"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+            <i class="las la-th-large text-base text-blue-600"></i>{% trans "Personnaliser" %}
+        </button>
+        <div data-smo-dash-tools class="hidden flex-wrap items-center gap-2">
+            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">{% trans "Ajouter une rangée" %}</span>
+            <button type="button" data-smo-dash="add" data-n="1" class="smo-dash-btn">{% trans "Toute la largeur" %}</button>
+            <button type="button" data-smo-dash="add" data-n="2" class="smo-dash-btn">{% trans "2 colonnes" %}</button>
+            <button type="button" data-smo-dash="add" data-n="3" class="smo-dash-btn">{% trans "3 colonnes" %}</button>
+            <span class="w-px h-6 bg-slate-200 mx-1"></span>
+            <button type="button" data-smo-dash="reset" class="smo-dash-btn">{% trans "Disposition par défaut" %}</button>
+            <button type="button" data-smo-dash="cancel" class="smo-dash-btn">{% trans "Annuler" %}</button>
+            <button type="button" data-smo-dash="save"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+                <i class="las la-save text-base"></i>{% trans "Enregistrer" %}
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div data-smo-rows class="space-y-6">
+        {% for row in rows %}
+        <div class="smo-row" data-cols="{{ row.cols }}">
+            {% if can_edit %}{% include "plugins_system/_dashboard_row_tools.html" %}{% endif %}
+            <div class="smo-row-grid grid grid-cols-1 md:grid-cols-{{ row.cols }} gap-6">
+                {% for cell in row.cells %}
+                <div class="smo-col flex flex-col gap-6 min-w-0">
+                    {% for item in cell %}<div class="smo-drop flex flex-col" data-id="{{ item.id }}">{{ item.html }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if can_edit %}
+    <template data-smo-row-template>
+        <div class="smo-row" data-cols="1">
+            {% include "plugins_system/_dashboard_row_tools.html" %}
+            <div class="smo-row-grid grid grid-cols-1 md:grid-cols-1 gap-6"><div class="smo-col flex flex-col gap-6 min-w-0"></div></div>
+        </div>
+    </template>
+    <style>
+        .smo-dash-btn { display:inline-flex; align-items:center; padding:.5rem .9rem; border-radius:.75rem; background:#fff;
+                        border:1px solid #e2e8f0; font-size:.75rem; font-weight:700; color:#475569; }
+        .smo-dash-btn:hover { background:#f8fafc; }
+        .smo-dash-btn[aria-pressed="true"] { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
+        #smo-dashboard.smo-editing [data-smo-dash="edit"] { display:none; }
+        #smo-dashboard.smo-editing [data-smo-dash-tools], #smo-dashboard.smo-editing .smo-row-tools { display:flex; }
+        #smo-dashboard.smo-editing .smo-row { padding:.75rem; border-radius:1.75rem; background:#f8fafc; border:1px solid #e2e8f0; }
+        #smo-dashboard.smo-editing .smo-col { min-height:140px; padding:.5rem; border:2px dashed #cbd5e1; border-radius:1.5rem; }
+        #smo-dashboard.smo-editing .smo-drop { cursor:grab; }
+        #smo-dashboard.smo-editing .smo-drop a { pointer-events:none; }
+        #smo-dashboard .smo-ghost { opacity:.35; }
+    </style>
+    <script src="{% static 'system/vendor/sortablejs-1.15.6/Sortable.min.js' %}"></script>
+    <script src="{% static 'system/js/smo-dashboard.js' %}"></script>
+    {% endif %}
+</section>
+{% endif %}

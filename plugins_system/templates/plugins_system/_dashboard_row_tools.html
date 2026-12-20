@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}Outils d'une rangée du tableau de bord en mode « Personnaliser » (administrateur).{% endcomment %}
+<div class="smo-row-tools hidden flex-wrap items-center gap-2 mb-3">
+    <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">{% trans "Colonnes" %}</span>
+    <button type="button" data-row="cols" data-n="1" class="smo-dash-btn" title="{% trans "Toute la largeur" %}">1</button>
+    <button type="button" data-row="cols" data-n="2" class="smo-dash-btn" title="{% trans "2 colonnes" %}">2</button>
+    <button type="button" data-row="cols" data-n="3" class="smo-dash-btn" title="{% trans "3 colonnes" %}">3</button>
+    <span class="ml-auto"></span>
+    <button type="button" data-row="up" class="smo-dash-btn" title="{% trans "Monter la rangée" %}"><i class="las la-arrow-up"></i></button>
+    <button type="button" data-row="down" class="smo-dash-btn" title="{% trans "Descendre la rangée" %}"><i class="las la-arrow-down"></i></button>
+    <button type="button" data-row="delete" class="smo-dash-btn" title="{% trans "Supprimer la rangée (ses droplets passent dans une autre rangée)" %}"><i class="las la-trash-alt text-rose-600"></i></button>
+</div>

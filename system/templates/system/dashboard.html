@@ -71,13 +71,8 @@
         </div>
     </div>
 
-    <!-- Droplets des modules (Extensions) : un résumé par module actif -->
-    {% module_droplets as droplets %}
-    {% if droplets %}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">{{ droplets }}</div>
-    {% endif %}
 
-    <div>
+    <div class="mb-10">
         <!-- Activité récente (toute la largeur) -->
         <div>
             <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
@@ -133,6 +128,9 @@
         </div>
 
     </div>
+
+    <!-- Droplets des modules (Extensions) : disposition sur mesure choisie par l'administrateur -->
+    {% module_dashboard %}
 </div>
 
 {% if user.is_admin or user.is_superuser %}

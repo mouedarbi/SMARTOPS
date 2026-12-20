@@ -46,6 +46,11 @@ class SystemConfiguration(models.Model):
     company_vat = models.CharField(max_length=50, blank=True, verbose_name="Numéro de TVA")
     company_logo = models.ImageField(upload_to='system/logos/', blank=True, null=True, verbose_name="Logo Entreprise")
 
+    # Disposition du tableau de bord choisie par l'administrateur pour tout le monde :
+    # {'rows': [{'cols': 1|2|3, 'cells': [[« module:clé », ...], ...]}]}. Vide : disposition par défaut.
+    dashboard_layout = models.JSONField(default=dict, blank=True, null=True, editable=False,
+                                        verbose_name="Disposition du tableau de bord")
+
     class Meta:
         verbose_name = "Configuration Système"
         verbose_name_plural = "Configuration Système"

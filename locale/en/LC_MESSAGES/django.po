@@ -3430,6 +3430,61 @@ msgstr "Show this droplet on the dashboard"
 msgid "Droplets affichés"
 msgstr "Shown droplets"
 
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "La disposition n'a pas pu être enregistrée."
+msgstr "The layout could not be saved."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Le tableau de bord garde au moins une rangée."
+msgstr "The dashboard keeps at least one row."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Revenir à la disposition par défaut ?"
+msgstr "Go back to the default layout?"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Personnaliser"
+msgstr "Customise"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Ajouter une rangée"
+msgstr "Add a row"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Toute la largeur"
+msgstr "Full width"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "2 colonnes"
+msgstr "2 columns"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "3 colonnes"
+msgstr "3 columns"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Disposition par défaut"
+msgstr "Default layout"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Colonnes"
+msgstr "Columns"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Monter la rangée"
+msgstr "Move row up"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Descendre la rangée"
+msgstr "Move row down"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Supprimer la rangée (ses droplets passent dans une autre rangée)"
+msgstr "Delete the row (its droplets move to another row)"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identity validated"

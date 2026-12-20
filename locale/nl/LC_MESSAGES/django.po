@@ -3449,6 +3449,61 @@ msgstr "Deze droplet op het dashboard tonen"
 msgid "Droplets affichés"
 msgstr "Getoonde droplets"
 
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "La disposition n'a pas pu être enregistrée."
+msgstr "De indeling kon niet worden opgeslagen."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Le tableau de bord garde au moins une rangée."
+msgstr "Het dashboard houdt minstens één rij."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Revenir à la disposition par défaut ?"
+msgstr "Terug naar de standaardindeling?"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Personnaliser"
+msgstr "Aanpassen"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Ajouter une rangée"
+msgstr "Rij toevoegen"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Toute la largeur"
+msgstr "Volledige breedte"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "2 colonnes"
+msgstr "2 kolommen"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "3 colonnes"
+msgstr "3 kolommen"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Disposition par défaut"
+msgstr "Standaardindeling"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Colonnes"
+msgstr "Kolommen"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Monter la rangée"
+msgstr "Rij omhoog"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Descendre la rangée"
+msgstr "Rij omlaag"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Supprimer la rangée (ses droplets passent dans une autre rangée)"
+msgstr "Rij verwijderen (de droplets gaan naar een andere rij)"
+
 #: system/templates/system/dashboard.html:147
 msgid "Identité Validée"
 msgstr "Identiteit gevalideerd"

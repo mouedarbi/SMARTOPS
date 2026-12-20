@@ -5,7 +5,7 @@ Module : plugins_system
 Auteur : Mohamed Ouedarbi
 Version : 1.0
 Description : Balises de gabarit des modules : blocs de fiche ({% module_panels %}), droplets du tableau
-              de bord ({% module_droplets %}) et champs ajoutés aux formulaires ({% module_form_fields %}).
+              de bord ({% module_dashboard %}, disposition sur mesure ; {% module_droplets %}) et champs ajoutés aux formulaires ({% module_form_fields %}).
 """
 
 import logging
@@ -70,23 +70,21 @@ def droplets_by_module(request):
     return found
 
 
-@register.simple_tag(takes_context=True)
-def module_droplets(context):
-    """Droplets affichés des modules actifs pour le tableau de bord, triés par `order` (vide sans module)."""
-    request = context.get('request')
-    html = []
-    # Choix de l'administrateur (Paramètres > Modules) : module affiché, puis droplet par droplet.
+def shown_droplets(request):
+    """Droplets affichés (choix de Paramètres > Modules), rendus et triés par `order` : [{'id', 'droplet', 'html'}].
+    `id` = « module:clé », repère du droplet dans la disposition du tableau de bord."""
     try:
         from licensing.models import Plugin
         plugins = {p.python_path: p for p in Plugin.objects.all()}
     except Exception:
         plugins = {}
-    droplets = []
+    found = []
     for name, droplet in droplets_by_module(request):
         plugin = plugins.get(name)
         if plugin is None or plugin.droplet_shown(droplet['key'], droplet['default']):
-            droplets.append(droplet)
-    for droplet in sorted(droplets, key=lambda d: d.get('order', 100)):
+            found.append((name, droplet))
+    rendered = []
+    for name, droplet in sorted(found, key=lambda item: item[1].get('order', 100)):
         try:
             data = droplet.get('context') or {}
             # Contenu calculé seulement pour un droplet affiché.
@@ -96,8 +94,72 @@ def module_droplets(context):
         except Exception:
             logger.exception("Droplet de module illisible (%s), ignoré.", droplet.get('template'))
             continue
-        html.append(render_to_string('plugins_system/_droplet.html', {'droplet': droplet, 'body': body}, request=request))
-    return mark_safe(''.join(html))
+        rendered.append({'id': f"{name}:{droplet['key']}", 'droplet': droplet,
+                         'html': render_to_string('plugins_system/_droplet.html', {'droplet': droplet, 'body': body},
+                                                  request=request)})
+    return rendered
+
+
+def dashboard_rows(droplets, layout):
+    """Rangées du tableau de bord : la disposition enregistrée (droplets absents ou masqués ignorés), puis les droplets
+    pas encore placés répartis dans une dernière rangée de 3 colonnes. [{'cols': n, 'cells': [[droplet, ...], ...]}]."""
+    by_id = {d['id']: d for d in droplets}
+    placed = set()
+    rows = []
+    for row in (layout or {}).get('rows', []):
+        cols = row.get('cols') if row.get('cols') in (1, 2, 3) else 3
+        cells = [[] for _ in range(cols)]
+        for index, ids in enumerate((row.get('cells') or [])[:cols]):
+            for droplet_id in ids:
+                if droplet_id in by_id and droplet_id not in placed:
+                    cells[index].append(by_id[droplet_id])
+                    placed.add(droplet_id)
+        rows.append({'cols': cols, 'cells': cells})
+    rest = [d for d in droplets if d['id'] not in placed]
+    if rest:
+        cells = [[], [], []]
+        for index, droplet in enumerate(rest):
+            cells[index % 3].append(droplet)
+        rows.append({'cols': 3, 'cells': cells})
+    return rows
+
+
+def clean_layout(data):
+    """Disposition envoyée par le navigateur, nettoyée : 30 rangées au plus, 1 à 3 colonnes, repères uniques."""
+    rows, seen = [], set()
+    for row in (data.get('rows') if isinstance(data, dict) else None) or []:
+        if not isinstance(row, dict) or len(rows) >= 30:
+            continue
+        cols = row.get('cols') if row.get('cols') in (1, 2, 3) else 3
+        cells = []
+        for ids in (row.get('cells') if isinstance(row.get('cells'), list) else [])[:cols]:
+            cell = []
+            for droplet_id in ids if isinstance(ids, list) else []:
+                if isinstance(droplet_id, str) and 0 < len(droplet_id) <= 200 and droplet_id not in seen:
+                    seen.add(droplet_id)
+                    cell.append(droplet_id)
+            cells.append(cell)
+        cells += [[] for _ in range(cols - len(cells))]
+        rows.append({'cols': cols, 'cells': cells})
+    return {'rows': rows}
+
+
+@register.simple_tag(takes_context=True)
+def module_droplets(context):
+    """Droplets affichés des modules actifs, à la suite, triés par `order` (vide sans module)."""
+    return mark_safe(''.join(d['html'] for d in shown_droplets(context.get('request'))))
+
+
+@register.inclusion_tag('plugins_system/_dashboard.html', takes_context=True)
+def module_dashboard(context):
+    """Zone des droplets du tableau de bord, selon la disposition choisie par l'administrateur (glisser-déposer)."""
+    request = context.get('request')
+    from system.models import SystemConfiguration
+    droplets = shown_droplets(request)
+    user = getattr(request, 'user', None)
+    return {'request': request, 'rows': dashboard_rows(droplets, SystemConfiguration.get_instance().dashboard_layout),
+            'has_droplets': bool(droplets),
+            'can_edit': bool(user and (getattr(user, 'is_admin', False) or user.is_superuser))}
 
 
 @register.inclusion_tag('plugins_system/_form_fields.html')
