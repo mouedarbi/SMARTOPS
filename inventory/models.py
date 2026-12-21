@@ -7,10 +7,33 @@ Version : 1.1
 Description : Modèles d'équipement avec gestion dynamique des champs personnalisés.
 """
 
+import re
+import unicodedata
+
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 
 from .addresses import COUNTRY_CHOICES, format_address, navigation_url
+
+# Formes juridiques retirées de la clé de comparaison des noms (« Janssen SA » = « janssen »).
+LEGAL_FORMS = {
+    'sa', 'nv', 'srl', 'bv', 'sprl', 'bvba', 'sc', 'cv', 'scrl', 'cvba', 'snc', 'vof', 'scs', 'commv',
+    'asbl', 'vzw', 'acp', 'vme', 'sarl', 'sas', 'sasu', 'eurl', 'gmbh', 'ag', 'ltd', 'inc', 'llc', 'bv',
+}
+
+
+def normalize_name(name):
+    """
+    Clé de comparaison d'un nom de société : sans accents, majuscules, ponctuation ni forme juridique.
+    « Résidence Les Tilleuls (ACP) » et « residence les tilleuls » donnent la même clé.
+    """
+    text = unicodedata.normalize('NFKD', name or '')
+    text = ''.join(char for char in text if not unicodedata.combining(char)).lower()
+    text = text.replace('&', ' et ').replace('.', '')   # s.a. → sa, s.p.r.l. → sprl
+    words = re.sub(r'[^a-z0-9]+', ' ', text).split()
+    kept = [word for word in words if word not in LEGAL_FORMS]
+    return ' '.join(kept or words)
+
 
 class ClientNumberSequence(models.Model):
     """Compteur des numéros clients (une seule ligne) : verrouillé à chaque numéro donné, jamais redonné."""
@@ -44,6 +67,8 @@ class Client(models.Model):
     NUMBER_PREFIX = 'CL'
 
     name = models.CharField(max_length=255, verbose_name=_("Nom du Client"))
+    # Nom normalisé (normalize_name), recalculé à chaque enregistrement : repère les doublons.
+    name_key = models.CharField(max_length=255, blank=True, db_index=True, editable=False)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='client', db_index=True,
                               verbose_name=_("Statut"))
     # Numéro client : vide tant que la fiche n'est pas client ; stocké en nombre (tri), affiché CL-0001.
@@ -79,6 +104,9 @@ class Client(models.Model):
 
     def save(self, *args, **kwargs):
         """Un client reçoit son numéro dès qu'il est client, par quelque chemin que ce soit (écran, API, module)."""
+        self.name_key = normalize_name(self.name)
+        if kwargs.get('update_fields') is not None and 'name' in kwargs['update_fields']:
+            kwargs['update_fields'] = set(kwargs['update_fields']) | {'name_key'}
         if self.status == 'client' and self.number is None:
             with transaction.atomic():
                 self.number = ClientNumberSequence.next()

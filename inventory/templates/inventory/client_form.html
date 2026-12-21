@@ -8,6 +8,22 @@
 <div class="w-full bg-white p-8 rounded-xl border border-slate-200">
     <form method="post">
         {% csrf_token %}
+        {% if form.duplicates %}
+        <div class="mb-6 p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+            <p class="font-bold text-amber-800"><i class="las la-exclamation-triangle mr-1"></i>{% trans "Une fiche porte déjà ce nom :" %}</p>
+            <ul class="space-y-1">
+                {% for other in form.duplicates %}
+                <li><a href="{% url 'client_detail' other.pk %}" class="text-blue-600 font-bold hover:underline">{{ other.name }}</a>
+                    {% if other.reference %}<span class="font-mono text-sm text-slate-500">{{ other.reference }}</span>{% endif %}
+                    {% include 'inventory/_client_status_badge.html' with client=other %}</li>
+                {% endfor %}
+            </ul>
+            <label class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                <input type="checkbox" name="confirm_duplicate" value="1" class="w-5 h-5 rounded border-slate-300">
+                {% trans "C'est une autre société : créer quand même" %}
+            </label>
+        </div>
+        {% endif %}
         <div class="space-y-4">
             {{ form.as_p }}
         </div>

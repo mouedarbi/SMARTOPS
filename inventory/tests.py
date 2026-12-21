@@ -764,3 +764,41 @@ class LeadProspectClientTests(TestCase):
         self.assertIsNone(lead.number)
         page = self.http.get(reverse('client_detail', args=[lead.pk])).content.decode()
         self.assertIn("Passer en prospect", page)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class DuplicateNameTests(TestCase):
+    """Nom normalisé : un lead ou un client qui existe déjà est signalé avant de créer un doublon."""
+
+    def setUp(self):
+        CustomUser.objects.create_user(username='gestion_dup', password='Password123!', role='manager')
+        self.http = HttpClient()
+        self.http.login(username='gestion_dup', password='Password123!')
+        self.existing = Client.objects.create(name="Résidence Les Tilleuls (ACP)", status='prospect')
+
+    def test_normalize_name(self):
+        from .models import normalize_name
+        self.assertEqual(normalize_name("Résidence Les Tilleuls (ACP)"), "residence les tilleuls")
+        self.assertEqual(normalize_name("JANSSEN  s.a."), normalize_name("Janssen SA"))
+        self.assertEqual(normalize_name("SA"), "sa")
+        self.assertEqual(self.existing.name_key, "residence les tilleuls")
+
+    def test_duplicate_is_flagged_then_confirmed(self):
+        data = {'name': "residence les TILLEULS", 'address': "Rue 1", 'contact_name': "C", 'email': "r@r.be"}
+        response = self.http.post(reverse('client_create'), data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Une fiche porte déjà ce nom")
+        self.assertEqual(Client.objects.count(), 1)
+        self.http.post(reverse('client_create'), dict(data, confirm_duplicate='1'))
+        self.assertEqual(Client.objects.count(), 2)
+
+    def test_lead_duplicate_is_flagged(self):
+        response = self.http.post(reverse('lead_create'), {'name': "Residence les Tilleuls"})
+        self.assertContains(response, "Une fiche porte déjà ce nom")
+        self.assertEqual(Client.objects.count(), 1)
+
+    def test_editing_is_not_blocked(self):
+        Client.objects.create(name="Tilleuls bis", status='lead')
+        other = Client.objects.create(name="Residence les tilleuls", status='lead')
+        response = self.http.post(reverse('client_update', args=[other.pk]), {'name': "Résidence Les Tilleuls"})
+        self.assertEqual(response.status_code, 302)

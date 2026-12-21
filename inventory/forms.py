@@ -11,12 +11,37 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from plugins_system.forms import ModuleFormMixin
-from .models import Client, Building, Equipment, EquipmentType, EquipmentTypeField
+from .models import normalize_name, Client, Building, Equipment, EquipmentType, EquipmentTypeField
 
 INPUT_CLASS = 'w-full p-3 border border-slate-200 rounded-xl'
 
 
-class ClientForm(ModuleFormMixin, forms.ModelForm):
+class DuplicateNameMixin:
+    """
+    À la création, avertit si une fiche (client, lead ou prospect) porte déjà le même nom, une fois
+    normalisé (accents, majuscules, ponctuation et forme juridique ignorés). On peut confirmer et créer
+    quand même (case « confirm_duplicate »), par exemple pour deux sociétés homonymes.
+    """
+    duplicates = ()
+
+    def check_duplicates(self):
+        if self.instance.pk:
+            return
+        key = normalize_name(self.cleaned_data.get('name'))
+        if not key:
+            return
+        self.duplicates = list(Client.objects.filter(name_key=key).order_by('name'))
+        if self.duplicates and not self.data.get('confirm_duplicate'):
+            raise ValidationError(_("Une fiche porte déjà ce nom. Ouvrez-la, ou confirmez qu'il s'agit d'une "
+                                    "autre société."))
+
+    def clean(self):
+        cleaned = super().clean()
+        self.check_duplicates()
+        return cleaned
+
+
+class ClientForm(DuplicateNameMixin, ModuleFormMixin, forms.ModelForm):
     """
     Formulaire d'un client (créé directement ou modifié) : adresse, contact et e-mail obligatoires,
     car on doit pouvoir lui facturer.
@@ -42,7 +67,7 @@ class ClientForm(ModuleFormMixin, forms.ModelForm):
             self.fields[name].required = True
 
 
-class LeadForm(ModuleFormMixin, forms.ModelForm):
+class LeadForm(DuplicateNameMixin, ModuleFormMixin, forms.ModelForm):
     """Lead ou prospect : seul le nom est obligatoire ; l'origine dit d'où vient le contact."""
     module_form_name = 'client'
 
