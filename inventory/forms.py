@@ -54,7 +54,7 @@ class LeadForm(ModuleFormMixin, forms.ModelForm):
             'contact_name': forms.TextInput(attrs={'class': INPUT_CLASS}),
             'phone': forms.TextInput(attrs={'class': INPUT_CLASS}),
             'email': forms.EmailInput(attrs={'class': INPUT_CLASS}),
-            'source': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'source': forms.Select(attrs={'class': INPUT_CLASS + ' bg-white'}),
             'address': forms.Textarea(attrs={'class': INPUT_CLASS, 'rows': 2}),
             'vat_number': forms.TextInput(attrs={'class': INPUT_CLASS}),
         }

@@ -724,11 +724,12 @@ class LeadProspectClientTests(TestCase):
 
     def test_lead_creation_needs_only_a_name(self):
         response = self.http.post(reverse('lead_create'), {'name': "Magasin D", 'phone': "0470 00 00 00",
-                                                            'source': "Appel"})
+                                                            'source': "phone"})
         lead = Client.objects.get(name="Magasin D")
         self.assertRedirects(response, reverse('client_detail', args=[lead.pk]))
         self.assertEqual(lead.status, 'lead')
         self.assertIsNone(lead.number)
+        self.assertEqual(lead.get_source_display(), "Appel téléphonique")
 
     def test_direct_client_requires_contact_and_gets_number(self):
         response = self.http.post(reverse('client_create'), {'name': "Sans adresse"})

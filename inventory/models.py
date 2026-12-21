@@ -49,8 +49,17 @@ class Client(models.Model):
     # Numéro client : vide tant que la fiche n'est pas client ; stocké en nombre (tri), affiché CL-0001.
     number = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False,
                                          verbose_name=_("Numéro client"))
-    source = models.CharField(max_length=100, blank=True, verbose_name=_("Origine"),
-                              help_text=_("Appel, e-mail, recommandation, site…"))
+    SOURCE_CHOICES = (
+        ('phone', _("Appel téléphonique")),
+        ('email', _("E-mail")),
+        ('referral', _("Recommandation")),
+        ('website', _("Site internet")),
+        ('fire_report', _("Rapport des pompiers")),
+        ('event', _("Salon / événement")),
+        ('social', _("Réseaux sociaux")),
+        ('other', _("Autre")),
+    )
+    source = models.CharField(max_length=100, choices=SOURCE_CHOICES, blank=True, verbose_name=_("Origine"))
     # Un lead n'a souvent qu'un nom et un téléphone : le reste est exigé pour un client créé directement.
     address = models.TextField(blank=True, verbose_name=_("Adresse"))
     contact_name = models.CharField(max_length=255, blank=True, verbose_name=_("Contact"))

@@ -88,7 +88,7 @@
                     {% if client.source %}
                     <div>
                         <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Origine" %}</label>
-                        <p class="text-base font-bold text-slate-700 mt-1">{{ client.source }}</p>
+                        <p class="text-base font-bold text-slate-700 mt-1">{{ client.get_source_display }}</p>
                     </div>
                     {% endif %}
                     <div>
