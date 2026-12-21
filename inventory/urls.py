@@ -15,12 +15,15 @@ from .views import (
     equipment_type_list_view, equipment_type_detail_view,
     equipment_public_report_view, equipment_qrcode_svg_view,
     equipment_label_view, building_labels_view,
-    client_archive_view, building_archive_view, equipment_archive_view,
+    client_archive_view, lead_list_view, lead_create_view, client_status_view, building_archive_view, equipment_archive_view,
 )
 
 urlpatterns = [
     path('clients/', client_list_view, name='client_list'),
     path('clients/new/', client_create_view, name='client_create'),
+    path('clients/leads/', lead_list_view, name='lead_list'),
+    path('clients/leads/new/', lead_create_view, name='lead_create'),
+    path('clients/<int:pk>/status/<str:status>/', client_status_view, name='client_status'),
     path('clients/<int:pk>/', client_detail_view, name='client_detail'),
     path('clients/<int:pk>/edit/', client_update_view, name='client_update'),
     path('clients/<int:pk>/archive/', client_archive_view, {'action': 'archive'}, name='client_archive'),

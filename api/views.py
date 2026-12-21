@@ -131,9 +131,16 @@ class ArchiveActionsMixin:
 class ClientViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.ModelViewSet):
     """CRUD complet sur les clients B2B."""
     protected_detail = gettext_noop("Ce client a encore des lieux : supprimez-les d'abord.")
-    queryset = Client.objects.all().order_by('name')
     serializer_class = ClientSerializer
     permission_classes = [IsAuthenticated, IsAdminOrManager]
+
+    def get_queryset(self):
+        """Fiches par nom, filtrables par statut (?status=client, lead, prospect, lost, abandoned)."""
+        qs = Client.objects.all().order_by('name')
+        status = self.request.query_params.get('status')
+        if status:
+            qs = qs.filter(status=status)
+        return qs
 
 
 @extend_schema(tags=['Inventaire'], parameters=[OpenApiParameter('is_active', bool, description="Filtrer actifs / archivés")])

@@ -7,23 +7,59 @@ Version : 1.1
 Description : Modèles d'équipement avec gestion dynamique des champs personnalisés.
 """
 
-from django.db import models
+from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 
 from .addresses import COUNTRY_CHOICES, format_address, navigation_url
 
+class ClientNumberSequence(models.Model):
+    """Compteur des numéros clients (une seule ligne) : verrouillé à chaque numéro donné, jamais redonné."""
+    last = models.PositiveIntegerField(default=0)
+
+    @classmethod
+    def next(cls):
+        """À appeler dans une transaction."""
+        sequence, _created = cls.objects.select_for_update().get_or_create(pk=1)
+        sequence.last += 1
+        sequence.save(update_fields=['last'])
+        return sequence.last
+
+
 class Client(models.Model):
     """
-    Représente un client de la plateforme.
+    Lead, prospect ou client : une seule fiche, qui change de statut sans jamais être copiée.
+    Lead (contact sans besoin confirmé) → prospect (une visite est créée) → client (premier devis
+    accepté, ou fiche créée directement comme client). Perdu / abandonné : sorties manuelles,
+    réouvrables. Un client ne revient jamais en arrière.
+    Le numéro client (CL-0001) n'est donné qu'au passage en client, par un compteur.
     """
+    STATUS_CHOICES = (
+        ('lead', _("Lead")),
+        ('prospect', _("Prospect")),
+        ('client', _("Client")),
+        ('lost', _("Perdu")),
+        ('abandoned', _("Abandonné")),
+    )
+    PIPELINE_STATUSES = ('lead', 'prospect', 'lost', 'abandoned')
+    NUMBER_PREFIX = 'CL'
+
     name = models.CharField(max_length=255, verbose_name=_("Nom du Client"))
-    address = models.TextField(verbose_name=_("Adresse"))
-    contact_name = models.CharField(max_length=255, verbose_name=_("Contact"))
-    email = models.EmailField(verbose_name=_("Email"))
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='client', db_index=True,
+                              verbose_name=_("Statut"))
+    # Numéro client : vide tant que la fiche n'est pas client ; stocké en nombre (tri), affiché CL-0001.
+    number = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False,
+                                         verbose_name=_("Numéro client"))
+    source = models.CharField(max_length=100, blank=True, verbose_name=_("Origine"),
+                              help_text=_("Appel, e-mail, recommandation, site…"))
+    # Un lead n'a souvent qu'un nom et un téléphone : le reste est exigé pour un client créé directement.
+    address = models.TextField(blank=True, verbose_name=_("Adresse"))
+    contact_name = models.CharField(max_length=255, blank=True, verbose_name=_("Contact"))
+    email = models.EmailField(blank=True, verbose_name=_("Email"))
     phone = models.CharField(max_length=50, verbose_name=_("Téléphone"), blank=True)
     vat_number = models.CharField(max_length=50, verbose_name=_("Numéro de TVA"), blank=True)
     is_active = models.BooleanField(default=True, verbose_name=_("Est Actif"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Date de création"))
+    status_changed_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Statut modifié le"))
 
     class Meta:
         verbose_name = _("Client")
@@ -31,6 +67,25 @@ class Client(models.Model):
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        """Un client reçoit son numéro dès qu'il est client, par quelque chemin que ce soit (écran, API, module)."""
+        if self.status == 'client' and self.number is None:
+            with transaction.atomic():
+                self.number = ClientNumberSequence.next()
+                if kwargs.get('update_fields') is not None:
+                    kwargs['update_fields'] = set(kwargs['update_fields']) | {'number'}
+                return super().save(*args, **kwargs)
+        return super().save(*args, **kwargs)
+
+    @property
+    def reference(self):
+        """CL-0001 : 4 chiffres minimum, grandit seul au-delà de 9999 ; vide sans numéro."""
+        return f"{self.NUMBER_PREFIX}-{self.number:04d}" if self.number else ""
+
+    @property
+    def is_client(self):
+        return self.status == 'client'
 
 class Building(models.Model):
     """

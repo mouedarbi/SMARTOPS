@@ -12,6 +12,8 @@
         <div>
             <div class="flex items-center gap-3">
                 <h2 class="text-3xl font-black text-slate-800">{{ client.name }}</h2>
+                {% if client.reference %}<span class="font-mono text-base font-bold text-slate-500">{{ client.reference }}</span>{% endif %}
+                {% include 'inventory/_client_status_badge.html' %}
                 {% if client.is_active %}
                     <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-wider rounded-full border border-emerald-100">{% trans "Actif" %}</span>
                 {% else %}
@@ -21,7 +23,14 @@
             <p class="text-sm text-slate-500 font-semibold mt-1">{% blocktrans with day=client.created_at|date:"d F Y" %}Créé le {{ day }}{% endblocktrans %}</p>
         </div>
         <div class="flex gap-4">
-            <a href="{% url 'client_list' %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-6 rounded-2xl transition duration-200">
+            {% for status, label in transitions %}
+            <form method="post" action="{% url 'client_status' client.pk status %}">{% csrf_token %}
+                <button type="submit" class="{% if status == 'prospect' or status == 'lead' %}bg-violet-600 hover:bg-violet-700 text-white{% else %}bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600{% endif %} font-bold py-3 px-6 rounded-2xl transition duration-200">
+                    {% if client.status == 'lost' or client.status == 'abandoned' %}<i class="las la-redo-alt text-lg mr-2"></i>{% blocktrans with label=label|lower %}Rouvrir en {{ label }}{% endblocktrans %}{% elif status == 'prospect' %}<i class="las la-arrow-right text-lg mr-2"></i>{% trans "Passer en prospect" %}{% else %}<i class="las la-times text-lg mr-2"></i>{% blocktrans with label=label|lower %}Marquer {{ label }}{% endblocktrans %}{% endif %}
+                </button>
+            </form>
+            {% endfor %}
+            <a href="{% if client.is_client %}{% url 'client_list' %}{% else %}{% url 'lead_list' %}{% endif %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-6 rounded-2xl transition duration-200">
                 <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Retour" %}
             </a>
             <a href="{% url 'client_update' client.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl transition duration-200">
@@ -76,6 +85,12 @@
                         <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Adresse Principale" %}</label>
                         <p class="text-base font-bold text-slate-700 mt-1 whitespace-pre-line">{{ client.address }}</p>
                     </div>
+                    {% if client.source %}
+                    <div>
+                        <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Origine" %}</label>
+                        <p class="text-base font-bold text-slate-700 mt-1">{{ client.source }}</p>
+                    </div>
+                    {% endif %}
                     <div>
                         <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Numéro de TVA" %}</label>
                         <p class="text-base font-bold text-slate-700 mt-1 font-mono">{% if client.vat_number %}{{ client.vat_number }}{% else %}{% trans "Non renseigné" %}{% endif %}</p>

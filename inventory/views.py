@@ -15,8 +15,8 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
 from accounts.views import is_management_staff
 from .models import Client, Building, Equipment, EquipmentType, EquipmentTypeField
-from .forms import ClientForm, BuildingForm, EquipmentForm, EquipmentTypeForm, EquipmentTypeFieldForm
-from .services import ArchiveError, archive, restore
+from .forms import ClientForm, LeadForm, BuildingForm, EquipmentForm, EquipmentTypeForm, EquipmentTypeFieldForm
+from .services import ArchiveError, MANUAL_TRANSITIONS, StatusError, archive, change_status, restore
 
 # Filtre d'archivage des listes (?archived=) : actifs par défaut, archivés (« 1 ») ou tous (« all »).
 ARCHIVED_FILTERS = ('', '1', 'all')
@@ -73,40 +73,40 @@ def equipment_archive_view(request, pk, action):
 
 # --- VUES CLIENT ---
 
+def _search_clients(clients, q):
+    from django.db.models import Q
+    if not q:
+        return clients
+    query = (Q(name__icontains=q) | Q(email__icontains=q) | Q(phone__icontains=q)
+             | Q(vat_number__icontains=q) | Q(contact_name__icontains=q))
+    number = q.upper().removeprefix(f"{Client.NUMBER_PREFIX}-").lstrip('0')
+    if number.isdigit():
+        query |= Q(number=int(number))
+    return clients.filter(query)
+
+
 @login_required
 @user_passes_test(is_management_staff)
 def client_list_view(request):
-    """Liste les clients enregistrés avec recherche, tri et pagination."""
-    from django.db.models import Q
+    """Liste les clients (statut client seulement) avec recherche, tri et pagination."""
     from django.core.paginator import Paginator
-    
-    clients, archived = filter_archived(Client.objects.all(), request)
-    
-    # Recherche
+
+    clients, archived = filter_archived(Client.objects.filter(status='client'), request)
     q = request.GET.get('q', '').strip()
-    if q:
-        clients = clients.filter(
-            Q(name__icontains=q) |
-            Q(email__icontains=q) |
-            Q(phone__icontains=q) |
-            Q(vat_number__icontains=q)
-        )
-    
+    clients = _search_clients(clients, q)
+
     # Tri
     sort_by = request.GET.get('sort', 'created_at')
     order = request.GET.get('order', 'desc')
-    
-    if sort_by in ['name', 'created_at']:
+    if sort_by in ['name', 'created_at', 'number']:
         prefix = '-' if order == 'desc' else ''
         clients = clients.order_by(f"{prefix}{sort_by}")
     else:
         clients = clients.order_by('-created_at')
-        
-    # Pagination
+
     paginator = Paginator(clients, 10)  # 10 clients par page
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
-    
+    page_obj = paginator.get_page(request.GET.get('page'))
+
     return render(request, 'inventory/client_list.html', {
         'page_obj': page_obj,
         'archived': archived,
@@ -115,13 +115,74 @@ def client_list_view(request):
         'order': order
     })
 
+
+# Filtres de la liste des leads et prospects : « en cours » (leads + prospects) par défaut.
+LEAD_FILTERS = {
+    '': ('lead', 'prospect'),
+    'lead': ('lead',),
+    'prospect': ('prospect',),
+    'lost': ('lost',),
+    'abandoned': ('abandoned',),
+    'all': Client.PIPELINE_STATUSES,
+}
+
+
+@login_required
+@user_passes_test(is_management_staff)
+def lead_list_view(request):
+    """Leads et prospects (et leurs sorties perdu / abandonné), avec recherche et pagination."""
+    from django.core.paginator import Paginator
+
+    status = request.GET.get('status', '')
+    if status not in LEAD_FILTERS:
+        status = ''
+    leads = Client.objects.filter(status__in=LEAD_FILTERS[status], is_active=True)
+    q = request.GET.get('q', '').strip()
+    leads = _search_clients(leads, q).order_by('-created_at')
+    page_obj = Paginator(leads, 20).get_page(request.GET.get('page'))
+    return render(request, 'inventory/lead_list.html', {
+        'page_obj': page_obj, 'q': q, 'status': status,
+        'status_filters': [('', _("En cours")), ('lead', _("Leads")), ('prospect', _("Prospects")),
+                           ('lost', _("Perdus")), ('abandoned', _("Abandonnés")), ('all', _("Tous"))],
+    })
+
+
+@login_required
+@user_passes_test(is_management_staff)
+def lead_create_view(request):
+    """Encode un lead : seul le nom est obligatoire."""
+    form = LeadForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.instance.status = 'lead'
+        lead = form.save()
+        messages.success(request, _("Lead créé."))
+        return redirect('client_detail', pk=lead.pk)
+    return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Nouveau lead')})
+
+
+@login_required
+@user_passes_test(is_management_staff)
+@require_POST
+def client_status_view(request, pk, status):
+    """Bascule manuelle d'un lead ou d'un prospect (prospect, perdu, abandonné, réouverture)."""
+    client = get_object_or_404(Client, pk=pk)
+    try:
+        change_status(client, status)
+        messages.success(request, _("%(name)s : %(status)s.") % {'name': client.name,
+                                                               'status': client.get_status_display()})
+    except StatusError as error:
+        messages.error(request, str(error))
+    return redirect('client_detail', pk=client.pk)
+
+
 @login_required
 @user_passes_test(is_management_staff)
 def client_create_view(request):
-    """Crée un nouveau client."""
+    """Crée directement un client (il reçoit aussitôt son numéro)."""
     if request.method == 'POST':
         form = ClientForm(request.POST)
         if form.is_valid():
+            form.instance.status = 'client'
             form.save()
             messages.success(request, _("Client créé avec succès."))
             return redirect('client_list')
@@ -132,27 +193,32 @@ def client_create_view(request):
 @login_required
 @user_passes_test(is_management_staff)
 def client_update_view(request, pk):
-    """Met à jour un client existant."""
+    """Met à jour un client, un lead ou un prospect (formulaire allégé tant qu'il n'est pas client)."""
     client = get_object_or_404(Client, pk=pk)
+    form_class = ClientForm if client.is_client else LeadForm
     if request.method == 'POST':
-        form = ClientForm(request.POST, instance=client)
+        form = form_class(request.POST, instance=client)
         if form.is_valid():
             form.save()
             messages.success(request, _("Informations mises à jour."))
-            return redirect('client_list')
+            return redirect('client_detail', pk=client.pk)
     else:
-        form = ClientForm(instance=client)
-    return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Modifier Client')})
+        form = form_class(instance=client)
+    title = _('Modifier Client') if client.is_client else _('Modifier le lead ou le prospect')
+    return render(request, 'inventory/client_form.html', {'form': form, 'title': title})
 
 @login_required
 @user_passes_test(is_management_staff)
 def client_detail_view(request, pk):
-    """Affiche les détails d'un client et ses lieux associés."""
+    """Affiche la fiche d'un client, d'un lead ou d'un prospect et ses lieux associés."""
     client = get_object_or_404(Client, pk=pk)
     buildings = client.buildings.all().order_by('name')
+    transitions = [(status, dict(Client.STATUS_CHOICES)[status])
+                   for status in MANUAL_TRANSITIONS.get(client.status, ())]
     return render(request, 'inventory/client_detail.html', {
         'client': client,
         'buildings': buildings,
+        'transitions': transitions,
         'page_title': f"Détails Client - {client.name}"
     })
 

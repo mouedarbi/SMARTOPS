@@ -57,12 +57,15 @@ class MeSerializer(UserSerializer):
 
 
 class ClientSerializer(serializers.ModelSerializer):
-    """Client B2B."""
+    """Client B2B, lead ou prospect (`status`) ; `reference` = numéro client CL-0001, vide avant le statut client."""
+    reference = serializers.CharField(read_only=True)
     class Meta:
         model = Client
-        fields = ['id', 'name', 'address', 'contact_name', 'email', 'phone', 'vat_number', 'is_active', 'created_at']
-        # Archivage par l'action archive / restore, qui vérifie les interventions ouvertes.
-        read_only_fields = ['id', 'is_active', 'created_at']
+        fields = ['id', 'name', 'status', 'reference', 'address', 'contact_name', 'email', 'phone', 'vat_number',
+                  'is_active', 'created_at']
+        # Archivage par l'action archive / restore, qui vérifie les interventions ouvertes. Le statut
+        # (lead → prospect → client) et le numéro client suivent le workflow commercial, pas l'API.
+        read_only_fields = ['id', 'status', 'reference', 'is_active', 'created_at']
 
 
 class BuildingSerializer(serializers.ModelSerializer):

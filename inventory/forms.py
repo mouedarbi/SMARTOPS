@@ -13,19 +13,50 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from plugins_system.forms import ModuleFormMixin
 from .models import Client, Building, Equipment, EquipmentType, EquipmentTypeField
 
+INPUT_CLASS = 'w-full p-3 border border-slate-200 rounded-xl'
+
+
 class ClientForm(ModuleFormMixin, forms.ModelForm):
-    """Formulaire pour la création et l'édition d'un client."""
+    """
+    Formulaire d'un client (créé directement ou modifié) : adresse, contact et e-mail obligatoires,
+    car on doit pouvoir lui facturer.
+    """
     module_form_name = 'client'
+    REQUIRED_FIELDS = ('address', 'contact_name', 'email')
+
     class Meta:
         model = Client
         fields = ['name', 'address', 'contact_name', 'email', 'phone', 'vat_number']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
-            'address': forms.Textarea(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl', 'rows': 2}),
-            'contact_name': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
-            'email': forms.EmailInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
-            'phone': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
-            'vat_number': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
+            'name': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'address': forms.Textarea(attrs={'class': INPUT_CLASS, 'rows': 2}),
+            'contact_name': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'email': forms.EmailInput(attrs={'class': INPUT_CLASS}),
+            'phone': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'vat_number': forms.TextInput(attrs={'class': INPUT_CLASS}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in self.REQUIRED_FIELDS:
+            self.fields[name].required = True
+
+
+class LeadForm(ModuleFormMixin, forms.ModelForm):
+    """Lead ou prospect : seul le nom est obligatoire ; l'origine dit d'où vient le contact."""
+    module_form_name = 'client'
+
+    class Meta:
+        model = Client
+        fields = ['name', 'contact_name', 'phone', 'email', 'source', 'address', 'vat_number']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'contact_name': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'phone': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'email': forms.EmailInput(attrs={'class': INPUT_CLASS}),
+            'source': forms.TextInput(attrs={'class': INPUT_CLASS}),
+            'address': forms.Textarea(attrs={'class': INPUT_CLASS, 'rows': 2}),
+            'vat_number': forms.TextInput(attrs={'class': INPUT_CLASS}),
         }
 
 class BuildingForm(ModuleFormMixin, forms.ModelForm):

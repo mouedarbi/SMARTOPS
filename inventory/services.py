@@ -10,6 +10,7 @@ Description : Archivage des clients, lieux et appareils, partagé entre l'interf
 """
 
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 
 from maintenance.models import MaintenanceTicket
@@ -82,3 +83,54 @@ def restore(obj):
         raise ArchiveError(_("Réactivez d'abord le lieu de cet appareil."))
     obj.is_active = True
     obj.save(update_fields=['is_active'])
+
+
+# --- Statut commercial : lead → prospect → client ------------------------------------------
+
+# Bascules manuelles depuis la fiche : statut de départ → statuts atteignables.
+# Le passage en client n'y figure pas : il vient d'un devis accepté (make_client) ou d'une création directe.
+MANUAL_TRANSITIONS = {
+    'lead': ('prospect', 'abandoned'),
+    'prospect': ('lost',),
+    'lost': ('prospect',),
+    'abandoned': ('lead',),
+}
+
+
+class StatusError(Exception):
+    """Bascule de statut refusée ; le message est destiné à l'utilisateur."""
+
+
+def _set_status(client, status):
+    client.status = status
+    client.status_changed_at = timezone.now()
+    client.save(update_fields=['status', 'status_changed_at'])
+
+
+def change_status(client, status):
+    """Bascule manuelle (fiche du lead ou du prospect), limitée à MANUAL_TRANSITIONS."""
+    if status not in MANUAL_TRANSITIONS.get(client.status, ()):
+        raise StatusError(_("Cette bascule de statut n'est pas permise."))
+    _set_status(client, status)
+
+
+def make_prospect(client):
+    """
+    Une visite (ou un devis) est préparée pour ce contact : un lead, un perdu ou un abandonné devient
+    prospect. Un prospect ou un client ne change pas. Appelé par les modules (visite de chantier, devis).
+    """
+    if client.status in ('lead', 'lost', 'abandoned'):
+        _set_status(client, 'prospect')
+    return client
+
+
+@transaction.atomic
+def make_client(client):
+    """
+    Premier devis accepté : le contact devient client et reçoit son numéro (CL-0001), une seule fois.
+    Un client reste client. Appelé par le module Devis.
+    """
+    client = Client.objects.select_for_update().get(pk=client.pk)
+    if client.status != 'client':
+        _set_status(client, 'client')   # save() donne le numéro
+    return client

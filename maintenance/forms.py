@@ -46,7 +46,7 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
     
     # Champs de filtrage (non-persistés directement mais utilisés pour le UI)
     client = forms.ModelChoiceField(
-        queryset=Client.objects.filter(is_active=True),
+        queryset=Client.objects.filter(is_active=True, status__in=('client', 'prospect')),
         required=False,
         label=_("Filtrer par Client"),
         widget=forms.Select(attrs={'class': 'w-full px-3 py-2 text-sm rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 bg-white text-slate-900 shadow-sm'})
@@ -178,7 +178,8 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
             
             # Peupler les lieux
             # Lieux et appareils actifs ; ceux du ticket restent affichés même archivés.
-            self.fields['client'].queryset = Client.objects.filter(Q(is_active=True) | Q(pk=client.pk))
+            self.fields['client'].queryset = Client.objects.filter(
+                Q(is_active=True, status__in=('client', 'prospect')) | Q(pk=client.pk))
             self.fields['building'].queryset = Building.objects.filter(Q(is_active=True) | Q(pk=building.pk), client=client)
             self.fields['building'].initial = building
             

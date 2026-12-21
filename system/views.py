@@ -39,7 +39,7 @@ def dashboard_view(request):
         'tickets_count': MaintenanceTicket.objects.count(),
         'equipment_count': Equipment.objects.count(),
         'buildings_count': Building.objects.count(),
-        'clients_count': Client.objects.count(),
+        'clients_count': Client.objects.filter(status='client').count(),
     }
 
     # Activité récente (10 derniers tickets)

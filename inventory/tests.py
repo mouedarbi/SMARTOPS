@@ -688,3 +688,78 @@ class ArchiveTests(TestCase):
         self.assertContains(response, 'Heractiveren')
         listing = self.http.get(reverse('equipment_list'), {'archived': '1'})
         self.assertContains(listing, 'Gearchiveerd')
+
+
+@override_settings(SECURE_SSL_REDIRECT=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class LeadProspectClientTests(TestCase):
+    """Lead → prospect → client : un seul enregistrement, numéro client donné seulement au passage en client."""
+
+    def setUp(self):
+        CustomUser.objects.create_user(username='gestion_lead', password='Password123!', role='manager')
+        self.http = HttpClient()
+        self.http.login(username='gestion_lead', password='Password123!')
+
+    def test_numbers_follow_only_clients(self):
+        from .services import make_client, make_prospect
+        first = Client.objects.create(name="A", address="x", contact_name="x", email="a@a.be")
+        lead = Client.objects.create(name="B", status='lead')
+        self.assertIsNone(lead.number)
+        self.assertEqual(lead.reference, "")
+        make_prospect(lead)
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, 'prospect')
+        self.assertIsNone(lead.number)
+        promoted = make_client(lead)
+        self.assertEqual(promoted.status, 'client')
+        self.assertEqual(promoted.number, first.number + 1)
+        self.assertEqual(promoted.reference, f"CL-{first.number + 1:04d}")
+        # Une seule fois : un client le reste et garde son numéro.
+        self.assertEqual(make_client(promoted).number, promoted.number)
+        make_prospect(promoted)
+        promoted.refresh_from_db()
+        self.assertEqual(promoted.status, 'client')
+
+    def test_reference_grows_beyond_four_digits(self):
+        self.assertEqual(Client(name="x", number=12345).reference, "CL-12345")
+
+    def test_lead_creation_needs_only_a_name(self):
+        response = self.http.post(reverse('lead_create'), {'name': "Magasin D", 'phone': "0470 00 00 00",
+                                                            'source': "Appel"})
+        lead = Client.objects.get(name="Magasin D")
+        self.assertRedirects(response, reverse('client_detail', args=[lead.pk]))
+        self.assertEqual(lead.status, 'lead')
+        self.assertIsNone(lead.number)
+
+    def test_direct_client_requires_contact_and_gets_number(self):
+        response = self.http.post(reverse('client_create'), {'name': "Sans adresse"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Client.objects.filter(name="Sans adresse").exists())
+        self.http.post(reverse('client_create'), {'name': "Direct", 'address': "Rue 1", 'contact_name': "C",
+                                                  'email': "d@d.be"})
+        self.assertIsNotNone(Client.objects.get(name="Direct").number)
+
+    def test_lists_are_split_by_status(self):
+        Client.objects.create(name="Vrai client", address="x", contact_name="x", email="c@c.be")
+        Client.objects.create(name="Juste un lead", status='lead')
+        clients = self.http.get(reverse('client_list')).content.decode()
+        leads = self.http.get(reverse('lead_list')).content.decode()
+        self.assertIn("Vrai client", clients)
+        self.assertNotIn("Juste un lead", clients)
+        self.assertIn("Juste un lead", leads)
+        self.assertNotIn("Vrai client", leads)
+
+    def test_manual_transitions(self):
+        lead = Client.objects.create(name="L", status='lead')
+        self.http.post(reverse('client_status', args=[lead.pk, 'abandoned']))
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, 'abandoned')
+        self.http.post(reverse('client_status', args=[lead.pk, 'lead']))
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, 'lead')
+        # Jamais client à la main.
+        self.http.post(reverse('client_status', args=[lead.pk, 'client']))
+        lead.refresh_from_db()
+        self.assertEqual(lead.status, 'lead')
+        self.assertIsNone(lead.number)
+        page = self.http.get(reverse('client_detail', args=[lead.pk])).content.decode()
+        self.assertIn("Passer en prospect", page)

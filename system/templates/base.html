@@ -118,7 +118,7 @@
                 {% endif %}
 
                 <!-- SECTION : RÉFÉRENTIEL (clients, lieux, matériel, repliable) -->
-                <details class="smo-nav-section mt-4" data-section="referentiel"{% if 'client' in nav_name or 'building' in nav_name or 'equipment' in nav_name and 'type' not in nav_name %} open data-active{% endif %}>
+                <details class="smo-nav-section mt-4" data-section="referentiel"{% if 'client' in nav_name or 'lead' in nav_name or 'building' in nav_name or 'equipment' in nav_name and 'type' not in nav_name %} open data-active{% endif %}>
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Référentiel" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -128,6 +128,11 @@
                     <a href="{% url 'client_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'client' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                         <i class="las la-user-tie text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                         <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Clients" %}</span>
+                    </a>
+
+                    <a href="{% url 'lead_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'lead' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
+                        <i class="las la-funnel-dollar text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
+                        <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Leads et prospects" %}</span>
                     </a>
 
                     <a href="{% url 'building_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'building' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">

@@ -16,7 +16,7 @@
             {% include 'inventory/_archived_filter.html' %}
             
             <div class="relative flex-grow">
-                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un client (nom, email, tel, tva)..." %}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un client (n°, nom, email, tel, tva)..." %}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
                 <i class="las la-search absolute left-3 top-3.5 text-slate-400 text-lg"></i>
             </div>
             
@@ -31,9 +31,14 @@
             </button>
         </form>
         
+        <div class="flex gap-2">
+        <a href="{% url 'lead_list' %}" class="bg-white border border-slate-200 text-slate-700 px-5 py-2.5 rounded-xl font-bold hover:bg-slate-50 text-sm flex items-center gap-2 transition">
+            <i class="las la-funnel-dollar text-base"></i> {% trans "Leads et prospects" %}
+        </a>
         <a href="{% url 'client_create' %}" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-700 text-sm flex items-center gap-2 shadow-sm transition">
             <i class="las la-plus text-base"></i> {% trans "Nouveau Client" %}
         </a>
+        </div>
     </div>
 
     <!-- Tableau des Clients -->
@@ -42,6 +47,12 @@
             <thead>
                 <tr class="bg-slate-50 border-b border-slate-200">
                     <th class="p-4 pl-8 font-bold text-slate-700 text-xs uppercase tracking-widest">
+                        <a href="?q={{ q }}&archived={{ archived }}&sort=number&order={% if sort == 'number' and order == 'asc' %}desc{% else %}asc{% endif %}" class="hover:text-blue-600 flex items-center gap-1.5">
+                            {% trans "N° client" %}
+                            {% if sort == 'number' %}<i class="las la-arrow-{% if order == 'asc' %}up{% else %}down{% endif %} text-blue-600 text-sm"></i>{% else %}<i class="las la-sort text-slate-300 text-sm"></i>{% endif %}
+                        </a>
+                    </th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">
                         <a href="?q={{ q }}&archived={{ archived }}&sort=name&order={% if sort == 'name' and order == 'asc' %}desc{% else %}asc{% endif %}" class="hover:text-blue-600 flex items-center gap-1.5">
                             {% trans "Nom du Client" %}
                             {% if sort == 'name' %}
@@ -77,7 +88,8 @@
             <tbody>
                 {% for client in page_obj %}
                 <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition">
-                    <td class="p-4 pl-8 font-bold text-slate-800">
+                    <td class="p-4 pl-8 font-mono text-sm font-bold text-slate-600">{{ client.reference }}</td>
+                    <td class="p-4 font-bold text-slate-800">
                         <a href="{% url 'client_detail' client.pk %}" class="text-blue-600 hover:underline">
                             {{ client.name }}
                         </a>{% include 'inventory/_archived_badge.html' with obj=client %}
@@ -96,7 +108,7 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="p-12 text-center text-slate-400 font-bold italic">
+                    <td colspan="6" class="p-12 text-center text-slate-400 font-bold italic">
                         {% trans "Aucun client trouvé." %}
                     </td>
                 </tr>
