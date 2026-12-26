@@ -119,7 +119,7 @@ SECRET_KEY=your-secret-key
 DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 DATABASE_URL=mysql://smartops:choisissez-un-mot-de-passe@localhost:3306/smartops_db
-MARKETPLACE_URL=https://opensmartops.org
+MARKETPLACE_URL=https://www.opensmartops.org
 ```
 
 Remplacez `SECRET_KEY` par une valeur longue et aléatoire, par exemple celle que génère :
