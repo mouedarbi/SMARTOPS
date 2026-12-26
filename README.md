@@ -81,13 +81,36 @@ cd SMARTOPS
 
 ### 2. Mise en place de l'environnement
 
+Linux / macOS :
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Configuration
+Windows (PowerShell) :
+
+```powershell
+py -3.13 -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+> Si PowerShell refuse d'exécuter `Activate.ps1`, autorisez les scripts locaux pour votre utilisateur :
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+### 3. Création de la base de données
+
+SMARTOPS ne crée pas la base lui-même : créez une base vide et un utilisateur dédié avant la première migration. Connectez-vous à MySQL avec un compte administrateur (`mysql -u root -p`), puis :
+
+```sql
+CREATE DATABASE smartops_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'smartops'@'localhost' IDENTIFIED BY 'choisissez-un-mot-de-passe';
+GRANT ALL PRIVILEGES ON smartops_db.* TO 'smartops'@'localhost';
+```
+
+### 4. Configuration
 
 Créez un fichier `.env` à la racine (voir `.env.example`) :
 
@@ -95,11 +118,14 @@ Créez un fichier `.env` à la racine (voir `.env.example`) :
 SECRET_KEY=your-secret-key
 DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
-DATABASE_URL=mysql://user:password@localhost:3306/smartops_db
+DATABASE_URL=mysql://smartops:choisissez-un-mot-de-passe@localhost:3306/smartops_db
 MARKETPLACE_URL=https://opensmartops.org
 ```
 
-### 4. Initialisation
+Remplacez `SECRET_KEY` par une valeur longue et aléatoire, par exemple celle que génère :
+`python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`
+
+### 5. Initialisation
 
 ```bash
 python manage.py migrate
