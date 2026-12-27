@@ -200,8 +200,10 @@ class LicensingUnitTestCase(TestCase):
 
         request = RequestFactory().get('/')
         request.META['SERVER_SOFTWARE'] = 'gunicorn/26.0.0'
+        # signal.SIGHUP n'existe pas sous Windows : on le simule (valeur POSIX 1) pour un test portable.
         with patch('licensing.views.os.kill') as mock_kill, \
-             patch('licensing.views.os.getppid', return_value=4242):
+             patch('licensing.views.os.getppid', return_value=4242), \
+             patch('licensing.views.signal.SIGHUP', 1, create=True):
             lines = _hot_reload(request)
             mock_kill.assert_called_once()
             args = mock_kill.call_args[0]

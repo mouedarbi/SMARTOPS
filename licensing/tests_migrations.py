@@ -8,6 +8,7 @@ import os
 import sqlite3
 import subprocess
 import tempfile
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -69,7 +70,8 @@ class ModuleMigrationsTests(SimpleTestCase):
             return PluginInstaller.run_migrations()
 
     def tables(self):
-        with sqlite3.connect(self.db_path) as conn:
+        # closing() ferme la connexion : sinon le fichier reste verrouillé sous Windows et tearDown échoue.
+        with closing(sqlite3.connect(self.db_path)) as conn:
             return {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
     def test_migrations_du_module_active_appliquees(self):
@@ -77,7 +79,8 @@ class ModuleMigrationsTests(SimpleTestCase):
         migrated, output = self.run_migrations()
         self.assertTrue(migrated, output)
         self.assertNotIn('smo_test_module_widget', self.tables())
-        with sqlite3.connect(self.db_path) as conn:
+        # closing() ferme la connexion ; le second « conn » garde la validation de la transaction.
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 "INSERT INTO licensing_plugin (slug, python_path, priority, name, version, license_key, is_active,"
                 " installed_at, updated_at) VALUES ('smo-test-module', 'smo_test_module', 100, 'Test', '1.0', '',"
