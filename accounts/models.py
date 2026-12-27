@@ -8,11 +8,19 @@ Description : Modèle utilisateur personnalisé avec gestion du soft-delete et c
 """
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, ngettext
+
+class CustomUserManager(UserManager):
+    """Un superutilisateur reçoit le rôle « admin » par défaut (décision P3) ; un rôle explicite est respecté."""
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault('role', 'admin')
+        return super().create_superuser(username, email, password, **extra_fields)
+
 
 class CustomUser(AbstractUser):
     """
@@ -46,6 +54,8 @@ class CustomUser(AbstractUser):
         blank=True, 
         verbose_name=_("Date de suppression")
     )
+
+    objects = CustomUserManager()
 
     @property
     def is_working_technician(self):
