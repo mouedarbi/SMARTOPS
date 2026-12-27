@@ -93,6 +93,18 @@ def grant(user, *permissions):
         user.user_permissions.add(Permission.objects.get(content_type__app_label=app_label, codename=codename))
 
 
+def assert_has_no_permission(testcase, user, *tested):
+    """
+    Précondition, vérifiée juste avant l'action testée : l'utilisateur, relu en base, n'a aucune permission.
+    Prouve que la synchronisation rôle → groupe (P1) ne l'a pas remis dans son groupe entre-temps.
+    """
+    testcase.assertTrue(tested)
+    fresh = CustomUser.objects.get(pk=user.pk)
+    testcase.assertEqual(fresh.get_all_permissions(), set())
+    for permission in tested:
+        testcase.assertFalse(fresh.has_perm(permission), permission)
+
+
 @override_settings(ROOT_URLCONF='accounts.tests_permissions', SECURE_SSL_REDIRECT=False,
                    PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class RequirePermissionTestCase(TestCase):
@@ -115,9 +127,12 @@ class RequirePermissionTestCase(TestCase):
         self.assertEqual(response.url, '/technician/login/?next=/__tests__/portal/')
 
     def test_authenticated_without_permission_gets_403(self):
+        self.user.groups.clear()
         self.login()
-        for url in ('/__tests__/single/', '/__tests__/two/', '/__tests__/portal/'):
+        for url, view in (('/__tests__/single/', single_view), ('/__tests__/two/', two_perms_view),
+                          ('/__tests__/portal/', portal_view)):
             with self.subTest(url=url):
+                assert_has_no_permission(self, self.user, *view.required_permissions)
                 self.assertEqual(self.client.get(url).status_code, 403)
 
     def test_individual_permission_is_enough(self):
@@ -236,7 +251,10 @@ class TechnicianPortalRoutingTestCase(TestCase):
         return CustomUser.objects.get(pk=self.user.pk)
 
     def test_without_any_permission(self):
-        self.assertFalse(perms.uses_technician_portal(self.fresh()))
+        self.user.groups.clear()
+        user = self.fresh()
+        assert_has_no_permission(self, user, perms.TECHNICIAN_PORTAL_ACCESS, perms.DASHBOARD_VIEW)
+        self.assertFalse(perms.uses_technician_portal(user))
 
     def test_portal_without_dashboard(self):
         grant(self.user, perms.TECHNICIAN_PORTAL_ACCESS)
@@ -256,7 +274,10 @@ class TechnicianPortalRoutingTestCase(TestCase):
 class ForbiddenPageTestCase(TestCase):
 
     def test_403_page(self):
-        self.client.force_login(CustomUser.objects.create_user(username='forbidden_user', password='x', role='manager'))
+        user = CustomUser.objects.create_user(username='forbidden_user', password='x', role='manager')
+        user.groups.clear()
+        self.client.force_login(user)  # enregistre last_login : un save() a lieu ici
+        assert_has_no_permission(self, user, *single_view.required_permissions)
         response = self.client.get('/__tests__/single/')
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, '403.html')
