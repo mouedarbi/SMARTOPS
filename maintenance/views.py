@@ -630,8 +630,6 @@ def _parse_calendar_bound(value):
         parsed = timezone.make_aware(parsed)
     return parsed
 
-@login_required
-@user_passes_test(is_management_staff)
 def _resource_events(request, technician_ids, range_start, range_end):
     """
     Événements de plusieurs techniciens pour la vue « ressources » (une ligne par technicien) :
@@ -671,6 +669,8 @@ def _resource_events(request, technician_ids, range_start, range_end):
     return events
 
 
+@login_required
+@user_passes_test(is_management_staff)
 def api_events(request):
     """
     Retourne les tickets au format JSON pour FullCalendar.
