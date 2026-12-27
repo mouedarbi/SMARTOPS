@@ -10,6 +10,12 @@ Description : Permissions Django du Core, sous la forme « app_label.codename »
               sont déclarées dans le `Meta.permissions` du modèle qui les porte.
 """
 
+from functools import wraps
+
+from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+
 # --- Comptes utilisateurs (accounts.CustomUser) ---
 USER_VIEW = 'accounts.view_customuser'
 USER_ADD = 'accounts.add_customuser'
@@ -88,3 +94,93 @@ def all_permissions():
     """Toutes les constantes de permission de ce module (chaînes « app_label.codename »)."""
     return sorted(value for name, value in globals().items()
                   if name.isupper() and isinstance(value, str) and '.' in value)
+
+
+# --- Contrôle d'accès des vues ---
+
+# Méthodes HTTP qui peuvent recevoir leurs propres permissions (HEAD suit GET).
+HTTP_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+
+
+def _check_names(permissions):
+    """Refuse au démarrage une permission mal écrite (« app_label.codename » attendu)."""
+    for permission in permissions:
+        parts = permission.split('.') if isinstance(permission, str) else []
+        if len(parts) != 2 or not all(parts):
+            raise ImproperlyConfigured(f"Permission invalide : {permission!r} (attendu « app_label.codename »).")
+
+
+def has_permissions(user, permissions):
+    """Vrai si l'utilisateur est connecté, actif, non supprimé et possède toutes les permissions."""
+    if not user.is_authenticated or not user.is_active or getattr(user, 'is_deleted', False):
+        return False
+    return user.has_perms(permissions)
+
+
+def _required_for(method, common, by_method):
+    """Permissions exigées pour `method` : communes + celles de la méthode. Méthode non prévue : toutes."""
+    if not by_method:
+        return common
+    method = 'GET' if method == 'HEAD' else method
+    if method in by_method:
+        return common + by_method[method]
+    return common + tuple(permission for permissions in by_method.values() for permission in permissions)
+
+
+def _login_redirect(request, login_url):
+    return redirect_to_login(request.get_full_path(), login_url or settings.LOGIN_URL)
+
+
+def require_permission(*permissions, login_url=None, **by_method):
+    """
+    Protège une vue par des permissions Django.
+    - `require_permission(A, B)` : A et B exigées, quelle que soit la méthode.
+    - `require_permission(GET=(A,), POST=(B,))` : selon la méthode (HEAD suit GET) ; une méthode non citée
+      exige toutes les permissions citées. Les permissions positionnelles s'ajoutent à chaque méthode.
+    Visiteur non connecté : renvoyé vers `login_url` (connexion par défaut). Connecté sans le droit, inactif ou
+    supprimé : 403. La vue reçoit `required_permissions` (toutes les permissions citées), lu par le méta-test.
+    """
+    unknown = sorted(set(by_method) - set(HTTP_METHODS))
+    if unknown:
+        raise ImproperlyConfigured(f"Méthode HTTP non prise en charge : {', '.join(unknown)}.")
+    by_method = {method: tuple(values) for method, values in by_method.items()}
+    every = tuple(permissions) + tuple(p for values in by_method.values() for p in values)
+    if not every:
+        raise ImproperlyConfigured("require_permission() sans permission : utilisez login_only.")
+    _check_names(every)
+
+    def decorator(view):
+        @wraps(view)
+        def wrapper(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return _login_redirect(request, login_url)
+            if not has_permissions(request.user, _required_for(request.method, tuple(permissions), by_method)):
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
+        wrapper.required_permissions = tuple(sorted(set(every)))
+        wrapper.required_permissions_by_method = dict(by_method)
+        return wrapper
+    return decorator
+
+
+def login_only(view=None, login_url=None):
+    """
+    Vue en libre-service pour tout utilisateur connecté (son profil, ses notifications), sans permission.
+    Marquée `required_permissions = ()` : le méta-test la reconnaît comme volontairement ouverte.
+    """
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapper(request, *args, **kwargs):
+            if not request.user.is_authenticated:
+                return _login_redirect(request, login_url)
+            if getattr(request.user, 'is_deleted', False):
+                raise PermissionDenied
+            return view_func(request, *args, **kwargs)
+        wrapper.required_permissions = ()
+        return wrapper
+    return decorator(view) if view is not None else decorator
+
+
+def uses_technician_portal(user):
+    """Aiguillage (D1) : l'utilisateur a l'interface technicien mais pas le tableau de bord de gestion."""
+    return has_permissions(user, (TECHNICIAN_PORTAL_ACCESS,)) and not has_permissions(user, (DASHBOARD_VIEW,))
