@@ -130,6 +130,10 @@ class CustomUser(AbstractUser):
     class Meta:
         verbose_name = _("Utilisateur")
         verbose_name_plural = _("Utilisateurs")
+        permissions = [
+            ('manage_user_permissions', _("Peut attribuer des groupes et des permissions aux utilisateurs")),
+            ('manage_groups', _("Peut créer et modifier les rôles (groupes)")),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~models.Q(is_deleted=True, deleted_at__isnull=True),
