@@ -13,10 +13,16 @@ from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
 # Applications dont les vues sont passées sous permissions (une par phase).
-CONVERTED_APPS = ('accounts',)
+CONVERTED_APPS = ('accounts', 'inventory')
 
 # Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
-PUBLIC_VIEWS = {}
+PUBLIC_VIEWS = {
+    # Rapport public d'un appareil (scan du QR code, consultation d'audit F12) : conformité et échéances seulement,
+    # sans propriétaire, emplacement ni interventions. Routes equipment_public_report et equipment_public_report_alt.
+    'inventory.views.equipment_public_report_view',
+    # QR code de ce rapport : ne révèle que l'existence d'un numéro de série (INVENTAIRE O6).
+    'inventory.views.equipment_qrcode_svg_view',
+}
 
 
 def iter_views(patterns=None, prefix=''):
@@ -51,6 +57,8 @@ class UrlCoverageTestCase(SimpleTestCase):
         seen = {view_key(view) for _route, view in iter_views() if in_converted_app(view)}
         self.assertIn('accounts.views.user_list', seen)
         self.assertIn('accounts.views.my_profile', seen)
+        self.assertIn('inventory.views.client_list_view', seen)
+        self.assertIn('inventory.views.equipment_public_report_view', seen)
 
     def test_public_views_exist(self):
         """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""

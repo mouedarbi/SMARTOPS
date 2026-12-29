@@ -118,14 +118,18 @@
                     <!-- Localisation (Lieu + Client) -->
                     <td class="p-4 text-xs font-semibold text-slate-500">
                         <div class="text-slate-700 font-bold">
+                            {% if perms.inventory.view_building %}
                             <a href="{% url 'building_detail' equipment.building.pk %}" class="hover:underline">
                                 {{ equipment.building.name }}
                             </a>
+                            {% else %}{{ equipment.building.name }}{% endif %}
                         </div>
                         <div class="text-slate-400 mt-0.5">
+                            {% if perms.inventory.view_client %}
                             <a href="{% url 'client_detail' equipment.building.client.pk %}" class="hover:underline">
                                 {{ equipment.building.client.name }}
                             </a>
+                            {% else %}{{ equipment.building.client.name }}{% endif %}
                         </div>
                     </td>
                     <!-- Date d'installation -->

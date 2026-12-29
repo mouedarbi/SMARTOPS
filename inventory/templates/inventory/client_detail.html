@@ -23,22 +23,24 @@
             <p class="text-sm text-slate-500 font-semibold mt-1">{% blocktrans with day=client.created_at|date:"d F Y" %}Créé le {{ day }}{% endblocktrans %}</p>
         </div>
         <div class="flex gap-4">
-            {% for status, label in transitions %}
+            {% if perms.inventory.change_client %}{% for status, label in transitions %}
             <form method="post" action="{% url 'client_status' client.pk status %}">{% csrf_token %}
                 <button type="submit" class="{% if status == 'prospect' or status == 'lead' %}bg-violet-600 hover:bg-violet-700 text-white{% else %}bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600{% endif %} font-bold py-3 px-6 rounded-2xl transition duration-200">
                     {% if client.status == 'lost' or client.status == 'abandoned' %}<i class="las la-redo-alt text-lg mr-2"></i>{% blocktrans with label=label|lower %}Rouvrir en {{ label }}{% endblocktrans %}{% elif status == 'prospect' %}<i class="las la-arrow-right text-lg mr-2"></i>{% trans "Passer en prospect" %}{% else %}<i class="las la-times text-lg mr-2"></i>{% blocktrans with label=label|lower %}Marquer {{ label }}{% endblocktrans %}{% endif %}
                 </button>
             </form>
-            {% endfor %}
+            {% endfor %}{% endif %}
             <a href="{% if client.is_client %}{% url 'client_list' %}{% else %}{% url 'lead_list' %}{% endif %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-6 rounded-2xl transition duration-200">
                 <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Retour" %}
             </a>
+            {% if perms.inventory.change_client %}
             <a href="{% url 'client_update' client.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl transition duration-200">
                 <i class="las la-edit text-lg mr-2"></i>{% trans "Modifier" %}
             </a>
             {% trans "Archiver ce client, tous ses lieux et tous ses appareils ? Leur historique reste consultable." as confirm_text %}
             {% url 'client_archive' client.pk as archive_url %}{% url 'client_restore' client.pk as restore_url %}
             {% include 'inventory/_archive_button.html' with obj=client %}
+            {% endif %}
         </div>
     </div>
 
@@ -47,9 +49,11 @@
         <button onclick="switchTab('details-tab', 'details-content')" id="details-tab" class="tab-button border-b-4 border-blue-600 text-blue-600 font-black text-sm pb-4 transition tracking-wider uppercase">
             <i class="las la-id-card text-lg mr-2"></i>{% trans "Informations Générales" %}
         </button>
+        {% if perms.inventory.view_building %}
         <button onclick="switchTab('sites-tab', 'sites-content')" id="sites-tab" class="tab-button border-b-4 border-transparent text-slate-400 hover:text-slate-600 font-black text-sm pb-4 transition tracking-wider uppercase">
             <i class="las la-city text-lg mr-2"></i>{% trans "Lieux" %} ({{ buildings.count }})
         </button>
+        {% endif %}
     </div>
 
     <!-- Contenu des onglets -->
@@ -99,14 +103,15 @@
             </div>
         </div>
 
-        <!-- Onglet 2 : Lieux -->
+        <!-- Onglet 2 : Lieux (permission de voir les lieux) -->
+        {% if perms.inventory.view_building %}
         <div id="sites-content" class="tab-content hidden bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
             <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/20">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-3">
                     <i class="las la-city text-2xl text-blue-600"></i>
                     {% trans "Lieux associés" %}
                 </h3>
-{% if client.is_active %}                <a href="{% url 'building_create' %}?client={{ client.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
+{% if client.is_active and perms.inventory.add_building %}                <a href="{% url 'building_create' %}?client={{ client.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
                     + {% trans "Nouveau lieu" %}
                 </a>{% endif %}
             </div>
@@ -135,9 +140,11 @@
                                 <a href="{% url 'building_detail' building.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition mr-2">
                                     {% trans "Voir appareils" %}
                                 </a>
+                                {% if perms.inventory.change_building %}
                                 <a href="{% url 'building_update' building.pk %}" class="text-blue-600 hover:text-blue-800 text-xs font-bold hover:underline">
                                     {% trans "Modifier" %}
                                 </a>
+                                {% endif %}
                             </td>
                         </tr>
                         {% empty %}
@@ -151,6 +158,7 @@
                 </table>
             </div>
         </div>
+        {% endif %}
 
     </div>
     <!-- Blocs des modules premium -->
