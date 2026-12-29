@@ -118,6 +118,9 @@ _ADMINISTRATOR_ONLY_PERMISSIONS = (
     USER_VIEW, USER_ADD, USER_CHANGE, USER_DELETE, MANAGE_USER_PERMISSIONS, MANAGE_GROUPS,
     DASHBOARD_LAYOUT_CHANGE,
     PLUGIN_VIEW, PLUGIN_CHANGE, MODULE_INSTALL, MODULE_UNINSTALL, LICENSE_ACTIVATE, PORTAL_SYNC,
+    # L'Administrateur attribue le rôle technicien : il doit posséder ce que ce rôle donne (règle anti-escalade
+    # « on n'accorde que ce qu'on possède », sans exception). Migration accounts 0010.
+    TECHNICIAN_PORTAL_ACCESS,
 )
 DEFAULT_GROUP_PERMISSIONS = {
     GROUP_ADMINISTRATOR: frozenset(_MANAGER_PERMISSIONS + _ADMINISTRATOR_ONLY_PERMISSIONS),

@@ -3,19 +3,26 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.0
-Description : Vues pour la gestion des utilisateurs dans l'admin custom.
+Version : 1.1
+Description : Vues pour la gestion des utilisateurs dans l'admin custom. Accès par permissions Django
+              (accounts/permissions.py) ; les changements de rôle et de statut passent par les règles du
+              service des droits (accounts/rights.py).
 """
 
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
 from .models import CustomUser, technician_blockers
 from django.contrib.auth import update_session_auth_hash
 from .forms import CustomUserForm, CustomUserCreateForm, ProfileForm, ProfilePasswordForm
+from . import permissions as perms
+from . import rights
+from .permissions import login_only, require_permission, uses_technician_portal
 
+
+# Contrôles par rôle encore utilisés par les applications pas encore converties (phases 3 à 7 du chantier
+# « Permissions ») ; retirés quand plus aucune ne les importe.
 def is_admin(user):
     """Vrai si l'utilisateur connecté est administrateur ou superutilisateur."""
     return user.is_authenticated and (user.role == 'admin' or user.is_superuser)
@@ -24,8 +31,19 @@ def is_management_staff(user):
     """Autorise uniquement les Admins et les Managers (et superusers)."""
     return user.is_authenticated and (user.role in ['admin', 'manager'] or user.is_superuser)
 
-@login_required
-@user_passes_test(is_admin)
+
+def _rights_allow(request, form, user):
+    """Règles anti-escalade sur le rôle et le statut saisis ; un refus devient une erreur du formulaire."""
+    try:
+        rights.check_account_change(request.user, user, role=form.cleaned_data['role'],
+                                    is_active=form.cleaned_data['is_active'])
+    except rights.RightsError as error:
+        form.add_error(None, str(error))
+        return False
+    return True
+
+
+@require_permission(perms.USER_VIEW)
 def user_list(request):
     """
     Liste des utilisateurs du système.
@@ -37,15 +55,14 @@ def user_list(request):
     }
     return render(request, 'accounts/user_list.html', context)
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.USER_ADD)
 def user_create(request):
     """
     Création d'un nouvel utilisateur.
     """
     if request.method == 'POST':
         form = CustomUserCreateForm(request.POST)
-        if form.is_valid():
+        if form.is_valid() and _rights_allow(request, form, form.instance):
             user = form.save()
             messages.success(request, _("Utilisateur %(username)s créé avec succès.") % {'username': user.username})
             return redirect('user_list')
@@ -58,8 +75,7 @@ def user_create(request):
     }
     return render(request, 'accounts/user_form.html', context)
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.USER_CHANGE)
 def user_edit(request, pk):
     """
     Édition d'un utilisateur existant.
@@ -67,7 +83,7 @@ def user_edit(request, pk):
     user_to_edit = get_object_or_404(CustomUser, pk=pk)
     if request.method == 'POST':
         form = CustomUserForm(request.POST, instance=user_to_edit)
-        if form.is_valid():
+        if form.is_valid() and _rights_allow(request, form, user_to_edit):
             form.save()
             messages.success(request, _("Utilisateur %(username)s mis à jour.") % {'username': user_to_edit.username})
             return redirect('user_list')
@@ -81,8 +97,7 @@ def user_edit(request, pk):
     }
     return render(request, 'accounts/user_form.html', context)
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.USER_DELETE)
 @require_POST
 def user_delete(request, pk):
     """
@@ -96,6 +111,8 @@ def user_delete(request, pk):
     elif technician_blockers(user_to_delete, 'delete'):
         for message in technician_blockers(user_to_delete, 'delete'):
             messages.error(request, message)
+    elif (refusal := _delete_refusal(request.user, user_to_delete)):
+        messages.error(request, refusal)
     elif open_count:
         messages.error(request, ngettext(
             "Ce technicien a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de supprimer son compte.",
@@ -108,14 +125,23 @@ def user_delete(request, pk):
     return redirect('user_list')
 
 
-@login_required
+def _delete_refusal(actor, user):
+    """La suppression logique désactive le compte : mêmes règles qu'une désactivation."""
+    try:
+        rights.check_user_change(actor, user, flags={'is_active': False})
+    except rights.RightsError as error:
+        return str(error)
+    return None
+
+
+@login_only
 def my_profile(request):
     """
     « Mon profil » de l'utilisateur connecté (administrateur ou gestionnaire) : ses données de compte,
     modification de ses nom, prénom et e-mail, changement de son mot de passe.
-    Un technicien est renvoyé vers le profil de son interface terrain.
+    Qui a l'interface technicien sans le tableau de bord est renvoyé vers le profil de son interface terrain.
     """
-    if not is_management_staff(request.user):
+    if uses_technician_portal(request.user):
         return redirect('technician_profile')
 
     profile_form = ProfileForm(instance=request.user)

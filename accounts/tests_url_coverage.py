@@ -1,0 +1,58 @@
+"""
+Fichier : tests_url_coverage.py
+Projet : SMARTOPS (Core Application)
+Application : accounts
+Description : Méta-test de couverture (plan § 6.4, décision D11) : parcourt toute l'URLconf résolue et échoue si
+              une vue d'une application convertie n'a ni attribut `required_permissions` (permissions exigées,
+              ou `()` pour « connexion seule »), ni place dans la liste blanche commentée des vues publiques.
+              CONVERTED_APPS s'allonge à chaque phase du chantier ; à la phase 9, il contient toutes les
+              applications du core et le méta-test couvre tout.
+"""
+
+from django.test import SimpleTestCase
+from django.urls import URLPattern, URLResolver, get_resolver
+
+# Applications dont les vues sont passées sous permissions (une par phase).
+CONVERTED_APPS = ('accounts',)
+
+# Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
+PUBLIC_VIEWS = {}
+
+
+def iter_views(patterns=None, prefix=''):
+    """(route, vue) pour chaque URL de l'URLconf, en descendant dans les include()."""
+    for entry in get_resolver().url_patterns if patterns is None else patterns:
+        if isinstance(entry, URLResolver):
+            yield from iter_views(entry.url_patterns, prefix + str(entry.pattern))
+        elif isinstance(entry, URLPattern):
+            yield prefix + str(entry.pattern), entry.callback
+
+
+def view_key(view):
+    target = getattr(view, 'view_class', view)
+    return f'{target.__module__}.{target.__qualname__}'
+
+
+def in_converted_app(view):
+    module = getattr(view, 'view_class', view).__module__
+    return any(module == app or module.startswith(f'{app}.') for app in CONVERTED_APPS)
+
+
+class UrlCoverageTestCase(SimpleTestCase):
+
+    def test_every_view_of_converted_apps_declares_its_permissions(self):
+        uncovered = sorted(f'{route} → {view_key(view)}' for route, view in iter_views()
+                           if in_converted_app(view) and not hasattr(view, 'required_permissions')
+                           and view_key(view) not in PUBLIC_VIEWS)
+        self.assertEqual(uncovered, [])
+
+    def test_the_walk_sees_the_converted_views(self):
+        """Garde-fou du méta-test lui-même : il voit bien les vues des applications converties."""
+        seen = {view_key(view) for _route, view in iter_views() if in_converted_app(view)}
+        self.assertIn('accounts.views.user_list', seen)
+        self.assertIn('accounts.views.my_profile', seen)
+
+    def test_public_views_exist(self):
+        """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""
+        seen = {view_key(view) for _route, view in iter_views()}
+        self.assertEqual(sorted(set(PUBLIC_VIEWS) - seen), [])

@@ -98,6 +98,22 @@ def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=N
             raise RightsError(_("Impossible : c'est le dernier superutilisateur actif."))
 
 
+def check_account_change(actor, user, *, role, is_active):
+    """
+    Changement de rôle ou de statut depuis les écrans des comptes. Pendant la transition (P1), le rôle place
+    l'utilisateur dans le groupe de ce rôle : un rôle nouveau ou changé est donc une attribution de groupe.
+    Rien n'est contrôlé si ni le rôle ni is_active ne changent (modifier l'identité ne touche pas aux droits).
+    """
+    from django.contrib.auth.models import Group
+    from accounts.permissions import ROLE_GROUPS
+    current = type(user)._default_manager.get(pk=user.pk) if user.pk else None
+    role_changed = current is None or current.role != role
+    if not role_changed and current.is_active == is_active:
+        return
+    add_groups = Group.objects.filter(name=ROLE_GROUPS.get(role)) if role_changed else ()
+    check_user_change(actor, current or user, add_groups=add_groups, flags={'is_active': is_active})
+
+
 def check_group_change(actor, group, *, add_permissions=()):
     """Contrôle un changement des permissions de `group` par `actor`."""
     _require_permanent(actor, MANAGE_GROUPS, _("Vous n'avez pas le droit de gérer les groupes."))
