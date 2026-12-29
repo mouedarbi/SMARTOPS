@@ -230,8 +230,8 @@ class AdminRulesTestCase(RightsFixtureMixin, TestCase):
 
     def group_manager(self, username):
         user = CustomUser.objects.create_user(username=username, password='x', role='technician', is_staff=True)
-        user.user_permissions.add(permission(perms.MANAGE_GROUPS), permission('auth.view_group'),
-                                  permission('auth.change_group'), permission(perms.CLIENT_VIEW))
+        user.user_permissions.add(permission(perms.MANAGE_GROUPS), permission(perms.GROUP_VIEW),
+                                  permission(perms.GROUP_CHANGE), permission(perms.CLIENT_VIEW))
         return user
 
     def post_group(self, actor, group, permission_labels):

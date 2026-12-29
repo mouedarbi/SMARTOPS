@@ -24,6 +24,10 @@ USER_DELETE = 'accounts.delete_customuser'  # suppression logique
 MANAGE_USER_PERMISSIONS = 'accounts.manage_user_permissions'  # métier : attribuer groupes et permissions
 MANAGE_GROUPS = 'accounts.manage_groups'  # métier : créer et modifier les rôles (groupes)
 
+# --- Groupes Django (auth.Group), pour l'admin Django ---
+GROUP_VIEW = 'auth.view_group'
+GROUP_CHANGE = 'auth.change_group'
+
 # --- Système (system.SystemConfiguration) ---
 DASHBOARD_VIEW = 'system.view_dashboard'  # métier
 DASHBOARD_LAYOUT_CHANGE = 'system.change_dashboard_layout'  # métier
