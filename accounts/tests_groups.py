@@ -9,7 +9,6 @@ Description : Groupes par défaut (Administrateur, Gestionnaire, Technicien) : m
 
 from importlib import import_module
 
-from django.apps import apps as global_apps
 from django.contrib.auth.models import Group, Permission
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
@@ -126,12 +125,12 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
         self.assertFalse(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).exists())
 
     def test_forward_is_idempotent(self):
-        self.migrate(MIGRATION)
+        state_apps = self.migrate(MIGRATION)  # modèles historiques, comme Django
         user = CustomUser.objects.create_user(username='mig_twice', password='x', role='manager')
         self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
         migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
-        migration.create_default_groups(global_apps, None)
-        migration.create_default_groups(global_apps, None)
+        migration.create_default_groups(state_apps, None)
+        migration.create_default_groups(state_apps, None)
         self.assertEqual(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).count(), 3)
         for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
             self.assertEqual(group_permissions(name), set(expected))
@@ -139,12 +138,12 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
         self.assertEqual(user.groups.count(), 1)
 
     def test_rerun_realigns_default_groups_with_role(self):
-        self.migrate(MIGRATION)
+        state_apps = self.migrate(MIGRATION)  # modèles historiques, comme Django
         user = CustomUser.objects.create_user(username='mig_realign', password='x', role='manager')
         self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
         CustomUser.objects.filter(pk=user.pk).update(role='technician')  # contourne la synchronisation P1
         migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
-        migration.create_default_groups(global_apps, None)
+        migration.create_default_groups(state_apps, None)
         self.assertEqual(default_groups_of(user), {perms.GROUP_TECHNICIAN})
 
 

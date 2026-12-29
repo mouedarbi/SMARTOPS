@@ -157,3 +157,50 @@ def technician_blockers(user, action):
     from plugins_system.hooks import deletion_blockers
     technician = getattr(user, 'technician_profile', None) if user.pk else None
     return deletion_blockers(technician, action) if technician is not None else []
+
+
+class PermissionChange(models.Model):
+    """
+    Historique des changements de droits (décision D6) : groupes et permissions d'un utilisateur, permissions
+    d'un groupe, drapeaux is_superuser / is_staff / is_active. Une ligne par élément ajouté, retiré ou modifié.
+    Écrit par accounts.audit (signaux) : ni à la main, ni par l'admin. Les libellés sont copiés, pour que
+    l'historique reste lisible après la suppression d'un groupe ou d'une permission.
+    """
+    USER_GROUP = 'user_group'
+    USER_PERMISSION = 'user_permission'
+    GROUP_PERMISSION = 'group_permission'
+    USER_FLAG = 'user_flag'
+    KIND_CHOICES = (
+        (USER_GROUP, _("Groupe d'un utilisateur")),
+        (USER_PERMISSION, _("Permission d'un utilisateur")),
+        (GROUP_PERMISSION, _("Permission d'un groupe")),
+        (USER_FLAG, _("Statut d'un utilisateur")),
+    )
+    ADDED = 'added'
+    REMOVED = 'removed'
+    CHANGED = 'changed'
+    ACTION_CHOICES = ((ADDED, _("Ajout")), (REMOVED, _("Retrait")), (CHANGED, _("Modification")))
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name=_("Date"))
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name='+', verbose_name=_("Auteur"))
+    actor_label = models.CharField(max_length=150, verbose_name=_("Auteur (libellé)"))
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, verbose_name=_("Type"))
+    action = models.CharField(max_length=10, choices=ACTION_CHOICES, verbose_name=_("Action"))
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name='permission_changes', verbose_name=_("Utilisateur concerné"))
+    group = models.ForeignKey('auth.Group', null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name='+', verbose_name=_("Groupe"))
+    target_label = models.CharField(max_length=150, verbose_name=_("Concerné (libellé)"))
+    value = models.CharField(max_length=255, verbose_name=_("Élément"))
+    old_value = models.BooleanField(null=True, blank=True, verbose_name=_("Ancienne valeur"))
+    new_value = models.BooleanField(null=True, blank=True, verbose_name=_("Nouvelle valeur"))
+
+    class Meta:
+        verbose_name = _("Changement de droits")
+        verbose_name_plural = _("Changements de droits")
+        ordering = ['-created_at', '-id']
+        default_permissions = ('view',)
+
+    def __str__(self):
+        return f"{self.actor_label} : {self.get_action_display()} {self.value} ({self.target_label})"
