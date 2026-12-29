@@ -3,8 +3,10 @@ Fichier : tests_groups.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Description : Groupes par défaut (Administrateur, Gestionnaire, Technicien) : matrice des permissions,
-              migration de données (création des permissions, rattachement des comptes par rôle,
-              réversibilité, idempotence) et synchronisation rôle → groupe pendant la transition (P1).
+              migration de données 0006 (création des permissions, rattachement des comptes par rôle,
+              réversibilité, idempotence), migration 0010 (le groupe Administrateur reçoit l'accès à
+              l'interface technicien, pour pouvoir attribuer le rôle technicien sans exception à la règle
+              « on n'accorde que ce qu'on possède ») et synchronisation rôle → groupe pendant la transition (P1).
 """
 
 from importlib import import_module
@@ -21,6 +23,17 @@ from accounts.models import CustomUser
 
 MIGRATION = ('accounts', '0006_groupes_par_defaut')
 BEFORE = ('accounts', '0005_permissions_metier')
+PORTAL_MIGRATION = ('accounts', '0010_administrateur_portail_technicien')
+BEFORE_PORTAL = ('accounts', '0009_droits_temporaires')
+
+
+def migration_module(key):
+    return import_module(f'accounts.migrations.{key[1]}')
+
+
+def matrix_0006():
+    """Matrice figée dans la migration 0006 (état des groupes juste après elle)."""
+    return {name: set(values) for name, values in migration_module(MIGRATION).MATRIX.items()}
 
 
 def group_permissions(name):
@@ -54,16 +67,29 @@ class DefaultGroupsMatrixTestCase(TestCase):
             with self.subTest(group=name):
                 self.assertFalse({perms.MANAGE_USER_PERMISSIONS, perms.MANAGE_GROUPS} & group_permissions(name))
 
-    def test_technician_portal_only_for_technician(self):
-        self.assertIn(perms.TECHNICIAN_PORTAL_ACCESS, group_permissions(perms.GROUP_TECHNICIAN))
-        for name in (perms.GROUP_ADMINISTRATOR, perms.GROUP_MANAGER):
-            self.assertNotIn(perms.TECHNICIAN_PORTAL_ACCESS, group_permissions(name))
+    def test_technician_portal_for_technician_and_administrator(self):
+        """Le Technicien l'utilise ; l'Administrateur le possède pour pouvoir attribuer le rôle technicien."""
+        for name in (perms.GROUP_TECHNICIAN, perms.GROUP_ADMINISTRATOR):
+            with self.subTest(group=name):
+                self.assertIn(perms.TECHNICIAN_PORTAL_ACCESS, group_permissions(name))
+        self.assertNotIn(perms.TECHNICIAN_PORTAL_ACCESS, group_permissions(perms.GROUP_MANAGER))
 
-    def test_frozen_matrix_of_the_migration_matches_the_code(self):
-        self.assertIn(MIGRATION, MigrationLoader(connection).disk_migrations)
-        migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
-        self.assertEqual({name: set(values) for name, values in migration.MATRIX.items()},
-                         {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
+    def test_administrator_holds_everything_a_role_gives(self):
+        """Règle « on n'accorde que ce qu'on possède » : l'Administrateur peut attribuer chacun des trois rôles."""
+        administrator = group_permissions(perms.GROUP_ADMINISTRATOR)
+        for name in perms.ROLE_GROUPS.values():
+            with self.subTest(group=name):
+                self.assertEqual(sorted(group_permissions(name) - administrator), [])
+
+    def test_frozen_matrices_of_the_migrations_match_the_code(self):
+        """Matrice de 0006, complétée par les ajouts de 0010 = matrice du code."""
+        loader = MigrationLoader(connection)
+        self.assertIn(MIGRATION, loader.disk_migrations)
+        self.assertIn(PORTAL_MIGRATION, loader.disk_migrations)
+        combined = matrix_0006()
+        for name, added in migration_module(PORTAL_MIGRATION).ADDED.items():
+            combined[name] |= set(added)
+        self.assertEqual(combined, {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
 
 
 class DefaultGroupsMigrationTestCase(TransactionTestCase):
@@ -97,21 +123,21 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
 
         self.migrate(MIGRATION)
 
-        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
+        for name, expected in matrix_0006().items():
             with self.subTest(group=name):
-                self.assertEqual(group_permissions(name), set(expected))
+                self.assertEqual(group_permissions(name), expected)
         for role, group in perms.ROLE_GROUPS.items():
             with self.subTest(role=role):
                 self.assertEqual(default_groups_of(CustomUser.objects.get(username=f'mig_{role}')), {group})
         self.assertEqual(default_groups_of(CustomUser.objects.get(username='mig_root')), {perms.GROUP_ADMINISTRATOR})
 
     def test_migration_gives_each_default_group_exactly_the_matrix(self):
-        """Après 0006, chaque groupe par défaut a exactement les permissions de la matrice : ni plus, ni moins."""
+        """Après 0006, chaque groupe par défaut a exactement les permissions de sa matrice : ni plus, ni moins."""
         self.assertFalse(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).exists())
         self.migrate(MIGRATION)
         self.assertEqual(set(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).values_list('name', flat=True)),
-                         set(perms.DEFAULT_GROUP_PERMISSIONS))
-        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
+                         set(matrix_0006()))
+        for name, expected in matrix_0006().items():
             with self.subTest(group=name):
                 actual = group_permissions(name)
                 self.assertEqual(sorted(expected - actual), [], 'permissions manquantes')
@@ -132,8 +158,8 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
         migration.create_default_groups(state_apps, None)
         migration.create_default_groups(state_apps, None)
         self.assertEqual(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).count(), 3)
-        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
-            self.assertEqual(group_permissions(name), set(expected))
+        for name, expected in matrix_0006().items():
+            self.assertEqual(group_permissions(name), expected)
         self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
         self.assertEqual(user.groups.count(), 1)
 
@@ -145,6 +171,50 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
         migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
         migration.create_default_groups(state_apps, None)
         self.assertEqual(default_groups_of(user), {perms.GROUP_TECHNICIAN})
+
+
+
+class AdministratorPortalMigrationTestCase(TransactionTestCase):
+    """Migration 0010 : accès à l'interface technicien ajouté au seul groupe Administrateur ; réversible, idempotente."""
+
+    def setUp(self):
+        self.assertIn(PORTAL_MIGRATION, MigrationLoader(connection).disk_migrations)
+        # Les tables sont vidées entre deux tests sans « dé-appliquer » les migrations : on repart de 0005 pour que
+        # 0006 recrée réellement les groupes, puis on s'arrête à 0009 pour que chaque test exécute 0010.
+        self.migrate(BEFORE)
+        self.migrate(BEFORE_PORTAL)
+        self.assertEqual({name: group_permissions(name) for name in perms.ROLE_GROUPS.values()}, matrix_0006())
+
+    def tearDown(self):
+        MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
+
+    def migrate(self, target):
+        executor = MigrationExecutor(connection)
+        executor.migrate([target])
+        return executor.loader.project_state([target]).apps
+
+    def test_forward_gives_administrator_the_portal_and_nothing_else(self):
+        self.assertNotIn(perms.TECHNICIAN_PORTAL_ACCESS, group_permissions(perms.GROUP_ADMINISTRATOR))
+        self.migrate(PORTAL_MIGRATION)
+        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
+            with self.subTest(group=name):
+                actual = group_permissions(name)
+                self.assertEqual(sorted(set(expected) - actual), [], 'permissions manquantes')
+                self.assertEqual(sorted(actual - set(expected)), [], 'permissions en trop')
+
+    def test_backward_takes_it_back_from_administrator_only(self):
+        self.migrate(PORTAL_MIGRATION)
+        self.migrate(BEFORE_PORTAL)
+        self.assertEqual({name: group_permissions(name) for name in perms.ROLE_GROUPS.values()}, matrix_0006())
+
+    def test_forward_is_idempotent(self):
+        state_apps = self.migrate(PORTAL_MIGRATION)
+        migration = migration_module(PORTAL_MIGRATION)
+        migration.give_portal_to_administrator(state_apps, None)
+        migration.give_portal_to_administrator(state_apps, None)
+        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
+            with self.subTest(group=name):
+                self.assertEqual(group_permissions(name), set(expected))
 
 
 class RoleGroupSyncTestCase(TestCase):
