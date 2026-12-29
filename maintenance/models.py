@@ -49,6 +49,9 @@ class Technician(models.Model):
     class Meta:
         verbose_name = _("Technicien")
         verbose_name_plural = _("Techniciens")
+        permissions = [
+            ('access_technician_portal', _("Peut utiliser l'interface technicien")),
+        ]
 
 
 # Statuts d'une intervention pas encore démarrée, fixés par le système selon le technicien.
@@ -268,6 +271,10 @@ class MaintenanceTicket(models.Model):
     class Meta:
         verbose_name = _("Ticket de Maintenance")
         verbose_name_plural = _("Tickets de Maintenance")
+        permissions = [
+            ('assign_ticket', _("Peut assigner ou réassigner une intervention")),
+            ('close_ticket', _("Peut clôturer une intervention d'équipe")),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(planned_end__gt=models.F("planned_start")),

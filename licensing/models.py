@@ -47,6 +47,12 @@ class Plugin(models.Model):
     class Meta:
         verbose_name = "Module Premium"
         verbose_name_plural = "Modules Premium"
+        permissions = [
+            ('install_module', _("Peut installer un module")),
+            ('uninstall_module', _("Peut désinstaller un module")),
+            ('activate_license', _("Peut activer une clé de licence")),
+            ('sync_portal', _("Peut synchroniser avec le Portail SMARTOPS")),
+        ]
 
     def __str__(self):
         return f"{self.name} ({self.slug}) - {'Actif' if self.is_active else 'Inactif'}"

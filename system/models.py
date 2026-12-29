@@ -10,6 +10,7 @@ Description : Modèle de configuration centrale de l'application SMARTOPS.
 """
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 import uuid
 import os
 
@@ -54,6 +55,10 @@ class SystemConfiguration(models.Model):
     class Meta:
         verbose_name = "Configuration Système"
         verbose_name_plural = "Configuration Système"
+        permissions = [
+            ('view_dashboard', _("Peut voir le tableau de bord")),
+            ('change_dashboard_layout', _("Peut modifier la disposition du tableau de bord")),
+        ]
 
     def __str__(self):
         return f"Configuration SMARTOPS - {self.company_name or 'Nouvelle Instance'}"

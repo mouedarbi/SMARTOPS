@@ -6,11 +6,14 @@ Auteur : Mohamed Ouedarbi
 Version : 1.0
 Description : Langue de l'interface : celle choisie dans le profil de l'utilisateur connecté ;
               sans connexion (pages de connexion, blocage), celle du navigateur, français par défaut.
+              Auteur des changements de droits (CurrentActorMiddleware).
 """
 
 from django.conf import settings
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
+
+from accounts.audit import ACTOR
 
 
 class UserLanguageMiddleware:
@@ -39,3 +42,21 @@ class UserLanguageMiddleware:
         # Pas de langue qui « fuit » vers la requête suivante traitée par le même processus.
         translation.activate(settings.LANGUAGE_CODE)
         return response
+
+
+class CurrentActorMiddleware:
+    """
+    Retient l'utilisateur de la requête comme auteur des changements de droits (décision P4, accounts.audit).
+    La ContextVar est rétablie dans un finally : rien ne fuit vers la requête suivante, même si la vue échoue.
+    Placé après AuthenticationMiddleware.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        token = ACTOR.set(getattr(request, 'user', None))
+        try:
+            return self.get_response(request)
+        finally:
+            ACTOR.reset(token)

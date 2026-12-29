@@ -8,11 +8,19 @@ Description : Modèle utilisateur personnalisé avec gestion du soft-delete et c
 """
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import AbstractUser, UserManager
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, ngettext
+
+class CustomUserManager(UserManager):
+    """Un superutilisateur reçoit le rôle « admin » par défaut (décision P3) ; un rôle explicite est respecté."""
+
+    def create_superuser(self, username, email=None, password=None, **extra_fields):
+        extra_fields.setdefault('role', 'admin')
+        return super().create_superuser(username, email, password, **extra_fields)
+
 
 class CustomUser(AbstractUser):
     """
@@ -46,6 +54,8 @@ class CustomUser(AbstractUser):
         blank=True, 
         verbose_name=_("Date de suppression")
     )
+
+    objects = CustomUserManager()
 
     @property
     def is_working_technician(self):
@@ -130,6 +140,10 @@ class CustomUser(AbstractUser):
     class Meta:
         verbose_name = _("Utilisateur")
         verbose_name_plural = _("Utilisateurs")
+        permissions = [
+            ('manage_user_permissions', _("Peut attribuer des groupes et des permissions aux utilisateurs")),
+            ('manage_groups', _("Peut créer et modifier les rôles (groupes)")),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~models.Q(is_deleted=True, deleted_at__isnull=True),
@@ -143,3 +157,101 @@ def technician_blockers(user, action):
     from plugins_system.hooks import deletion_blockers
     technician = getattr(user, 'technician_profile', None) if user.pk else None
     return deletion_blockers(technician, action) if technician is not None else []
+
+
+class PermissionChange(models.Model):
+    """
+    Historique des changements de droits (décision D6) : groupes et permissions d'un utilisateur, permissions
+    d'un groupe, drapeaux is_superuser / is_staff / is_active. Une ligne par élément ajouté, retiré ou modifié.
+    Écrit par accounts.audit (signaux) : ni à la main, ni par l'admin. Les libellés sont copiés, pour que
+    l'historique reste lisible après la suppression d'un groupe ou d'une permission.
+    """
+    USER_GROUP = 'user_group'
+    USER_PERMISSION = 'user_permission'
+    GROUP_PERMISSION = 'group_permission'
+    USER_FLAG = 'user_flag'
+    TEMPORARY_GRANT = 'temporary_grant'
+    KIND_CHOICES = (
+        (USER_GROUP, _("Groupe d'un utilisateur")),
+        (USER_PERMISSION, _("Permission d'un utilisateur")),
+        (GROUP_PERMISSION, _("Permission d'un groupe")),
+        (USER_FLAG, _("Statut d'un utilisateur")),
+        (TEMPORARY_GRANT, _("Droit temporaire")),
+    )
+    ADDED = 'added'
+    REMOVED = 'removed'
+    CHANGED = 'changed'
+    ACTION_CHOICES = ((ADDED, _("Ajout")), (REMOVED, _("Retrait")), (CHANGED, _("Modification")))
+
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name=_("Date"))
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name='+', verbose_name=_("Auteur"))
+    actor_label = models.CharField(max_length=150, verbose_name=_("Auteur (libellé)"))
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, verbose_name=_("Type"))
+    action = models.CharField(max_length=10, choices=ACTION_CHOICES, verbose_name=_("Action"))
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name='permission_changes', verbose_name=_("Utilisateur concerné"))
+    group = models.ForeignKey('auth.Group', null=True, blank=True, on_delete=models.SET_NULL,
+                              related_name='+', verbose_name=_("Groupe"))
+    target_label = models.CharField(max_length=150, verbose_name=_("Concerné (libellé)"))
+    value = models.CharField(max_length=255, verbose_name=_("Élément"))
+    old_value = models.BooleanField(null=True, blank=True, verbose_name=_("Ancienne valeur"))
+    new_value = models.BooleanField(null=True, blank=True, verbose_name=_("Nouvelle valeur"))
+
+    class Meta:
+        verbose_name = _("Changement de droits")
+        verbose_name_plural = _("Changements de droits")
+        ordering = ['-created_at', '-id']
+        default_permissions = ('view',)
+
+    def __str__(self):
+        return f"{self.actor_label} : {self.get_action_display()} {self.value} ({self.target_label})"
+
+
+class TemporaryGrant(models.Model):
+    """
+    Droit temporaire (décision D14) : un groupe OU une permission accordé à un utilisateur pour la période
+    semi-ouverte [starts_at, ends_at). Pris en compte par accounts.backends.TemporaryGrantBackend, sans tâche
+    planifiée. Créé et révoqué uniquement par le service accounts.rights (grant_temporary, revoke_temporary) ;
+    la seule modification possible est la révocation, définitive.
+    """
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='temporary_grants',
+                             verbose_name=_("Bénéficiaire"))
+    group = models.ForeignKey('auth.Group', null=True, blank=True, on_delete=models.CASCADE,
+                              related_name='temporary_grants', verbose_name=_("Groupe"))
+    permission = models.ForeignKey('auth.Permission', null=True, blank=True, on_delete=models.CASCADE,
+                                   related_name='temporary_grants', verbose_name=_("Permission"))
+    starts_at = models.DateTimeField(verbose_name=_("Début"))
+    ends_at = models.DateTimeField(verbose_name=_("Fin"))
+    reason = models.CharField(max_length=255, verbose_name=_("Motif"))
+    granted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+',
+                                   verbose_name=_("Accordé par"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+    revoked_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Révoqué le"))
+    revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name='+', verbose_name=_("Révoqué par"))
+
+    class Meta:
+        verbose_name = _("Droit temporaire")
+        verbose_name_plural = _("Droits temporaires")
+        ordering = ['-starts_at', '-id']
+        indexes = [models.Index(fields=['user', 'starts_at', 'ends_at'], name='tempgrant_user_period')]
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(group__isnull=False, permission__isnull=True)
+                           | models.Q(group__isnull=True, permission__isnull=False)),
+                name='tempgrant_group_xor_permission',
+            ),
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F('starts_at')),
+                                   name='tempgrant_ends_after_start'),
+            models.CheckConstraint(condition=~models.Q(reason=''), name='tempgrant_reason_required'),
+        ]
+
+    @property
+    def granted_label(self):
+        if self.group_id:
+            return self.group.name
+        return f'{self.permission.content_type.app_label}.{self.permission.codename}'
+
+    def __str__(self):
+        return f"{self.user} : {self.granted_label} ({self.starts_at:%Y-%m-%d %H:%M} → {self.ends_at:%Y-%m-%d %H:%M})"
