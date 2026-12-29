@@ -14,24 +14,32 @@
             <h2 class="text-3xl font-black text-slate-800 mt-1">{{ building.name }}{% include 'inventory/_archived_badge.html' with obj=building %}</h2>
             <p class="text-sm text-slate-500 font-semibold mt-2">
                 <i class="las la-user-tie mr-1 text-slate-400"></i> {% trans "Client propriétaire" %} : 
+                {% if perms.inventory.view_client %}
                 <a href="{% url 'client_detail' building.client.pk %}" class="text-blue-600 hover:underline font-bold">
                     {{ building.client.name }}
                 </a>
+                {% else %}<span class="font-bold">{{ building.client.name }}</span>{% endif %}
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
+            {% if perms.inventory.view_equipment %}
             <a href="{% url 'building_labels' building.pk %}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center shadow-md shadow-blue-600/20">
                 <i class="las la-qrcode text-xl mr-2"></i>{% trans "Planche QR Codes du lieu" %}
             </a>
+            {% endif %}
+            {% if perms.inventory.view_client %}
             <a href="{% url 'client_detail' building.client.pk %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Fiche Client" %}
             </a>
+            {% endif %}
+            {% if perms.inventory.change_building %}
             <a href="{% url 'building_update' building.pk %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-edit text-lg mr-2"></i>{% trans "Modifier" %}
             </a>
             {% trans "Archiver ce lieu et tous ses appareils ? Leur historique reste consultable." as confirm_text %}
             {% url 'building_archive' building.pk as archive_url %}{% url 'building_restore' building.pk as restore_url %}
             {% include 'inventory/_archive_button.html' with obj=building %}
+            {% endif %}
         </div>
     </div>
 
@@ -67,14 +75,15 @@
             {% endif %}
         </div>
 
-        <!-- Colonne Droite : Liste des Appareils -->
+        <!-- Colonne Droite : Liste des Appareils (permission de voir les appareils) -->
+        {% if perms.inventory.view_equipment %}
         <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
             <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/20">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-3">
                     <i class="las la-tools text-2xl text-blue-600"></i>
                     {% trans "Appareils installés" %} ({{ equipments.count }})
                 </h3>
-{% if building.is_active %}                <a href="{% url 'equipment_create' %}?building={{ building.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
+{% if building.is_active and perms.inventory.add_equipment %}                <a href="{% url 'equipment_create' %}?building={{ building.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
                     + {% trans "Nouvel Appareil" %}
                 </a>{% endif %}
             </div>
@@ -120,6 +129,7 @@
                 </table>
             </div>
         </div>
+        {% endif %}
 
     </div>
     <!-- Blocs des modules premium -->

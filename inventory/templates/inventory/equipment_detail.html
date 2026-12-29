@@ -19,14 +19,18 @@
             <h2 class="text-3xl font-black text-slate-800 mt-2">{{ equipment.name }}{% include 'inventory/_archived_badge.html' with obj=equipment %}</h2>
             <p class="text-sm text-slate-500 font-semibold mt-2">
                 <i class="las la-map-marker mr-1 text-slate-400"></i> {% trans "Localisation" %} : 
+                {% if perms.inventory.view_building %}
                 <a href="{% url 'building_detail' equipment.building.pk %}" class="text-blue-600 hover:underline font-bold">
                     {{ equipment.building.name }}
                 </a>
+                {% else %}<span class="font-bold">{{ equipment.building.name }}</span>{% endif %}
                 <span class="text-slate-300 mx-2">|</span>
                 <i class="las la-user-tie mr-1 text-slate-400"></i> {% trans "Client" %} : 
+                {% if perms.inventory.view_client %}
                 <a href="{% url 'client_detail' equipment.building.client.pk %}" class="text-blue-600 hover:underline font-bold">
                     {{ equipment.building.client.name }}
                 </a>
+                {% else %}<span class="font-bold">{{ equipment.building.client.name }}</span>{% endif %}
             </p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -36,15 +40,19 @@
             <a href="{% url 'equipment_public_report' equipment.serial_number %}" target="_blank" class="bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-certificate text-xl mr-2"></i>{% trans "Certificat de Visite" %}
             </a>
+            {% if perms.inventory.view_building %}
             <a href="{% url 'building_detail' equipment.building.pk %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Fiche du lieu" %}
             </a>
-{% if equipment.building.is_active %}            <a href="{% url 'equipment_create' %}?building={{ equipment.building.pk }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
+            {% endif %}
+{% if equipment.building.is_active and perms.inventory.add_equipment %}            <a href="{% url 'equipment_create' %}?building={{ equipment.building.pk }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-plus text-lg mr-2"></i>{% trans "Ajouter Appareil" %}
             </a>{% endif %}
+            {% if perms.inventory.change_equipment %}
             {% trans "Archiver cet appareil ? Son historique reste consultable." as confirm_text %}
             {% url 'equipment_archive' equipment.pk as archive_url %}{% url 'equipment_restore' equipment.pk as restore_url %}
             {% include 'inventory/_archive_button.html' with obj=equipment %}
+            {% endif %}
         </div>
     </div>
 
@@ -87,8 +95,9 @@
             </div>
         </div>
 
-        <!-- Colonne Droite : Historique des Interventions (Tickets de maintenance) -->
-        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+        <!-- Colonne Droite : Historique des Interventions (permission de voir les interventions) -->
+        {% if perms.maintenance.view_maintenanceticket %}
+        <div data-section="equipment-tickets" class="lg:col-span-2 bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
             <div class="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/20">
                 <h3 class="text-xl font-bold text-slate-800 flex items-center gap-3">
                     <i class="las la-history text-2xl text-blue-600"></i>
@@ -149,6 +158,7 @@
                 </table>
             </div>
         </div>
+        {% endif %}
 
     </div>
     <!-- Blocs des modules premium -->

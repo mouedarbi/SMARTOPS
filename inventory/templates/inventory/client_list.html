@@ -35,9 +35,11 @@
         <a href="{% url 'lead_list' %}" class="bg-white border border-slate-200 text-slate-700 px-5 py-2.5 rounded-xl font-bold hover:bg-slate-50 text-sm flex items-center gap-2 transition">
             <i class="las la-funnel-dollar text-base"></i> {% trans "Leads et prospects" %}
         </a>
+        {% if perms.inventory.add_client %}
         <a href="{% url 'client_create' %}" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-blue-700 text-sm flex items-center gap-2 shadow-sm transition">
             <i class="las la-plus text-base"></i> {% trans "Nouveau Client" %}
         </a>
+        {% endif %}
         </div>
     </div>
 
@@ -101,9 +103,11 @@
                         <a href="{% url 'client_detail' client.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition mr-2">
                             {% trans "Détails" %}
                         </a>
+                        {% if perms.inventory.change_client %}
                         <a href="{% url 'client_update' client.pk %}" class="text-slate-400 hover:text-blue-600 transition text-xs font-bold">
                             {% trans "Modifier" %}
                         </a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}

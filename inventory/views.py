@@ -3,17 +3,18 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : inventory
 Auteur : Mohamed Ouedarbi
-Version : 1.2
-Description : Vues CRUD pour la gestion des clients, lieux, équipements et types.
+Version : 1.3
+Description : Vues CRUD pour la gestion des clients, lieux, équipements et types. Accès par permissions Django
+              (accounts/permissions.py) ; le rapport public et son QR code restent publics.
 """
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib import messages
 from django.utils.translation import gettext as _
-from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
-from accounts.views import is_management_staff
+from accounts import permissions as perms
+from accounts.permissions import require_permission
 from .models import Client, Building, Equipment, EquipmentType, EquipmentTypeField
 from .forms import ClientForm, LeadForm, BuildingForm, EquipmentForm, EquipmentTypeForm, EquipmentTypeFieldForm
 from .services import ArchiveError, MANUAL_TRANSITIONS, StatusError, archive, change_status, restore
@@ -48,24 +49,21 @@ def toggle_archive(request, obj, action, redirect_name):
     return redirect(redirect_name, pk=obj.pk)
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_CHANGE)
 @require_POST
 def client_archive_view(request, pk, action):
     """Archive (avec ses lieux et appareils) ou réactive un client."""
     return toggle_archive(request, get_object_or_404(Client, pk=pk), action, 'client_detail')
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_CHANGE)
 @require_POST
 def building_archive_view(request, pk, action):
     """Archive (avec ses appareils) ou réactive un lieu."""
     return toggle_archive(request, get_object_or_404(Building.objects.select_related('client'), pk=pk), action, 'building_detail')
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_CHANGE)
 @require_POST
 def equipment_archive_view(request, pk, action):
     """Archive ou réactive un appareil."""
@@ -85,8 +83,7 @@ def _search_clients(clients, q):
     return clients.filter(query)
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_VIEW)
 def client_list_view(request):
     """Liste les clients (statut client seulement) avec recherche, tri et pagination."""
     from django.core.paginator import Paginator
@@ -127,8 +124,7 @@ LEAD_FILTERS = {
 }
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_VIEW)
 def lead_list_view(request):
     """Leads et prospects (et leurs sorties perdu / abandonné), avec recherche et pagination."""
     from django.core.paginator import Paginator
@@ -147,8 +143,7 @@ def lead_list_view(request):
     })
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_ADD)
 def lead_create_view(request):
     """Encode un lead : seul le nom est obligatoire."""
     form = LeadForm(request.POST or None)
@@ -160,8 +155,7 @@ def lead_create_view(request):
     return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Nouveau lead')})
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_CHANGE)
 @require_POST
 def client_status_view(request, pk, status):
     """Bascule manuelle d'un lead ou d'un prospect (prospect, perdu, abandonné, réouverture)."""
@@ -175,8 +169,7 @@ def client_status_view(request, pk, status):
     return redirect('client_detail', pk=client.pk)
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_ADD)
 def client_create_view(request):
     """Crée directement un client (il reçoit aussitôt son numéro)."""
     if request.method == 'POST':
@@ -190,8 +183,7 @@ def client_create_view(request):
         form = ClientForm()
     return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Nouveau Client')})
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_CHANGE)
 def client_update_view(request, pk):
     """Met à jour un client, un lead ou un prospect (formulaire allégé tant qu'il n'est pas client)."""
     client = get_object_or_404(Client, pk=pk)
@@ -207,8 +199,7 @@ def client_update_view(request, pk):
     title = _('Modifier Client') if client.is_client else _('Modifier le lead ou le prospect')
     return render(request, 'inventory/client_form.html', {'form': form, 'title': title})
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.CLIENT_VIEW)
 def client_detail_view(request, pk):
     """Affiche la fiche d'un client, d'un lead ou d'un prospect et ses lieux associés."""
     client = get_object_or_404(Client, pk=pk)
@@ -224,8 +215,7 @@ def client_detail_view(request, pk):
 
 # --- VUES LIEU ---
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_VIEW)
 def building_list_view(request):
     """Liste les lieux enregistrés avec recherche, tri et pagination."""
     from django.db.models import Q
@@ -266,8 +256,7 @@ def building_list_view(request):
         'order': order
     })
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_ADD)
 def building_create_view(request):
     """Crée un lieu pour le client passé dans l'URL (?client=), depuis la fiche de ce client."""
     client_id = request.GET.get('client') or ''
@@ -291,8 +280,7 @@ def building_create_view(request):
         'cancel_url': reverse('client_detail', args=[client.pk]),
     })
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_CHANGE)
 def building_update_view(request, pk):
     """Met à jour un lieu existant."""
     building = get_object_or_404(Building.objects.select_related('client'), pk=pk)
@@ -311,8 +299,7 @@ def building_update_view(request, pk):
 
 # --- VUES ÉQUIPEMENT ---
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_VIEW)
 def equipment_list_view(request):
     """Liste les équipements enregistrés avec recherche, tri et pagination."""
     from django.db.models import Q
@@ -355,8 +342,7 @@ def equipment_list_view(request):
         'order': order
     })
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_ADD)
 def equipment_create_view(request):
     """Crée un équipement pour le lieu passé dans l'URL (?building=), depuis la fiche de ce lieu."""
     building_id = request.GET.get('building') or ''
@@ -383,8 +369,8 @@ def equipment_create_view(request):
 
 # --- VUES TYPE ÉQUIPEMENT ---
 
-@login_required
-@user_passes_test(is_management_staff)
+# Un POST invalide réaffiche la liste des types : le POST exige aussi de pouvoir la voir.
+@require_permission(GET=(perms.EQUIPMENT_TYPE_VIEW,), POST=(perms.EQUIPMENT_TYPE_VIEW, perms.EQUIPMENT_TYPE_ADD))
 def equipment_type_list_view(request):
     """Liste les types d'équipement."""
     types = EquipmentType.objects.all().order_by('name')
@@ -397,8 +383,9 @@ def equipment_type_list_view(request):
         form = EquipmentTypeForm()
     return render(request, 'inventory/equipment_type_list.html', {'types': types, 'form': form})
 
-@login_required
-@user_passes_test(is_management_staff)
+# Un POST invalide réaffiche la fiche du type et ses champs : le POST exige aussi de pouvoir la voir.
+@require_permission(GET=(perms.EQUIPMENT_TYPE_VIEW,),
+                    POST=(perms.EQUIPMENT_TYPE_VIEW, perms.EQUIPMENT_TYPE_FIELD_ADD))
 def equipment_type_detail_view(request, pk):
     """Détail d'un type et gestion de ses champs."""
     etype = get_object_or_404(EquipmentType, pk=pk)
@@ -414,8 +401,7 @@ def equipment_type_detail_view(request, pk):
         form = EquipmentTypeFieldForm()
     return render(request, 'inventory/equipment_type_detail.html', {'type': etype, 'form': form})
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_VIEW)
 def building_detail_view(request, pk):
     """Affiche les détails d'un lieu et la liste de ses équipements."""
     building = get_object_or_404(Building, pk=pk)
@@ -426,8 +412,7 @@ def building_detail_view(request, pk):
         'page_title': f"Détails du lieu - {building.name}"
     })
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_VIEW)
 def equipment_detail_view(request, pk):
     """Affiche les détails d'un équipement, ses attributs et ses tickets d'intervention."""
     equipment = get_object_or_404(Equipment, pk=pk)
@@ -501,8 +486,7 @@ def equipment_qrcode_svg_view(request, serial_number):
     return HttpResponse(svg_data, content_type='image/svg+xml')
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_VIEW)
 def equipment_label_view(request, pk):
     """
     Affiche une étiquette industrielle unitaire prête à imprimer
@@ -518,8 +502,7 @@ def equipment_label_view(request, pk):
     })
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_VIEW, perms.EQUIPMENT_VIEW)
 def building_labels_view(request, pk):
     """
     Affiche la planche d'étiquettes A4 (impression en lot / bulk)
