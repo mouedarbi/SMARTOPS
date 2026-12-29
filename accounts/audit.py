@@ -19,6 +19,7 @@ from contextvars import ContextVar
 
 from django.contrib.auth.models import Group, Permission
 from django.db.models.signals import m2m_changed
+from django.utils import timezone
 
 # Utilisateur à l'origine des changements en cours (None : « système »).
 ACTOR = ContextVar('accounts_actor', default=None)
@@ -159,6 +160,19 @@ def record_flag_changes(instance, created):
     _write(rows)
     remember_loaded_flags(instance)
 
+
+# --- Droits temporaires (D14) : une ligne à l'attribution, une à la révocation (l'échéance se déduit de ends_at) ---
+
+def record_temporary_grant(grant, revoked):
+    from accounts.models import PermissionChange
+    start = timezone.localtime(grant.starts_at).strftime('%d/%m/%Y %H:%M')
+    end = timezone.localtime(grant.ends_at).strftime('%d/%m/%Y %H:%M')
+    _write([{
+        'kind': PermissionChange.TEMPORARY_GRANT,
+        'action': PermissionChange.REMOVED if revoked else PermissionChange.ADDED,
+        'user': grant.user, 'group': grant.group, 'target_label': grant.user.get_username(),
+        'value': f'{grant.granted_label} du {start} au {end}',
+    }])
 
 def connect_history_signals():
     for through in _m2m_specs():

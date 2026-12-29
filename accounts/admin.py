@@ -18,7 +18,7 @@ from django.contrib.auth.models import Group
 from accounts import rights
 from accounts.permissions import ROLE_GROUPS
 
-from .models import CustomUser, PermissionChange
+from .models import CustomUser, PermissionChange, TemporaryGrant
 
 
 class ActorFormMixin:
@@ -128,7 +128,24 @@ class PermissionChangeAdmin(admin.ModelAdmin):
         return False
 
 
+class TemporaryGrantAdmin(admin.ModelAdmin):
+    """Droits temporaires : consultation seule, même pour un superutilisateur (service accounts.rights)."""
+    list_display = ['user', 'group', 'permission', 'starts_at', 'ends_at', 'reason', 'granted_by', 'revoked_at']
+    list_filter = ['revoked_at']
+    search_fields = ['user__username', 'reason']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 admin.site.register(CustomUser, CustomUserAdmin)
 admin.site.unregister(Group)
 admin.site.register(Group, RightsGroupAdmin)
 admin.site.register(PermissionChange, PermissionChangeAdmin)
+admin.site.register(TemporaryGrant, TemporaryGrantAdmin)

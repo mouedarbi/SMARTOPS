@@ -183,11 +183,14 @@ LOGOUT_REDIRECT_URL = 'login'
 # Tests : client.login() n'envoie pas de requête, axes n'est donc actif que dans ses tests dédiés.
 TESTING = len(sys.argv) > 1 and sys.argv[1] == 'test'
 
+# Droits temporaires (D14) : backend en dernier, dans les deux branches.
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
+    'accounts.backends.TemporaryGrantBackend',
 ] if TESTING else [
     'axes.backends.AxesStandaloneBackend',
     'django.contrib.auth.backends.ModelBackend',
+    'accounts.backends.TemporaryGrantBackend',
 ]
 AXES_ENABLED = not TESTING
 AXES_FAILURE_LIMIT = 5

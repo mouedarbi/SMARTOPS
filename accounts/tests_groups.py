@@ -93,7 +93,7 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
         User.objects.create(username='mig_root', role='admin', is_superuser=True, is_staff=True)
         # Comme sur une base réelle avant le premier post_migrate : les permissions métier n'existent pas encore.
         business = [codename for _app, codename in (p.split('.') for p, _m in perms.BUSINESS_PERMISSIONS)]
-        Permission.objects.filter(codename__in=business).delete()
+        old_apps.get_model('auth', 'Permission').objects.filter(codename__in=business).delete()  # modèle de l'état 0005
 
         self.migrate(MIGRATION)
 

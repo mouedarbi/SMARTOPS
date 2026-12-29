@@ -170,11 +170,13 @@ class PermissionChange(models.Model):
     USER_PERMISSION = 'user_permission'
     GROUP_PERMISSION = 'group_permission'
     USER_FLAG = 'user_flag'
+    TEMPORARY_GRANT = 'temporary_grant'
     KIND_CHOICES = (
         (USER_GROUP, _("Groupe d'un utilisateur")),
         (USER_PERMISSION, _("Permission d'un utilisateur")),
         (GROUP_PERMISSION, _("Permission d'un groupe")),
         (USER_FLAG, _("Statut d'un utilisateur")),
+        (TEMPORARY_GRANT, _("Droit temporaire")),
     )
     ADDED = 'added'
     REMOVED = 'removed'
@@ -204,3 +206,52 @@ class PermissionChange(models.Model):
 
     def __str__(self):
         return f"{self.actor_label} : {self.get_action_display()} {self.value} ({self.target_label})"
+
+
+class TemporaryGrant(models.Model):
+    """
+    Droit temporaire (décision D14) : un groupe OU une permission accordé à un utilisateur pour la période
+    semi-ouverte [starts_at, ends_at). Pris en compte par accounts.backends.TemporaryGrantBackend, sans tâche
+    planifiée. Créé et révoqué uniquement par le service accounts.rights (grant_temporary, revoke_temporary) ;
+    la seule modification possible est la révocation, définitive.
+    """
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='temporary_grants',
+                             verbose_name=_("Bénéficiaire"))
+    group = models.ForeignKey('auth.Group', null=True, blank=True, on_delete=models.CASCADE,
+                              related_name='temporary_grants', verbose_name=_("Groupe"))
+    permission = models.ForeignKey('auth.Permission', null=True, blank=True, on_delete=models.CASCADE,
+                                   related_name='temporary_grants', verbose_name=_("Permission"))
+    starts_at = models.DateTimeField(verbose_name=_("Début"))
+    ends_at = models.DateTimeField(verbose_name=_("Fin"))
+    reason = models.CharField(max_length=255, verbose_name=_("Motif"))
+    granted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+',
+                                   verbose_name=_("Accordé par"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Créé le"))
+    revoked_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Révoqué le"))
+    revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name='+', verbose_name=_("Révoqué par"))
+
+    class Meta:
+        verbose_name = _("Droit temporaire")
+        verbose_name_plural = _("Droits temporaires")
+        ordering = ['-starts_at', '-id']
+        indexes = [models.Index(fields=['user', 'starts_at', 'ends_at'], name='tempgrant_user_period')]
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(group__isnull=False, permission__isnull=True)
+                           | models.Q(group__isnull=True, permission__isnull=False)),
+                name='tempgrant_group_xor_permission',
+            ),
+            models.CheckConstraint(condition=models.Q(ends_at__gt=models.F('starts_at')),
+                                   name='tempgrant_ends_after_start'),
+            models.CheckConstraint(condition=~models.Q(reason=''), name='tempgrant_reason_required'),
+        ]
+
+    @property
+    def granted_label(self):
+        if self.group_id:
+            return self.group.name
+        return f'{self.permission.content_type.app_label}.{self.permission.codename}'
+
+    def __str__(self):
+        return f"{self.user} : {self.granted_label} ({self.starts_at:%Y-%m-%d %H:%M} → {self.ends_at:%Y-%m-%d %H:%M})"

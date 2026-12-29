@@ -15,16 +15,21 @@ Description : Service de gestion des droits (groupes, permissions, drapeaux d'un
                 temporaires ne comptent pas) ;
               - le dernier superutilisateur actif ne perd ni is_superuser ni is_active.
               Les changements sont historisés par accounts.audit, avec l'auteur passé au service.
+              Droits temporaires (D14) : grant_temporary / revoke_temporary, mêmes règles, plus : jamais la
+              gestion des droits elle-même (permission ou groupe qui la contient), même pour un superutilisateur.
 """
 
 from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Permission
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from accounts import audit
 from accounts.audit import acting_as
-from accounts.permissions import MANAGE_GROUPS, MANAGE_USER_PERMISSIONS, has_permissions
+from accounts.backends import NEVER_TEMPORARY
+from accounts.permissions import MANAGE_GROUPS, MANAGE_USER_PERMISSIONS
 
 FLAGS = ('is_superuser', 'is_staff', 'is_active')
 SUPERUSER_ONLY_FLAGS = ('is_superuser', 'is_staff')
@@ -57,6 +62,11 @@ def permanent_permissions(user):
     return ModelBackend().get_all_permissions(user)
 
 
+def _require_permanent(actor, permission, message):
+    if permission not in permanent_permissions(actor):
+        raise RightsError(message)
+
+
 def _check_owned(actor, permissions):
     missing = sorted({_label(p) for p in permissions} - permanent_permissions(actor))
     if missing:
@@ -69,8 +79,7 @@ def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=N
     Contrôle un changement des droits de `user` par `actor`. `flags` : valeurs voulues des drapeaux.
     Les retraits de groupes ou de permissions n'ont pas de règle propre au-delà des trois premières.
     """
-    if not has_permissions(actor, (MANAGE_USER_PERMISSIONS,)):
-        raise RightsError(_("Vous n'avez pas le droit de gérer les droits des utilisateurs."))
+    _require_permanent(actor, MANAGE_USER_PERMISSIONS, _("Vous n'avez pas le droit de gérer les droits des utilisateurs."))
     if actor.pk == user.pk:
         raise RightsError(_("Personne ne peut modifier ses propres droits."))
     current = type(user)._default_manager.get(pk=user.pk) if user.pk else None
@@ -91,8 +100,7 @@ def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=N
 
 def check_group_change(actor, group, *, add_permissions=()):
     """Contrôle un changement des permissions de `group` par `actor`."""
-    if not has_permissions(actor, (MANAGE_GROUPS,)):
-        raise RightsError(_("Vous n'avez pas le droit de gérer les groupes."))
+    _require_permanent(actor, MANAGE_GROUPS, _("Vous n'avez pas le droit de gérer les groupes."))
     if group.pk and not _is_active_superuser(actor) and actor.groups.filter(pk=group.pk).exists():
         raise RightsError(_("Personne ne peut modifier un groupe dont il est membre."))
     _check_owned(actor, [_permission(p) for p in add_permissions])
@@ -150,3 +158,44 @@ def set_user_flags(actor, user, **flags):
         setattr(user, name, value)
     with acting_as(actor):
         user.save(update_fields=list(flags))
+
+
+
+# --- Droits temporaires (D14) ---
+
+@transaction.atomic
+def grant_temporary(actor, user, *, group=None, permission=None, starts_at=None, ends_at, reason):
+    """Accorde à `user` un groupe OU une permission pour [starts_at, ends_at). Début par défaut : maintenant."""
+    from accounts.models import TemporaryGrant
+    permission = _permission(permission) if permission is not None else None
+    if permission is not None:
+        given = {_label(permission)}
+    elif group is not None:
+        given = {_label(p) for p in group.permissions.select_related('content_type')}
+    else:
+        given = set()
+    if given & NEVER_TEMPORARY:
+        raise RightsError(_("La gestion des droits ne s'accorde jamais temporairement."))
+    check_user_change(actor, user, add_groups=[group] if group is not None else (),
+                      add_permissions=[permission] if permission is not None else ())
+    grant = TemporaryGrant(user=user, group=group, permission=permission, starts_at=starts_at or timezone.now(),
+                           ends_at=ends_at, reason=(reason or '').strip(), granted_by=actor)
+    grant.save()  # contraintes en base : exactement un objet accordé, fin après le début, motif non vide
+    with acting_as(actor):
+        audit.record_temporary_grant(grant, revoked=False)
+    return grant
+
+
+@transaction.atomic
+def revoke_temporary(actor, grant):
+    """Révocation anticipée, définitive. Réservée à qui gère les droits, jamais sur ses propres droits."""
+    grant = type(grant)._default_manager.select_for_update().get(pk=grant.pk)
+    check_user_change(actor, grant.user)
+    if grant.revoked_at is not None:
+        raise RightsError(_("Ce droit temporaire est déjà révoqué."))
+    grant.revoked_at = timezone.now()
+    grant.revoked_by = actor
+    grant.save(update_fields=['revoked_at', 'revoked_by'])
+    with acting_as(actor):
+        audit.record_temporary_grant(grant, revoked=True)
+    return grant
