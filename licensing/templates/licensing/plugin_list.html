@@ -14,6 +14,7 @@
         </div>
         
         <div class="relative z-10">
+            {% if perms.licensing.install_module and perms.licensing.activate_license %}
             <div id="activation-form-container">
                 <h2 class="text-3xl font-black text-white mb-2 tracking-tight">{% trans "Activer un nouveau module" %}</h2>
                 <p class="text-slate-400 font-medium mb-8">{% trans "Collez votre clé de licence récupérée sur la Marketplace SMARTOPS pour installer l'extension." %}</p>
@@ -30,6 +31,7 @@
                     </button>
                 </form>
             </div>
+            {% endif %}
 
             <!-- Console de Streaming -->
             <div id="install-console-container" class="hidden">
@@ -94,7 +96,7 @@
                             {{ plugin.installed_at|date:"d M Y" }}
                         </td>
                         <td class="px-10 py-6">
-                            {% if plugin.is_active %}
+                            {% if plugin.is_active and perms.licensing.change_plugin %}
                             <!-- Droplet du module sur le tableau de bord : affiché ou masqué -->
                             <form method="post" action="{% url 'plugin_dashboard_toggle' plugin.pk %}" class="smo-dashboard-toggle">
                                 {% csrf_token %}
@@ -130,6 +132,7 @@
                                 {% endfor %}
                             </ul>
                             {% endif %}
+                            {% elif plugin.is_active %}<span class="text-xs font-bold {% if plugin.show_on_dashboard %}text-emerald-700{% else %}text-slate-400{% endif %}">{% if plugin.show_on_dashboard %}{% trans "Affiché" %}{% else %}{% trans "Masqué" %}{% endif %}</span>
                             {% else %}<span class="text-xs text-slate-300">—</span>{% endif %}
                         </td>
                         <td class="px-10 py-6 text-right">
@@ -139,11 +142,13 @@
                                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                         {% trans "Actif" %}
                                     </span>
+                                    {% if perms.licensing.uninstall_module %}
                                     <button onclick="uninstallPlugin('{{ plugin.slug }}', '{{ plugin.name }}')" 
                                             class="text-slate-300 hover:text-rose-600 transition p-2 hover:bg-rose-50 rounded-xl"
                                             title="{% trans "Désactiver et Supprimer" %}">
                                         <i class="las la-trash-alt text-xl"></i>
                                     </button>
+                                    {% endif %}
                                 {% else %}
                                     <span class="px-4 py-1.5 bg-slate-100 text-slate-400 rounded-full text-[10px] font-black uppercase border border-slate-200">{% trans "Inactif" %}</span>
                                 {% endif %}
@@ -214,7 +219,8 @@
             return;
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        formContainer.classList.add('hidden');
+        // Formulaire d'activation absent sans le droit d'installer.
+        if (formContainer) formContainer.classList.add('hidden');
         consoleContainer.classList.remove('hidden');
         loader.classList.remove('hidden');
         footer.classList.add('hidden');

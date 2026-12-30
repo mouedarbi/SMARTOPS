@@ -14,7 +14,7 @@ from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
 # Applications dont les vues sont passées sous permissions (une par phase).
-CONVERTED_APPS = ('accounts', 'inventory', 'maintenance')
+CONVERTED_APPS = ('accounts', 'inventory', 'maintenance', 'licensing')
 
 # Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
 PUBLIC_VIEWS = {
@@ -71,6 +71,7 @@ class UrlCoverageTestCase(SimpleTestCase):
         self.assertIn('maintenance.views.ticket_list', seen)
         self.assertIn('maintenance.ticket_type_views.ticket_type_create', seen)
         self.assertIn('maintenance.media.protected_media', seen)
+        self.assertIn('licensing.views.plugin_list_view', seen)
 
     def test_public_views_exist(self):
         """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""

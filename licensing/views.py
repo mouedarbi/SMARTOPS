@@ -3,8 +3,8 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : licensing
 Auteur : Mohamed Ouedarbi
-Version : 1.1
-Description : Vues pour l'activation des modules et la synchronisation avec le Portail.
+Version : 1.2
+Description : Vues pour l'activation des modules et la synchronisation avec le Portail, sous permissions Django.
 """
 
 import json
@@ -17,7 +17,6 @@ import signal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils.translation import gettext as _
-from django.contrib.auth.decorators import login_required, user_passes_test
 from django.conf import settings
 from django.http import StreamingHttpResponse, JsonResponse
 
@@ -25,7 +24,8 @@ from .services import LicenseService
 from .models import Plugin
 from .installer import PluginInstaller
 from system.models import SystemConfiguration
-from accounts.views import is_admin
+from accounts import permissions as perms
+from accounts.permissions import require_permission
 
 
 def _hot_reload(request):
@@ -65,8 +65,7 @@ def _reload_application_stream(request):
     for line in _hot_reload(request):
         yield line + "\n"
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(GET=(perms.PLUGIN_VIEW,), POST=(perms.PLUGIN_VIEW, perms.LICENSE_ACTIVATE))
 def plugin_list_view(request):
     """
     Affiche la liste des modules premium et gère le formulaire d'activation.
@@ -102,8 +101,7 @@ def plugin_list_view(request):
     }
     return render(request, 'licensing/plugin_list.html', context)
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.PLUGIN_CHANGE, perms.PLUGIN_VIEW)
 def plugin_dashboard_toggle_view(request, pk):
     """Affiche ou masque sur le tableau de bord du Core un module entier ou l'un de ses droplets (`droplet`, POST)."""
     if request.method != 'POST':
@@ -131,11 +129,11 @@ def plugin_dashboard_toggle_view(request, pk):
         messages.success(request, _("Le droplet de « %(name)s » est masqué du tableau de bord.") % {'name': plugin.name})
     return redirect('plugin_list')
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.MODULE_INSTALL, perms.LICENSE_ACTIVATE)
 def plugin_install_stream_view(request):
     """
-    Vue de streaming qui exécute l'installation et renvoie les logs en live.
+    Vue de streaming qui exécute l'installation et renvoie les logs en live. Elle valide et active la clé de
+    licence, puis installe le module : elle exige les deux droits.
     """
     license_key = request.GET.get('license_key')
     if not license_key:
@@ -232,8 +230,7 @@ def plugin_install_stream_view(request):
 
     return StreamingHttpResponse(stream_installation(), content_type='text/plain')
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.MODULE_UNINSTALL)
 def plugin_uninstall_stream_view(request):
     """
     Vue de streaming pour la désinstallation physique d'un module.
@@ -300,8 +297,7 @@ def plugin_uninstall_stream_view(request):
 
     return StreamingHttpResponse(stream_uninstallation(), content_type='text/plain')
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.PORTAL_SYNC)
 def api_check_sync(request):
     """
     API interne appelée par le dashboard pour synchroniser en arrière-plan.
@@ -325,11 +321,10 @@ def api_check_sync(request):
     result = LicenseService.sync_with_portal()
     return JsonResponse(result)
 
-@login_required
-@user_passes_test(is_admin)
+@require_permission(perms.PORTAL_SYNC, perms.DASHBOARD_VIEW)
 def sync_portal_view(request):
     """
-    Déclenche la synchronisation manuelle avec le Portail SMARTOPS.
+    Déclenche la synchronisation manuelle avec le Portail SMARTOPS, puis ramène au tableau de bord.
     """
     result = LicenseService.sync_with_portal()
     if result.get('success'):
