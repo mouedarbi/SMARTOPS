@@ -14,7 +14,7 @@ from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
 # Applications dont les vues sont passées sous permissions (une par phase).
-CONVERTED_APPS = ('accounts', 'inventory', 'maintenance', 'licensing', 'system', 'technician')
+CONVERTED_APPS = ('accounts', 'inventory', 'maintenance', 'licensing', 'system', 'technician', 'api')
 
 # Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
 PUBLIC_VIEWS = {
@@ -28,6 +28,10 @@ PUBLIC_VIEWS = {
     'technician.views.technician_root',
     'technician.views.technician_login',
     'technician.views.technician_logout',
+    # API : obtention du jeton JWT (limitée par adresse IP) et vérification de la clé de licence de l'application
+    # mobile à sa configuration (limitée, réponse identique pour toute clé refusée). Tests : api.tests.
+    'api.views.ThrottledTokenObtainPairView',
+    'api.views.MobileLicenseVerifyView',
 }
 
 # Vues dont l'accès dépend de l'objet demandé, contrôlé dans la vue et couvert par ses tests. Clé : « module.nom ».
@@ -48,13 +52,23 @@ def iter_views(patterns=None, prefix=''):
             yield prefix + str(entry.pattern), entry.callback
 
 
+def view_target(view):
+    """Classe de la vue (vue fondée sur une classe, vue ou ViewSet DRF), sinon la fonction elle-même."""
+    return getattr(view, 'view_class', None) or getattr(view, 'cls', None) or view
+
+
 def view_key(view):
-    target = getattr(view, 'view_class', view)
+    target = view_target(view)
     return f'{target.__module__}.{target.__qualname__}'
 
 
+def declares_permissions(view):
+    """Vue décorée (`required_permissions` sur la fonction) ou vue DRF (`required_permissions` sur la classe)."""
+    return hasattr(view, 'required_permissions') or hasattr(view_target(view), 'required_permissions')
+
+
 def in_converted_app(view):
-    module = getattr(view, 'view_class', view).__module__
+    module = view_target(view).__module__
     return any(module == app or module.startswith(f'{app}.') for app in CONVERTED_APPS)
 
 
@@ -62,7 +76,7 @@ class UrlCoverageTestCase(SimpleTestCase):
 
     def test_every_view_of_converted_apps_declares_its_permissions(self):
         uncovered = sorted(f'{route} → {view_key(view)}' for route, view in iter_views()
-                           if in_converted_app(view) and not hasattr(view, 'required_permissions')
+                           if in_converted_app(view) and not declares_permissions(view)
                            and view_key(view) not in PUBLIC_VIEWS | OBJECT_CONTROLLED_VIEWS)
         self.assertEqual(uncovered, [])
 
@@ -79,6 +93,8 @@ class UrlCoverageTestCase(SimpleTestCase):
         self.assertIn('licensing.views.plugin_list_view', seen)
         self.assertIn('system.views.dashboard_view', seen)
         self.assertIn('technician.views.technician_dashboard', seen)
+        self.assertIn('api.views.MaintenanceTicketViewSet', seen)
+        self.assertIn('api.views.MeView', seen)
 
     def test_public_views_exist(self):
         """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""

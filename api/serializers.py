@@ -52,7 +52,7 @@ class MeSerializer(UserSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_calendar_slug(self, obj):
-        technician = getattr(obj, 'technician_profile', None) if obj.role == 'technician' else None
+        technician = getattr(obj, 'technician_profile', None) if obj.is_field_worker else None
         return get_technician_calendar(technician).slug if technician else None
 
 

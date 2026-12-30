@@ -788,6 +788,9 @@ class DeletionRulesAPITestCase(TestCase):
         """Non démarrée ou annulée : supprimée. En cours, à replanifier, terminée : 409, rien ne bouge."""
         expected = {'pending': 204, 'planned': 204, 'canceled': 204,
                     'in_progress': 409, 'to_reschedule': 409, 'done': 409}
+        # Supprimer un ticket est réservé au superutilisateur (décision D4) ; refus du gestionnaire : api.tests_permissions.
+        self.api.force_authenticate(CustomUser.objects.create_superuser(
+            username='root_del', email='root_del@example.com', password='pass'))
         for status_code, http_code in expected.items():
             with self.subTest(status=status_code):
                 ticket = self.make_ticket(status_code)

@@ -3,8 +3,8 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : api
 Auteur : Mohamed Ouedarbi
-Version : 1.0
-Description : ViewSets DRF pour l'API REST SMARTOPS v0.2.0.
+Version : 1.1
+Description : ViewSets DRF pour l'API REST SMARTOPS v0.2.0, sous permissions Django (api/permissions.py).
 """
 
 import hmac
@@ -13,7 +13,8 @@ import logging
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.views import APIView
 from django.db.models import Q, ProtectedError
@@ -26,7 +27,9 @@ from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParam
 from rest_framework import serializers
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from accounts import permissions as perms
 from accounts.models import CustomUser
+from accounts.permissions import has_permissions, has_technician_portal
 from accounts.security import get_client_ip
 from licensing.models import Plugin
 from inventory.models import Client, Building, EquipmentType, Equipment
@@ -52,7 +55,10 @@ from .serializers import (
     TicketStopSerializer,
     InterventionPhotoSerializer,
 )
-from .permissions import IsAdminOrManager, IsAdminOnly, IsTechnicianOwner
+from .permissions import (
+    TICKET_ACTION_PERMISSIONS, ActivePermissions, FieldActionPermission, LoginOnly, declared,
+    model_action_permissions,
+)
 from .throttles import MobileLicenseRateThrottle, TokenObtainRateThrottle
 
 
@@ -64,7 +70,8 @@ class ThrottledTokenObtainPairView(TokenObtainPairView):
 @extend_schema(tags=['Auth'])
 class MeView(APIView):
     """Retourne les informations de l'utilisateur authentifié."""
-    permission_classes = [IsAuthenticated]
+    permission_classes = [LoginOnly]
+    required_permissions = ()
 
     @extend_schema(responses=MeSerializer)
     def get(self, request):
@@ -132,7 +139,10 @@ class ClientViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.ModelVi
     """CRUD complet sur les clients B2B."""
     protected_detail = gettext_noop("Ce client a encore des lieux : supprimez-les d'abord.")
     serializer_class = ClientSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrManager]
+    permission_classes = [ActivePermissions]
+    action_permissions = model_action_permissions(perms.CLIENT_VIEW, perms.CLIENT_ADD, perms.CLIENT_CHANGE,
+                                                  perms.CLIENT_DELETE, archive=True)
+    required_permissions = declared(action_permissions)
 
     def get_queryset(self):
         """Fiches par nom, filtrables par statut (?status=client, lead, prospect, lost, abandoned)."""
@@ -148,7 +158,10 @@ class BuildingViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.Model
     """CRUD complet sur les lieux."""
     protected_detail = gettext_noop("Ce lieu a encore des appareils : supprimez-les d'abord.")
     serializer_class = BuildingSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrManager]
+    permission_classes = [ActivePermissions]
+    action_permissions = model_action_permissions(perms.BUILDING_VIEW, perms.BUILDING_ADD, perms.BUILDING_CHANGE,
+                                                  perms.BUILDING_DELETE, archive=True)
+    required_permissions = declared(action_permissions)
 
     def get_queryset(self):
         """Lieux par nom, filtrables par client (?client=)."""
@@ -161,8 +174,10 @@ class BuildingViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.Model
 
 @extend_schema(tags=['Maintenance'], responses=TicketTypeSerializer(many=True))
 class TicketTypeListView(APIView):
-    """Types d'intervention actifs (libellés dans la langue de l'utilisateur, couleurs des plannings)."""
-    permission_classes = [IsAuthenticated]
+    """Types d'intervention actifs (libellés dans la langue de l'utilisateur, couleurs des plannings).
+    Ouverte à tout connecté (décision D12 revue, option A) : l'application mobile en a besoin."""
+    permission_classes = [LoginOnly]
+    required_permissions = ()
 
     def get(self, request):
         from maintenance.interne import types_intervention
@@ -175,15 +190,21 @@ class EquipmentTypeViewSet(ProtectedDestroyMixin, viewsets.ModelViewSet):
     protected_detail = gettext_noop("Ce type est encore utilisé par des appareils.")
     queryset = EquipmentType.objects.prefetch_related('fields').order_by('name')
     serializer_class = EquipmentTypeSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrManager]
+    permission_classes = [ActivePermissions]
+    action_permissions = model_action_permissions(perms.EQUIPMENT_TYPE_VIEW, perms.EQUIPMENT_TYPE_ADD,
+                                                  perms.EQUIPMENT_TYPE_CHANGE, perms.EQUIPMENT_TYPE_DELETE)
+    required_permissions = declared(action_permissions)
 
 
 @extend_schema(tags=['Inventaire'], parameters=[OpenApiParameter('is_active', bool, description="Filtrer actifs / archivés")])
 class EquipmentViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.ModelViewSet):
-    """CRUD complet sur les équipements (administrateurs et gestionnaires)."""
+    """CRUD complet sur les équipements."""
     protected_detail = gettext_noop("Cet appareil a des interventions : il ne peut pas être supprimé tant qu'elles existent.")
     serializer_class = EquipmentSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrManager]
+    permission_classes = [ActivePermissions]
+    action_permissions = model_action_permissions(perms.EQUIPMENT_VIEW, perms.EQUIPMENT_ADD, perms.EQUIPMENT_CHANGE,
+                                                  perms.EQUIPMENT_DELETE, archive=True)
+    required_permissions = declared(action_permissions)
 
     def get_queryset(self):
         """Équipements par nom, filtrables par lieu (?building=)."""
@@ -201,7 +222,9 @@ class TechnicianViewSet(viewsets.ReadOnlyModelViewSet):
     """Liste des techniciens (lecture seule via API)."""
     queryset = Technician.objects.select_related('user').filter(is_active=True)
     serializer_class = TechnicianSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrManager]
+    permission_classes = [ActivePermissions]
+    action_permissions = {action: (perms.TECHNICIAN_VIEW,) for action in ('list', 'retrieve', 'metadata')}
+    required_permissions = declared(action_permissions)
 
 
 # Écart au-delà duquel une heure terrain est tracée comme synchronisée en différé.
@@ -248,40 +271,43 @@ EQUIPMENT_DETAIL_PREFETCH = ('equipment__equipment_type__fields',)
 @extend_schema(tags=['Maintenance'])
 class MaintenanceTicketViewSet(viewsets.ModelViewSet):
     """
-    CRUD sur les tickets de maintenance.
-    Les techniciens ne voient que leurs propres tickets, et peuvent lire en plus
-    (détail et photos) les tickets liés aux leurs.
+    CRUD sur les tickets de maintenance (D3) : maintenance.view_maintenanceticket = tous les tickets ; sans elle,
+    l'intervenant terrain (règle de l'interface terrain) ne voit que les siens, et lit en plus (détail et photos)
+    les tickets liés aux leurs. Actions terrain : l'intervenant du ticket, ou qui a le droit de l'action.
     """
     serializer_class = MaintenanceTicketSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ActivePermissions, FieldActionPermission]
+    action_permissions = TICKET_ACTION_PERMISSIONS
+    field_action_permissions = {'start': perms.TICKET_CHANGE, 'stop': perms.TICKET_CHANGE, 'photos': perms.PHOTO_ADD}
+    required_permissions = declared(action_permissions)
 
     def get_queryset(self):
         """
-        Tickets du plus récent au plus ancien ; un technicien ne voit que les siens.
-        En lecture (détail, photos en GET), il ouvre aussi les tickets liés aux siens, même
-        assignés à un collègue : intervention d'origine d'un ticket de suite, ou suite d'une
-        intervention qu'il a clôturée. Filtres : ?status= et, pour la gestion, ?technician=.
+        Tickets du plus récent au plus ancien : tous avec maintenance.view_maintenanceticket ; sinon ceux de
+        l'intervenant terrain, qui ouvre aussi en lecture (détail, photos en GET) les tickets liés aux siens, même
+        assignés à un collègue : intervention d'origine d'un ticket de suite, ou suite d'une intervention qu'il a
+        clôturée ; sinon aucun. Filtres : ?status= et, avec maintenance.view_technician, ?technician=.
         """
         qs = MaintenanceTicket.objects.select_related(
             'equipment', 'technician', 'technician__user', *EQUIPMENT_DETAIL_RELATED
         ).prefetch_related(*EQUIPMENT_DETAIL_PREFETCH).order_by('-created_at')
 
-        if self.request.user.role == 'technician':
-            try:
-                tech = self.request.user.technician_profile
-                if self.is_linked_read():
-                    qs = qs.filter(assigned_to(tech) | Q(pk__in=related_ticket_ids(tech)))
-                else:
-                    qs = qs.filter(assigned_to(tech))
-            except Exception:
+        user = self.request.user
+        if not has_permissions(user, (perms.TICKET_VIEW,)):
+            tech = getattr(user, 'technician_profile', None) if has_technician_portal(user) else None
+            if tech is None:
                 return MaintenanceTicket.objects.none()
+            if self.is_linked_read():
+                qs = qs.filter(assigned_to(tech) | Q(pk__in=related_ticket_ids(tech)))
+            else:
+                qs = qs.filter(assigned_to(tech))
 
         status_filter = self.request.query_params.get('status')
         if status_filter:
             qs = qs.filter(status=status_filter)
 
         technician_id = self.request.query_params.get('technician')
-        if technician_id and technician_id.isdigit() and self.request.user.role in ('admin', 'manager'):
+        if technician_id and technician_id.isdigit() and has_permissions(user, (perms.TECHNICIAN_VIEW,)):
             qs = qs.filter(assigned_to(int(technician_id)))
 
         return qs
@@ -290,20 +316,13 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
         """Lecture ouverte aux tickets liés : détail d'un ticket ou liste de ses photos."""
         return self.action == 'retrieve' or (self.action == 'photos' and self.request.method == 'GET')
 
-    def get_permissions(self):
-        """
-        Création, modification et suppression : administrateur ou gestionnaire ;
-        actions terrain : technicien du ticket. Lire les photos : tout ticket que
-        get_queryset() laisse voir (y compris un ticket lié d'un collègue).
-        """
-        # Création et modification : gestionnaire (CDC F5) ; actions terrain : technicien du ticket.
-        if self.action in ('create', 'update', 'partial_update', 'destroy'):
-            return [IsAuthenticated(), IsAdminOrManager()]
-        if self.is_linked_read():
-            return [IsAuthenticated()]
-        if self.action in ('start', 'stop', 'photos'):
-            return [IsAuthenticated(), IsTechnicianOwner()]
-        return [IsAuthenticated()]
+    def perform_update(self, serializer):
+        """Changer le technicien d'un ticket exige maintenance.assign_ticket, comme à l'écran."""
+        if ('technician' in serializer.validated_data
+                and serializer.validated_data['technician'] != serializer.instance.technician
+                and not has_permissions(self.request.user, (perms.TICKET_ASSIGN,))):
+            raise PermissionDenied
+        serializer.save()
 
     @extend_schema(responses={204: None, 409: inline_serializer('TicketNotDeletable', {'detail': serializers.CharField()})})
     def destroy(self, request, *args, **kwargs):
@@ -438,10 +457,12 @@ class MaintenanceTicketViewSet(viewsets.ModelViewSet):
 @extend_schema(tags=['Technicien Mobile'])
 class MyInterventionsView(APIView):
     """
-    Endpoint dédié à l'app mobile technicien.
-    Retourne les interventions du jour ou de la semaine.
+    Endpoint dédié à l'app mobile technicien (règle de l'interface terrain : maintenance.access_technician_portal
+    et statut d'intervenant terrain). Retourne les interventions du jour ou de la semaine.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [LoginOnly]
+    required_permissions = (perms.TECHNICIAN_PORTAL_ACCESS,)
+    requires_field_worker = True
 
     @extend_schema(
         responses=MaintenanceTicketSerializer(many=True),
@@ -454,7 +475,7 @@ class MyInterventionsView(APIView):
         Interventions du technicien connecté, datées par leur début effectif
         s'il existe : aujourd'hui (par défaut) ou la semaine (?range=week).
         """
-        if request.user.role != 'technician':
+        if not has_technician_portal(request.user):
             return Response({'detail': 'Réservé aux techniciens.'}, status=status.HTTP_403_FORBIDDEN)
 
         try:
