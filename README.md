@@ -1,6 +1,6 @@
 # SMARTOPS — Plateforme de Maintenance Technique (GMAO)
 
-![Version](https://img.shields.io/badge/version-0.2.0--beta-orange)
+![Version](https://img.shields.io/badge/version-1.1.0--beta-orange)
 ![Python](https://img.shields.io/badge/python-3.13%2B-blue)
 ![Django](https://img.shields.io/badge/django-6.0%2B-green)
 ![Status](https://img.shields.io/badge/status-beta-yellow)
@@ -10,7 +10,7 @@ SMARTOPS est une solution de gestion de maintenance (GMAO) de niveau entreprise,
 
 ---
 
-## Version Beta — v0.2.0
+## Version Beta — v1.1.0
 
 > **Cette version est une release Beta.** Le cœur métier (Auth, Inventaire, Maintenance, Planning, API REST) est opérationnel et en cours de mise en production. Certaines fonctionnalités avancées restent en cours de développement (voir Roadmap).
 
@@ -205,10 +205,40 @@ Une entrée de menu d'un module peut exiger une permission (clé `permission` de
 | `v0.2.0-beta` | REST API (DRF) + Documentation Swagger/OpenAPI, QR Codes, onglets d'intervention, rechargement à chaud des modules |
 | `v0.3.0` | Récurrences de planning, notifications temps réel |
 | `v1.0.0` | Release stable — production-ready |
+| `v1.1.0` | Contrôles d'accès par permissions Django, rôles éditables, droits temporaires, historique des droits |
 
 ---
 
 ## Changelog
+
+### v1.1.0
+- Tous les accès (écrans web, interface terrain, API REST, menus et boutons) sont contrôlés par les permissions
+  Django ; les rôles sont des groupes éditables (*Paramètres → Rôles*).
+- Écrans des utilisateurs et des rôles : droits effectifs par module avec leur origine, droits temporaires,
+  historique des changements de droits.
+- Statut « Intervenant terrain » indépendant des droits.
+- Application mobile : le champ `role` du jeton JWT et de `/api/v1/auth/me/` est conservé, calculé à partir des
+  groupes.
+
+**Changements pour les modules** (incompatibles avec le code qui s'appuyait sur le rôle) :
+
+- `role` n'est plus une colonne de l'utilisateur : `CustomUser.objects.filter(role=...)` et `user.role = ...` ne
+  fonctionnent plus. La lecture de `user.role` (et `get_role_display()`) reste possible : valeur calculée à partir
+  des groupes (Administrateur → `admin`, sinon Gestionnaire → `manager`, sinon `technician`), pour l'application
+  mobile. Elle **n'autorise rien** : ne l'utilisez pas pour un contrôle d'accès.
+- `user.is_admin`, `user.is_manager` et `user.is_technician` sont supprimés.
+- Vérifier les droits à la place :
+  - vue web : `@require_permission('app_label.codename', ...)` (toutes exigées ; `login_only` pour une vue
+    ouverte à tout compte connecté) — `accounts.permissions` ;
+  - dans le code : `has_permissions(user, ('app_label.codename', ...))` (compte actif et non supprimé) ou
+    `user.has_perm('app_label.codename')` ;
+  - interface terrain : `has_technician_portal(user)` (permission `maintenance.access_technician_portal` et statut
+    `is_field_worker`) ;
+  - menus : clé `permission` des entrées renvoyées par `register_menu_items` (une permission ou une liste, toutes
+    exigées) ;
+  - gabarits : `{% if perms.app_label.codename %}`.
+- Les permissions propres à un module se déclarent dans ses modèles (`Meta.permissions`) et sont créées par ses
+  migrations ; elles apparaissent alors dans les grilles de droits.
 
 ### v0.2.0-beta — 2026-09-10
 - Migration de la base de données vers MySQL

@@ -232,7 +232,7 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     'TITLE': 'SMARTOPS API',
     'DESCRIPTION': 'API REST de la plateforme de maintenance SMARTOPS (GMAO).',
-    'VERSION': '0.2.0',
+    'VERSION': '1.1.0',
     'SERVE_INCLUDE_SCHEMA': False,
 }
 

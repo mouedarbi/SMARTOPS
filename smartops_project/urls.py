@@ -25,7 +25,7 @@ urlpatterns = [
     path('inventory/', include('inventory.urls')),
     path('technician/', include('technician.urls')),
     path('notifications/', include('notifications.urls')),
-    # REST API v0.2.0
+    # REST API v1.1.0
     path('api/v1/', include('api.urls')),
     # SEO — application privée, indexation interdite
     # Fichiers téléversés : accès contrôlé (photos d'intervention), envoi délégué à nginx
