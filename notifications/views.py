@@ -3,15 +3,17 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : notifications
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Fil des notifications de l'utilisateur connecté (JSON, interrogé toutes les 15 s) et lecture.
+              Connexion seule : chacun ne voit et ne marque que les siennes.
 """
 
-from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.utils import timezone
 from django.utils.timesince import timesince
 from django.views.decorators.http import require_POST
+
+from accounts.permissions import login_only
 
 from .models import Notification
 
@@ -25,7 +27,7 @@ def _item(notification):
             'ago': timesince(notification.created_at).split(',')[0]}
 
 
-@login_required
+@login_only
 def feed(request):
     """Non lus, dernières notifications et nouvelles depuis `after` (id) pour les bulles."""
     mine = Notification.objects.filter(user=request.user)
@@ -40,7 +42,7 @@ def feed(request):
                          'new': [_item(n) for n in new], 'latest': [_item(n) for n in latest]})
 
 
-@login_required
+@login_only
 @require_POST
 def mark_read(request):
     """Marque lues une notification (`id`) ou toutes."""

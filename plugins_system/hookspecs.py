@@ -21,7 +21,11 @@ class SmartOpsHookSpecs:
 
     @hookspec
     def register_menu_items(self):
-        """Entrées de la barre latérale : [{'label', 'url', 'icon'}]."""
+        """
+        Entrées de la barre latérale : [{'label', 'url', 'icon', 'permission' (facultatif)}]. `permission` : une
+        permission « app_label.codename » ou une liste de permissions, toutes exigées ; l'entrée n'est montrée qu'à
+        qui les a (compte actif et non supprimé). Sans `permission`, l'entrée est visible de tous.
+        """
 
     @hookspec
     def register_dashboard_widgets(self, request):
