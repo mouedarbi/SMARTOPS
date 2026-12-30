@@ -8,8 +8,10 @@ Description : Configuration de l'application d'inventaire (clients, lieux, équi
 """
 
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class InventoryConfig(AppConfig):
     """Configuration de l'application inventory."""
     name = 'inventory'
+    verbose_name = _("Inventaire")  # libellé des écrans de droits, par module

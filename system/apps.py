@@ -8,8 +8,10 @@ Description : Configuration de l'application système (configuration de l'instal
 """
 
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class SystemConfig(AppConfig):
     """Configuration de l'application system."""
     name = 'system'
+    verbose_name = _("Système")  # libellé des écrans de droits, par module

@@ -8,7 +8,7 @@
 <div class="w-full">
     
     <div class="mb-8 flex items-center gap-4">
-        <a href="{% url 'user_list' %}" class="h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
+        <a href="{% if user_to_edit %}{% url 'user_detail' user_to_edit.pk %}{% else %}{% url 'user_list' %}{% endif %}" aria-label="{% trans 'Retour' %}" class="h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
             <i class="las la-arrow-left text-xl"></i>
         </a>
         <div>
@@ -47,17 +47,43 @@
                     {{ form.email }}
                 </div>
                 <div>
-                    <label class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Rôle Système" %}</label>
+                    <label for="{{ form.role.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Rôle (application mobile)" %}</label>
                     {{ form.role }}
+                    <p class="mt-1 text-xs text-slate-400">{% trans "Le rôle donne son groupe par défaut." %}</p>
                 </div>
                 <div>
-                    <label class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Langue" %}</label>
+                    <label for="{{ form.language.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Langue" %}</label>
                     {{ form.language }}
                 </div>
-                <div class="flex items-center gap-3 pt-6">
-                    {{ form.is_active }}
-                    <label class="text-xs font-black uppercase tracking-widest text-slate-700">{% trans "Utilisateur Actif" %}</label>
-                </div>
+                <fieldset class="md:col-span-2 flex flex-wrap gap-6 pt-2" id="user-statuses">
+                    <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Statuts" %}</legend>
+                    <label class="flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-700">{{ form.is_active }} {% trans "Utilisateur Actif" %}</label>
+                    <label class="flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-700">{{ form.is_field_worker }} {% trans "Intervenant terrain" %}</label>
+                    {% if form.is_superuser %}
+                    <label class="flex items-center gap-3 text-xs font-black uppercase tracking-widest text-rose-700">{{ form.is_superuser }} {% trans "Superutilisateur" %}</label>
+                    <label class="flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-700">{{ form.is_staff }} {% trans "Équipe (administration Django)" %}</label>
+                    {% endif %}
+                </fieldset>
+
+                {% if form.groups %}
+                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-groups-field">
+                    <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Groupes" %}</legend>
+                    <div class="flex flex-wrap gap-4">
+                    {% for choice in form.group_choices %}
+                        <label class="flex items-center gap-2 text-sm text-slate-700">
+                            <input type="checkbox" name="groups" value="{{ choice.group.pk }}" data-role-group="{{ choice.role }}"{% if choice.checked %} checked{% endif %}{% if choice.locked %} disabled aria-disabled="true"{% endif %} class="h-4 w-4 rounded border-slate-300 text-blue-600">
+                            {{ choice.group.name }}
+                            <span class="text-[10px] font-bold text-slate-400" data-role-note{% if not choice.locked %} hidden{% endif %}>{% trans "donné par le rôle" %}</span>
+                        </label>
+                    {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-permissions-field">
+                    <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Permissions individuelles" %}</legend>
+                    {% include "accounts/_permission_grid.html" with modules=form.permission_modules field_name="user_permissions" %}
+                </fieldset>
+                {% endif %}
                 
                 {% if form.password %}
                 <div class="md:col-span-2 pt-4 border-t border-slate-50">
@@ -72,11 +98,30 @@
                     <i class="las la-check-circle text-xl"></i>
                     {% trans "Enregistrer" %}
                 </button>
-                <a href="{% url 'user_list' %}" class="px-8 py-4 bg-white text-slate-400 font-black uppercase tracking-widest rounded-2xl border border-slate-100 text-center hover:bg-slate-50 transition">
+                <a href="{% if user_to_edit %}{% url 'user_detail' user_to_edit.pk %}{% else %}{% url 'user_list' %}{% endif %}" class="px-8 py-4 bg-white text-slate-400 font-black uppercase tracking-widest rounded-2xl border border-slate-100 text-center hover:bg-slate-50 transition">
                     {% trans "Annuler" %}
                 </a>
             </div>
         </form>
     </div>
 </div>
+{% if form.groups %}
+<script>
+// Le groupe du rôle choisi est coché et verrouillé (attribué par le rôle) ; les autres redeviennent libres.
+(function () {
+    var role = document.getElementById('{{ form.role.id_for_label }}');
+    if (!role) { return; }
+    role.addEventListener('change', function () {
+        document.querySelectorAll('input[data-role-group]').forEach(function (box) {
+            var note = box.parentNode.querySelector('[data-role-note]');
+            var locked = box.dataset.roleGroup !== '' && box.dataset.roleGroup === role.value;
+            if (locked) { box.dataset.wasChecked = box.checked ? '1' : ''; box.checked = true; }
+            else if (box.disabled) { box.checked = box.dataset.wasChecked === '1'; }
+            box.disabled = locked;
+            if (note) { note.hidden = !locked; }
+        });
+    });
+})();
+</script>
+{% endif %}
 {% endblock %}

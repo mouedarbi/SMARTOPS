@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} | SMARTOPS{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="w-full space-y-6">
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="{% url 'user_list' %}" aria-label="{% trans 'Retour à la liste des utilisateurs' %}" class="h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
+            <i class="las la-arrow-left text-xl" aria-hidden="true"></i>
+        </a>
+        {% if can_change %}
+        <a href="{% url 'user_edit' shown_user.pk %}" data-action="user-edit" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-black transition flex items-center gap-2">
+            <i class="las la-edit text-xl" aria-hidden="true"></i>{% trans "Modifier" %}
+        </a>
+        {% endif %}
+    </div>
+
+    {# Identité et statuts #}
+    <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="identity-title">
+        <h2 id="identity-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Identité et statuts" %}</h2>
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div><dt class="text-slate-400">{% trans "Nom d'utilisateur" %}</dt><dd class="font-bold text-slate-800">{{ shown_user.username }}</dd></div>
+            <div><dt class="text-slate-400">{% trans "Nom" %}</dt><dd class="font-bold text-slate-800">{{ shown_user.get_full_name|default:"—" }}</dd></div>
+            <div><dt class="text-slate-400">{% trans "E-mail" %}</dt><dd class="font-bold text-slate-800">{{ shown_user.email|default:"—" }}</dd></div>
+            <div><dt class="text-slate-400">{% trans "Rôle (application mobile)" %}</dt><dd class="font-bold text-slate-800">{{ shown_user.get_role_display }}</dd></div>
+            <div><dt class="text-slate-400">{% trans "Dernière connexion" %}</dt><dd class="font-bold text-slate-800">{% if shown_user.last_login %}{{ shown_user.last_login|date:"d/m/Y H:i" }}{% else %}{% trans "Jamais" %}{% endif %}</dd></div>
+            <div>
+                <dt class="text-slate-400">{% trans "Statuts" %}</dt>
+                <dd class="flex flex-wrap gap-2 font-bold text-xs uppercase tracking-widest">
+                    {% if shown_user.is_active %}<span class="text-emerald-600" data-status="active">{% trans "Actif" %}</span>{% else %}<span class="text-slate-400" data-status="inactive">{% trans "Suspendu" %}</span>{% endif %}
+                    {% if shown_user.is_superuser %}<span class="text-rose-600" data-status="superuser">{% trans "Superutilisateur" %}</span>{% endif %}
+                    {% if shown_user.is_staff %}<span class="text-slate-600" data-status="staff">{% trans "Équipe (administration Django)" %}</span>{% endif %}
+                    {% if shown_user.is_field_worker %}<span class="text-amber-600" data-status="field-worker">{% trans "Intervenant terrain" %}</span>{% endif %}
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    {# Groupes #}
+    <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="groups-title" id="user-groups">
+        <h2 id="groups-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Groupes" %}</h2>
+        <div class="flex flex-wrap gap-2">
+            {% for g in groups %}
+            <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-100">{{ g.name }}</span>
+            {% empty %}
+            <span class="text-sm text-slate-400">{% trans "Aucun groupe." %}</span>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# Droits effectifs #}
+    <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="rights-title" id="effective-rights">
+        <h2 id="rights-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Droits effectifs" %}</h2>
+        {% if not shown_user.is_active %}
+        <p class="text-sm text-slate-500" data-rights="none">{% trans "Compte suspendu : aucun droit." %}</p>
+        {% elif shown_user.is_superuser %}
+        <p class="text-sm font-bold text-rose-600" data-rights="all">{% trans "Superutilisateur : tous les droits." %}</p>
+        {% endif %}
+        {% if shown_user.is_active %}
+        {% for module in modules %}
+        <details class="border-t border-slate-100 py-3" data-module="{{ module.app_label }}">
+            <summary class="cursor-pointer font-bold text-slate-700">{{ module.label }} <span class="text-xs text-slate-400">({{ module.permissions|length }})</span></summary>
+            <ul class="mt-2 space-y-1 text-sm">
+                {% for row in module.permissions %}
+                <li data-permission="{{ row.code }}">
+                    <span class="text-slate-800">{{ row.label }}</span>
+                    {% for source in row.sources %}
+                    <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold {% if source.kind == 'temporary' %}bg-amber-50 text-amber-700{% elif source.kind == 'group' %}bg-blue-50 text-blue-600{% else %}bg-slate-100 text-slate-600{% endif %}" data-source="{{ source.kind }}">
+                        {% if source.kind == 'individual' %}{% trans "individuel" %}{% elif source.kind == 'group' %}{% blocktrans with name=source.name %}via le groupe {{ name }}{% endblocktrans %}{% elif source.name %}{% blocktrans with name=source.name end=source.ends_at|date:"d/m/Y H:i" %}via le groupe {{ name }} — temporaire, jusqu'au {{ end }}{% endblocktrans %}{% else %}{% blocktrans with end=source.ends_at|date:"d/m/Y H:i" %}temporaire, jusqu'au {{ end }}{% endblocktrans %}{% endif %}
+                    </span>
+                    {% endfor %}
+                </li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% empty %}
+        {% if not shown_user.is_superuser %}<p class="text-sm text-slate-500" data-rights="none">{% trans "Aucun droit." %}</p>{% endif %}
+        {% endfor %}
+        {% endif %}
+    </section>
+
+    {% if can_view_temporary %}
+    {# Droits temporaires (D14) #}
+    <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="temporary-title" id="temporary-grants">
+        <h2 id="temporary-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Droits temporaires" %}</h2>
+        <table class="w-full text-left text-sm">
+            <thead><tr class="text-[10px] uppercase tracking-widest text-slate-400">
+                <th scope="col" class="py-2">{% trans "Droit" %}</th><th scope="col">{% trans "Période" %}</th><th scope="col">{% trans "Motif" %}</th><th scope="col">{% trans "Accordé par" %}</th><th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for grant in current_grants %}
+            <tr class="border-t border-slate-100" data-grant="{{ grant.pk }}">
+                <td class="py-2 font-bold">{{ grant.granted_label }}{% if grant.starts_at > now %} <span class="text-xs text-slate-400">({% trans "à venir" %})</span>{% endif %}</td>
+                <td>{% blocktrans with start=grant.starts_at|date:"d/m/Y H:i" end=grant.ends_at|date:"d/m/Y H:i" %}du {{ start }} au {{ end }}{% endblocktrans %}</td>
+                <td>{{ grant.reason }}</td>
+                <td>{{ grant.granted_by.username }}</td>
+                <td class="text-right">
+                    {% if can_manage_temporary %}
+                    <form method="post" action="{% url 'temporary_grant_revoke' shown_user.pk grant.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" data-action="grant-revoke" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">{% trans "Révoquer" %}</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="py-2 text-slate-400">{% trans "Aucun droit temporaire en cours ou à venir." %}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if past_grants %}
+        <details class="mt-4">
+            <summary class="cursor-pointer text-sm font-bold text-slate-500">{% trans "Droits temporaires passés" %}</summary>
+            <ul class="mt-2 space-y-1 text-sm text-slate-500">
+                {% for grant in past_grants %}
+                <li data-past-grant="{{ grant.pk }}">{{ grant.granted_label }} — {% blocktrans with start=grant.starts_at|date:"d/m/Y H:i" end=grant.ends_at|date:"d/m/Y H:i" %}du {{ start }} au {{ end }}{% endblocktrans %}{% if grant.revoked_at %} — {% blocktrans with at=grant.revoked_at|date:"d/m/Y H:i" by=grant.revoked_by.username %}révoqué le {{ at }} par {{ by }}{% endblocktrans %}{% else %} — {% trans "expiré" %}{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+
+        {% if can_manage_temporary %}
+        <form method="post" action="{% url 'temporary_grant_create' shown_user.pk %}" class="mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4" id="temporary-grant-form" aria-labelledby="grant-form-title">
+            {% csrf_token %}
+            <h3 id="grant-form-title" class="md:col-span-2 text-sm font-black text-slate-700">{% trans "Accorder un droit temporaire" %}</h3>
+            {% if grant_form.non_field_errors %}
+            <div class="md:col-span-2 p-3 rounded-xl bg-rose-50 text-rose-700 text-sm font-bold" role="alert">{% for error in grant_form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+            {% endif %}
+            {% for field in grant_form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="text-xs text-rose-600 mt-1" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            {% endfor %}
+            <div class="md:col-span-2">
+                <button type="submit" data-action="grant-create" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl">{% trans "Accorder" %}</button>
+            </div>
+        </form>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_view_history %}
+    {# Historique des droits (D6) #}
+    <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="history-title" id="rights-history">
+        <h2 id="history-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Historique des droits" %}</h2>
+        <ul class="space-y-1 text-sm">
+            {% for change in history %}
+            <li data-change="{{ change.pk }}"><span class="text-slate-400">{{ change.created_at|date:"d/m/Y H:i" }}</span> · <span class="font-bold">{{ change.actor_label }}</span> · {{ change.get_action_display }} · {{ change.get_kind_display }} : {{ change.value }}{% if change.kind == 'user_flag' %} ({{ change.old_value|yesno:_("oui,non") }} → {{ change.new_value|yesno:_("oui,non") }}){% endif %}</li>
+            {% empty %}
+            <li class="text-slate-400">{% trans "Aucun changement de droits." %}</li>
+            {% endfor %}
+        </ul>
+        {% if history.has_other_pages %}
+        <nav class="mt-4 flex gap-3 text-sm" aria-label="{% trans 'Pages de l’historique' %}">
+            {% if history.has_previous %}<a href="?page={{ history.previous_page_number }}#rights-history" class="text-blue-600 font-bold">{% trans "Plus récents" %}</a>{% endif %}
+            <span class="text-slate-400">{{ history.number }} / {{ history.paginator.num_pages }}</span>
+            {% if history.has_next %}<a href="?page={{ history.next_page_number }}#rights-history" class="text-blue-600 font-bold">{% trans "Plus anciens" %}</a>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

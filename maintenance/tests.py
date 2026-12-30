@@ -1761,7 +1761,7 @@ class TechnicianAccountRemovalTestCase(TestCase):
         self.make_ticket('in_progress')
         response = self.http.post(reverse('user_edit', args=[self.tech_user.pk]), {
             'username': 'tech_acc', 'first_name': '', 'last_name': '', 'email': 't@c.be',
-            'role': 'technician', 'language': 'fr',
+            'role': 'technician', 'language': 'fr', 'is_field_worker': 'on',
         })
         self.assertContains(response, 'avant de désactiver son compte')
         self.tech_user.refresh_from_db()
@@ -1769,7 +1769,7 @@ class TechnicianAccountRemovalTestCase(TestCase):
 
     def test_deactivation_then_reactivation_follows_profile(self):
         data = {'username': 'tech_acc', 'first_name': '', 'last_name': '', 'email': 't@c.be',
-                'role': 'technician', 'language': 'fr'}
+                'role': 'technician', 'language': 'fr', 'is_field_worker': 'on'}
         self.http.post(reverse('user_edit', args=[self.tech_user.pk]), data)
         self.tech.refresh_from_db()
         self.assertFalse(self.tech.is_active)

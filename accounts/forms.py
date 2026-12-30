@@ -3,23 +3,54 @@ Fichier : forms.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.0
-Description : Formulaires pour la gestion des utilisateurs et des permissions.
+Version : 1.1
+Description : Formulaires pour la gestion des utilisateurs, des rôles (groupes) et des droits
+              temporaires. Les règles anti-escalade sont appliquées par les vues, via accounts.rights.
 """
 
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.models import Group, Permission
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from .backends import NEVER_TEMPORARY
 from .models import CustomUser
+from .permissions import MANAGE_USER_PERMISSIONS, ROLE_GROUPS, has_permissions
+from .rights import DEFAULT_GROUP_NAMES
+from .rights_display import all_permissions, group_inherited, permission_grid
 
 INPUT_CLASS = 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'
 
+CHECKBOX_CLASS = 'h-5 w-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500'
+
+
+def _ids(values):
+    """Identifiants saisis ou initiaux d'un champ à choix multiples, en entiers."""
+    result = set()
+    for value in values or ():
+        value = getattr(value, 'pk', value)
+        if str(value).isdigit():
+            result.add(int(value))
+    return result
+
+
 class CustomUserForm(forms.ModelForm):
     """
-    Formulaire pour l'édition d'un utilisateur existant.
+    Compte d'un utilisateur : identité, rôle, statuts. Groupes et permissions individuelles : seulement pour qui
+    gère les droits (manage_user_permissions). Superutilisateur et équipe : seulement pour un superutilisateur actif.
+    `actor` : l'utilisateur qui remplit le formulaire.
     """
+    groups = forms.ModelMultipleChoiceField(queryset=Group.objects.order_by('name'), required=False,
+                                            label=_("Groupes"))
+    user_permissions = forms.ModelMultipleChoiceField(queryset=Permission.objects.all(), required=False,
+                                                      label=_("Permissions individuelles"))
+
     class Meta:
         model = CustomUser
-        fields = ['username', 'first_name', 'last_name', 'email', 'role', 'language', 'is_active']
+        fields = ['username', 'first_name', 'last_name', 'email', 'role', 'language', 'is_active', 'is_field_worker',
+                  'is_superuser', 'is_staff']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'first_name': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
@@ -27,8 +58,46 @@ class CustomUserForm(forms.ModelForm):
             'email': forms.EmailInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'role': forms.Select(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'language': forms.Select(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
-            'is_active': forms.CheckboxInput(attrs={'class': 'h-5 w-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500'}),
+            'is_active': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
+            'is_field_worker': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
+            'is_superuser': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
+            'is_staff': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
         }
+
+    def __init__(self, *args, actor, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.actor = actor
+        if not (actor.is_superuser and actor.is_active):
+            del self.fields['is_superuser'], self.fields['is_staff']
+        self.manages_rights = has_permissions(actor, (MANAGE_USER_PERMISSIONS,))
+        if not self.manages_rights:
+            del self.fields['groups'], self.fields['user_permissions']
+        elif self.instance.pk:
+            self.initial.setdefault('groups', list(self.instance.groups.values_list('pk', flat=True)))
+            self.initial.setdefault('user_permissions',
+                                    list(self.instance.user_permissions.values_list('pk', flat=True)))
+
+    def rights_values(self):
+        """Arguments de accounts.rights.check_account_save / apply_account_rights, tirés des données validées."""
+        data = self.cleaned_data
+        flags = {name: data[name] for name in ('is_active', 'is_superuser', 'is_staff') if name in self.fields}
+        return {
+            'flags': flags,
+            'groups': list(data['groups']) if 'groups' in self.fields else None,
+            'permissions': list(data['user_permissions']) if 'user_permissions' in self.fields else None,
+        }
+
+    def group_choices(self):
+        """Cases des groupes ; celle du groupe du rôle est cochée et verrouillée (E1)."""
+        selected = _ids(self['groups'].value())
+        role = self['role'].value()
+        defaults = {name: key for key, name in ROLE_GROUPS.items()}
+        return [{'group': group, 'checked': group.pk in selected or defaults.get(group.name) == role,
+                 'role': defaults.get(group.name, ''), 'locked': defaults.get(group.name) == role}
+                for group in self.fields['groups'].queryset]
+
+    def permission_modules(self):
+        return permission_grid(_ids(self['user_permissions'].value()), group_inherited(self.instance))
 
 class CustomUserCreateForm(CustomUserForm):
     """
@@ -74,3 +143,70 @@ class ProfilePasswordForm(PasswordChangeForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs['class'] = INPUT_CLASS
+
+
+class GroupForm(forms.ModelForm):
+    """Rôle (groupe) : nom et permissions. Le nom d'un rôle par défaut ne change pas (E2)."""
+    permissions = forms.ModelMultipleChoiceField(queryset=Permission.objects.all(), required=False,
+                                                 label=_("Permissions"))
+
+    class Meta:
+        model = Group
+        fields = ['name']
+        widgets = {'name': forms.TextInput(attrs={'class': INPUT_CLASS})}
+        labels = {'name': _("Nom du rôle")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.is_default = bool(self.instance.pk) and self.instance.name in DEFAULT_GROUP_NAMES
+        if self.is_default:
+            self.fields['name'].disabled = True
+            self.fields['name'].help_text = _("Rôle par défaut : son nom ne peut pas être modifié.")
+        if self.instance.pk:
+            self.initial.setdefault('permissions', list(self.instance.permissions.values_list('pk', flat=True)))
+
+    def clean_name(self):
+        name = self.cleaned_data['name'].strip()
+        if not self.is_default and name in DEFAULT_GROUP_NAMES:
+            raise forms.ValidationError(_("Ce nom est réservé à un rôle par défaut."))
+        return name
+
+    def permission_modules(self):
+        return permission_grid(_ids(self['permissions'].value()))
+
+
+class TemporaryGrantForm(forms.Form):
+    """Droit temporaire (D14) : un rôle OU une permission, pour une période ; jamais la gestion des droits."""
+    group = forms.ModelChoiceField(queryset=Group.objects.none(), required=False, label=_("Rôle"),
+                                   widget=forms.Select(attrs={'class': INPUT_CLASS}))
+    permission = forms.ModelChoiceField(queryset=Permission.objects.none(), required=False, label=_("Permission"),
+                                        widget=forms.Select(attrs={'class': INPUT_CLASS}))
+    starts_at = forms.DateTimeField(required=False, label=_("Début (vide : maintenant)"),
+                                    widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': INPUT_CLASS},
+                                                               format='%Y-%m-%dT%H:%M'))
+    ends_at = forms.DateTimeField(label=_("Fin"),
+                                  widget=forms.DateTimeInput(attrs={'type': 'datetime-local', 'class': INPUT_CLASS},
+                                                             format='%Y-%m-%dT%H:%M'))
+    reason = forms.CharField(max_length=255, label=_("Motif"), widget=forms.TextInput(attrs={'class': INPUT_CLASS}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        never = Q()
+        for code in NEVER_TEMPORARY:
+            app_label, codename = code.split('.')
+            never |= Q(content_type__app_label=app_label, codename=codename)
+        never_ids = Permission.objects.filter(never).values_list('pk', flat=True)
+        self.fields['group'].queryset = Group.objects.exclude(permissions__in=never_ids).order_by('name')
+        self.fields['permission'].queryset = (all_permissions().exclude(pk__in=never_ids)
+                                              .order_by('content_type__app_label', 'codename'))
+        self.fields['permission'].label_from_instance = lambda p: f'{p.content_type.app_label}.{p.codename}'
+
+    def clean(self):
+        data = super().clean()
+        if bool(data.get('group')) == bool(data.get('permission')):
+            raise forms.ValidationError(_("Choisissez soit un rôle, soit une permission."))
+        starts_at = data.get('starts_at') or timezone.now()
+        data['starts_at'] = starts_at
+        if data.get('ends_at') and data['ends_at'] <= starts_at:
+            self.add_error('ends_at', _("La fin doit être postérieure au début."))
+        return data

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} | SMARTOPS{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <div class="mb-8">
+        <a href="{% url 'group_list' %}" aria-label="{% trans 'Retour à la liste des rôles' %}" class="h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
+            <i class="las la-arrow-left text-xl" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    <div class="bg-white p-10 rounded-3xl shadow-sm border border-slate-100">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-rose-700 text-sm font-bold space-y-1" role="alert">
+                {% for field, errors in form.errors.items %}{% for error in errors %}
+                <p><i class="las la-exclamation-circle mr-1" aria-hidden="true"></i>{{ error }}</p>
+                {% endfor %}{% endfor %}
+            </div>
+            {% endif %}
+
+            <div>
+                <label for="{{ form.name.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{{ form.name.label }}</label>
+                {{ form.name }}
+                {% if form.name.help_text %}<p class="mt-1 text-xs text-slate-400">{{ form.name.help_text }}</p>{% endif %}
+            </div>
+
+            <fieldset id="group-permissions-field">
+                <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Permissions" %}</legend>
+                {% include "accounts/_permission_grid.html" with modules=form.permission_modules field_name="permissions" %}
+            </fieldset>
+
+            <div class="pt-4 flex gap-3">
+                <button type="submit" class="flex-grow py-4 bg-slate-900 text-white font-black uppercase tracking-widest rounded-2xl shadow-xl hover:bg-black transition flex items-center justify-center gap-3">
+                    <i class="las la-check-circle text-xl" aria-hidden="true"></i>{% trans "Enregistrer" %}
+                </button>
+                <a href="{% url 'group_list' %}" class="px-8 py-4 bg-white text-slate-400 font-black uppercase tracking-widest rounded-2xl border border-slate-100 text-center hover:bg-slate-50 transition">{% trans "Annuler" %}</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

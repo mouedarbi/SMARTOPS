@@ -6,74 +6,110 @@
 
 {% block content %}
 <div class="w-full">
-    
-    <div class="mb-6 flex justify-end">
-        <a href="{% url 'user_create' %}" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
-            <i class="las la-user-plus text-xl"></i>
+
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <form method="get" class="flex flex-wrap items-end gap-3" aria-label="{% trans 'Filtrer les utilisateurs' %}">
+            <div>
+                <label for="filter-group" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Groupe" %}</label>
+                <select id="filter-group" name="group" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+                    <option value="">{% trans "Tous les groupes" %}</option>
+                    {% for g in groups %}<option value="{{ g.pk }}"{% if group_filter == g.pk|stringformat:"d" %} selected{% endif %}>{{ g.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="filter-status" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Statut" %}</label>
+                <select id="filter-status" name="status" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+                    <option value="">{% trans "Tous les statuts" %}</option>
+                    <option value="active"{% if status_filter == 'active' %} selected{% endif %}>{% trans "Actif" %}</option>
+                    <option value="inactive"{% if status_filter == 'inactive' %} selected{% endif %}>{% trans "Suspendu" %}</option>
+                    <option value="superuser"{% if status_filter == 'superuser' %} selected{% endif %}>{% trans "Superutilisateur" %}</option>
+                    <option value="field_worker"{% if status_filter == 'field_worker' %} selected{% endif %}>{% trans "Intervenant terrain" %}</option>
+                </select>
+            </div>
+            <button type="submit" class="px-5 py-2 bg-slate-900 text-white text-sm font-bold rounded-xl">{% trans "Filtrer" %}</button>
+        </form>
+        {% if perms.accounts.add_customuser %}
+        <a href="{% url 'user_create' %}" data-action="user-create" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
+            <i class="las la-user-plus text-xl" aria-hidden="true"></i>
             {% trans "Nouvel Utilisateur" %}
         </a>
+        {% endif %}
     </div>
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
         <table class="w-full text-left border-collapse">
             <thead>
                 <tr class="bg-slate-50/50 border-b border-slate-100">
-                    <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Utilisateur" %}</th>
-                    <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Rôle" %}</th>
-                    <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Statut" %}</th>
-                    <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Dernière connexion" %}</th>
-                    <th class="px-6 py-4 text-right">{% trans "Actions" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Utilisateur" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Groupes" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Statut" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Dernière connexion" %}</th>
+                    <th scope="col" class="px-6 py-4 text-right"><span class="sr-only">{% trans "Actions" %}</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
                 {% for u in users %}
-                <tr class="hover:bg-slate-50/50 transition">
+                <tr class="hover:bg-slate-50/50 transition" data-user="{{ u.username }}">
                     <td class="px-6 py-4">
-                        <div class="flex items-center gap-3">
-                            <div class="h-10 w-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-xs">
+                        <a href="{% url 'user_detail' u.pk %}" class="flex items-center gap-3">
+                            <div class="h-10 w-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-black text-xs" aria-hidden="true">
                                 {{ u.username|slice:":2"|upper }}
                             </div>
                             <div class="flex flex-col">
                                 <span class="font-bold text-slate-800">{{ u.get_full_name|default:u.username }}</span>
-                                <span class="text-xs text-slate-400">{{ u.email }}</span>
+                                <span class="text-xs text-slate-400">{{ u.username }}{% if u.email %} · {{ u.email }}{% endif %}</span>
                             </div>
+                        </a>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-wrap gap-1">
+                        {% for g in u.groups.all %}
+                            <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-blue-50 text-blue-600 border border-blue-100">{{ g.name }}</span>
+                        {% empty %}
+                            <span class="text-xs text-slate-400">{% trans "Aucun" %}</span>
+                        {% endfor %}
                         </div>
                     </td>
                     <td class="px-6 py-4">
-                        <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest {% if u.role == 'admin' %}bg-rose-50 text-rose-600 border border-rose-100{% elif u.role == 'manager' %}bg-amber-50 text-amber-600 border border-amber-100{% else %}bg-blue-50 text-blue-600 border border-blue-100{% endif %}">
-                            {{ u.get_role_display }}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4">
+                        <div class="flex flex-col gap-1">
                         {% if u.is_active %}
                         <span class="flex items-center gap-2 text-emerald-600 font-bold text-xs uppercase tracking-widest">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
                             {% trans "Actif" %}
                         </span>
                         {% else %}
                         <span class="flex items-center gap-2 text-slate-400 font-bold text-xs uppercase tracking-widest">
-                            <span class="h-1.5 w-1.5 rounded-full bg-slate-300"></span>
+                            <span class="h-1.5 w-1.5 rounded-full bg-slate-300" aria-hidden="true"></span>
                             {% trans "Suspendu" %}
                         </span>
                         {% endif %}
+                        {% if u.is_superuser %}<span class="text-rose-600 font-bold text-xs uppercase tracking-widest" data-status="superuser">{% trans "Superutilisateur" %}</span>{% endif %}
+                        {% if u.is_field_worker %}<span class="text-amber-600 font-bold text-xs uppercase tracking-widest" data-status="field-worker">{% trans "Intervenant terrain" %}</span>{% endif %}
+                        </div>
                     </td>
                     <td class="px-6 py-4">
                         <span class="text-xs font-bold text-slate-500">{% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}{% trans "Jamais" %}{% endif %}</span>
                     </td>
-                    <td class="px-6 py-4 text-right flex justify-end gap-2">
-                        <a href="{% url 'user_edit' u.pk %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition flex items-center justify-center">
-                            <i class="las la-edit text-xl"></i>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                        {% if perms.accounts.change_customuser %}
+                        <a href="{% url 'user_edit' u.pk %}" data-action="user-edit" aria-label="{% blocktrans with name=u.username %}Modifier {{ name }}{% endblocktrans %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition flex items-center justify-center">
+                            <i class="las la-edit text-xl" aria-hidden="true"></i>
                         </a>
-                        {% if u != user %}
+                        {% endif %}
+                        {% if perms.accounts.delete_customuser and u != user %}
                         <form method="post" action="{% url 'user_delete' u.pk %}" onsubmit="return confirm('{% filter escapejs %}{% trans "Êtes-vous sûr de vouloir supprimer cet utilisateur ?" %}{% endfilter %}')">
                             {% csrf_token %}
-                            <button type="submit" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition flex items-center justify-center">
-                                <i class="las la-trash text-xl"></i>
+                            <button type="submit" data-action="user-delete" aria-label="{% blocktrans with name=u.username %}Supprimer {{ name }}{% endblocktrans %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition flex items-center justify-center">
+                                <i class="las la-trash text-xl" aria-hidden="true"></i>
                             </button>
                         </form>
                         {% endif %}
+                        </div>
                     </td>
                 </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-6 py-10 text-center text-sm text-slate-400">{% trans "Aucun utilisateur ne correspond à ces filtres." %}</td></tr>
                 {% endfor %}
             </tbody>
         </table>

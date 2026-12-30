@@ -3,7 +3,7 @@ Fichier : permissions.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.2
+Version : 1.3
 Description : Permissions Django du Core, sous la forme « app_label.codename ». C'est le seul endroit
               où une permission est écrite en toutes lettres : vues, API et gabarits passent par ces
               constantes. Les permissions métier (hors ajout, modification, suppression, consultation)
@@ -24,8 +24,10 @@ USER_CHANGE = 'accounts.change_customuser'
 USER_DELETE = 'accounts.delete_customuser'  # suppression logique
 MANAGE_USER_PERMISSIONS = 'accounts.manage_user_permissions'  # métier : attribuer groupes et permissions
 MANAGE_GROUPS = 'accounts.manage_groups'  # métier : créer et modifier les rôles (groupes)
+PERMISSION_CHANGE_VIEW = 'accounts.view_permissionchange'  # historique des droits
+TEMPORARY_GRANT_VIEW = 'accounts.view_temporarygrant'  # droits temporaires
 
-# --- Groupes Django (auth.Group), pour l'admin Django ---
+# --- Groupes Django (auth.Group) : les rôles ---
 GROUP_VIEW = 'auth.view_group'
 GROUP_CHANGE = 'auth.change_group'
 
@@ -124,6 +126,8 @@ _ADMINISTRATOR_ONLY_PERMISSIONS = (
     # L'Administrateur attribue le rôle technicien : il doit posséder ce que ce rôle donne (règle anti-escalade
     # « on n'accorde que ce qu'on possède », sans exception). Migration accounts 0010.
     TECHNICIAN_PORTAL_ACCESS,
+    # Lecture des rôles, de l'historique et des droits temporaires (écrans de la phase 10, E3). Migration 0013.
+    GROUP_VIEW, PERMISSION_CHANGE_VIEW, TEMPORARY_GRANT_VIEW,
 )
 DEFAULT_GROUP_PERMISSIONS = {
     GROUP_ADMINISTRATOR: frozenset(_MANAGER_PERMISSIONS + _ADMINISTRATOR_ONLY_PERMISSIONS),

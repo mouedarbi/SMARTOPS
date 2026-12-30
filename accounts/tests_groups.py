@@ -6,7 +6,9 @@ Description : Groupes par défaut (Administrateur, Gestionnaire, Technicien) : m
               migration de données 0006 (création des permissions, rattachement des comptes par rôle,
               réversibilité, idempotence), migration 0010 (le groupe Administrateur reçoit l'accès à
               l'interface technicien, pour pouvoir attribuer le rôle technicien sans exception à la règle
-              « on n'accorde que ce qu'on possède ») et synchronisation rôle → groupe pendant la transition (P1).
+              « on n'accorde que ce qu'on possède »), migration 0011 (le Technicien perd view_tickettype),
+              migration 0013 (l'Administrateur reçoit la lecture des rôles, de l'historique et des droits
+              temporaires, phase 10) et synchronisation rôle → groupe pendant la transition (P1).
 """
 
 from importlib import import_module
@@ -26,6 +28,8 @@ BEFORE = ('accounts', '0005_permissions_metier')
 PORTAL_MIGRATION = ('accounts', '0010_administrateur_portail_technicien')
 BEFORE_PORTAL = ('accounts', '0009_droits_temporaires')
 TICKET_TYPES_MIGRATION = ('accounts', '0011_technicien_sans_types_intervention')
+BEFORE_RIGHTS_READING = ('accounts', '0012_intervenant_terrain')
+RIGHTS_READING_MIGRATION = ('accounts', '0013_administrateur_lecture_droits')
 
 
 def migration_module(key):
@@ -41,6 +45,22 @@ def matrix_0010():
     """Matrice juste après 0010 : celle de 0006, complétée par ses ajouts."""
     matrix = matrix_0006()
     for name, added in migration_module(PORTAL_MIGRATION).ADDED.items():
+        matrix[name] |= set(added)
+    return matrix
+
+
+def matrix_0011():
+    """Matrice juste après 0011 : celle de 0010, diminuée de ses retraits."""
+    matrix = matrix_0010()
+    for name, removed in migration_module(TICKET_TYPES_MIGRATION).REMOVED.items():
+        matrix[name] -= set(removed)
+    return matrix
+
+
+def matrix_0013():
+    """Matrice juste après 0013 : celle de 0011, complétée par ses ajouts."""
+    matrix = matrix_0011()
+    for name, added in migration_module(RIGHTS_READING_MIGRATION).ADDED.items():
         matrix[name] |= set(added)
     return matrix
 
@@ -91,15 +111,14 @@ class DefaultGroupsMatrixTestCase(TestCase):
                 self.assertEqual(sorted(group_permissions(name) - administrator), [])
 
     def test_frozen_matrices_of_the_migrations_match_the_code(self):
-        """Matrice de 0006, complétée par les ajouts de 0010, diminuée des retraits de 0011 = matrice du code."""
+        """Matrice de 0006, + ajouts de 0010, - retraits de 0011, + ajouts de 0013 = matrice du code."""
         loader = MigrationLoader(connection)
         self.assertIn(MIGRATION, loader.disk_migrations)
         self.assertIn(PORTAL_MIGRATION, loader.disk_migrations)
         self.assertIn(TICKET_TYPES_MIGRATION, loader.disk_migrations)
-        combined = matrix_0010()
-        for name, removed in migration_module(TICKET_TYPES_MIGRATION).REMOVED.items():
-            combined[name] -= set(removed)
-        self.assertEqual(combined, {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
+        self.assertIn(RIGHTS_READING_MIGRATION, loader.disk_migrations)
+        self.assertEqual(matrix_0013(),
+                         {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
 
 
 class DefaultGroupsMigrationTestCase(TransactionTestCase):
@@ -253,8 +272,9 @@ class TechnicianTicketTypesMigrationTestCase(TransactionTestCase):
         executor.migrate([target])
         return executor.loader.project_state([target]).apps
 
-    def assertCodeMatrix(self):
-        for name, expected in perms.DEFAULT_GROUP_PERMISSIONS.items():
+    def assertMatrix0011(self):
+        """État juste après 0011 (la matrice du code y ajoute 0013)."""
+        for name, expected in matrix_0011().items():
             with self.subTest(group=name):
                 actual = group_permissions(name)
                 self.assertEqual(sorted(set(expected) - actual), [], 'permissions manquantes')
@@ -263,7 +283,7 @@ class TechnicianTicketTypesMigrationTestCase(TransactionTestCase):
     def test_forward_takes_ticket_types_from_technician_only(self):
         self.assertIn(perms.TICKET_TYPE_VIEW, group_permissions(perms.GROUP_TECHNICIAN))
         self.migrate(TICKET_TYPES_MIGRATION)
-        self.assertCodeMatrix()
+        self.assertMatrix0011()
         self.assertIn(perms.TICKET_TYPE_VIEW, group_permissions(perms.GROUP_MANAGER))
 
     def test_backward_gives_it_back_to_technician(self):
@@ -276,7 +296,51 @@ class TechnicianTicketTypesMigrationTestCase(TransactionTestCase):
         migration = migration_module(TICKET_TYPES_MIGRATION)
         migration.take_ticket_types_from_technician(state_apps, None)
         migration.take_ticket_types_from_technician(state_apps, None)
-        self.assertCodeMatrix()
+        self.assertMatrix0011()
+
+
+class RightsReadingMigrationTestCase(TransactionTestCase):
+    """Migration 0013 : lecture des rôles, de l'historique et des droits temporaires pour l'Administrateur seul."""
+
+    def setUp(self):
+        self.assertIn(RIGHTS_READING_MIGRATION, MigrationLoader(connection).disk_migrations)
+        # On repart de 0005 pour que 0006 recrée réellement les groupes, puis on s'arrête à 0012.
+        self.migrate(BEFORE)
+        self.migrate(BEFORE_RIGHTS_READING)
+        self.assertEqual(self.matrix(), matrix_0011())
+
+    def tearDown(self):
+        MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
+
+    def migrate(self, target):
+        executor = MigrationExecutor(connection)
+        executor.migrate([target])
+        return executor.loader.project_state([target]).apps
+
+    @staticmethod
+    def matrix():
+        return {name: group_permissions(name) for name in perms.ROLE_GROUPS.values()}
+
+    def test_forward_gives_the_reading_to_administrator_only(self):
+        self.migrate(RIGHTS_READING_MIGRATION)
+        self.assertEqual(self.matrix(), {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
+        for permission in (perms.GROUP_VIEW, perms.PERMISSION_CHANGE_VIEW, perms.TEMPORARY_GRANT_VIEW):
+            with self.subTest(permission=permission):
+                self.assertIn(permission, group_permissions(perms.GROUP_ADMINISTRATOR))
+                self.assertNotIn(permission, group_permissions(perms.GROUP_MANAGER))
+                self.assertNotIn(permission, group_permissions(perms.GROUP_TECHNICIAN))
+
+    def test_backward_takes_it_back_from_administrator(self):
+        self.migrate(RIGHTS_READING_MIGRATION)
+        self.migrate(BEFORE_RIGHTS_READING)
+        self.assertEqual(self.matrix(), matrix_0011())
+
+    def test_forward_is_idempotent(self):
+        state_apps = self.migrate(RIGHTS_READING_MIGRATION)
+        migration = migration_module(RIGHTS_READING_MIGRATION)
+        migration.give_rights_reading_to_administrator(state_apps, None)
+        migration.give_rights_reading_to_administrator(state_apps, None)
+        self.assertEqual(self.matrix(), matrix_0013())
 
 
 class RoleGroupSyncTestCase(TestCase):
