@@ -3,7 +3,7 @@ Fichier : populate_data.py
 Projet : SMARTOPS (Core Application)
 Application : inventory
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Script de peuplement des données de démonstration belges :
               utilisateurs, clients, lieux, types d'équipements et équipements.
 """
@@ -12,6 +12,7 @@ import random
 from datetime import timedelta
 from django.utils import timezone
 from django.contrib.auth import get_user_model
+from accounts.models import give_default_role
 from inventory.models import Client, Building, EquipmentType, EquipmentTypeField, Equipment
 from inventory.addresses import parse_address
 from maintenance.models import Technician
@@ -117,11 +118,12 @@ def run_population():
         username="admin_belgique",
         defaults={
             "email": "admin_be@opensmartops.org",
-            "role": "admin",
             "first_name": "Marc",
             "last_name": "Dubois"
         }
     )
+    if created:
+        give_default_role(admin_user, 'admin')
     if created or not admin_user.check_password("AdminBE123!"):
         admin_user.set_password("AdminBE123!")
         admin_user.save()
@@ -134,11 +136,12 @@ def run_population():
             username=f"manager_{i}",
             defaults={
                 "email": f"manager_{i}@opensmartops.org",
-                "role": "manager",
                 "first_name": random.choice(FIRST_NAMES),
                 "last_name": random.choice(LAST_NAMES)
             }
         )
+        if created:
+            give_default_role(mgr, 'manager')
         if created or not mgr.check_password("ManagerBE123!"):
             mgr.set_password("ManagerBE123!")
             mgr.save()
@@ -152,11 +155,13 @@ def run_population():
             username=f"technicien_{i}",
             defaults={
                 "email": f"technicien_{i}@opensmartops.org",
-                "role": "technician",
+                "is_field_worker": True,
                 "first_name": random.choice(FIRST_NAMES),
                 "last_name": random.choice(LAST_NAMES)
             }
         )
+        if created:
+            give_default_role(tech_user, 'technician')
         if created or not tech_user.check_password("TechnicienBE123!"):
             tech_user.set_password("TechnicienBE123!")
             tech_user.save()

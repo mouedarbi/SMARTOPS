@@ -8,7 +8,7 @@ Description : Groupes par défaut (Administrateur, Gestionnaire, Technicien) : m
               l'interface technicien, pour pouvoir attribuer le rôle technicien sans exception à la règle
               « on n'accorde que ce qu'on possède »), migration 0011 (le Technicien perd view_tickettype),
               migration 0013 (l'Administrateur reçoit la lecture des rôles, de l'historique et des droits
-              temporaires, phase 10) et synchronisation rôle → groupe pendant la transition (P1).
+              temporaires, phase 10) et rattachement au groupe du rôle à la création d'un compte (create_user).
 """
 
 from importlib import import_module
@@ -187,10 +187,11 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
 
     def test_forward_is_idempotent(self):
         state_apps = self.migrate(MIGRATION)  # modèles historiques, comme Django
-        self.migrate_to_latest()  # le vrai modèle (création du compte, synchronisation P1) exige le schéma complet
-        user = CustomUser.objects.create_user(username='mig_twice', password='x', role='manager')
-        self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
+        # Compte de l'état 0006 (colonne role, supprimée en 0014), rattaché par la migration elle-même.
+        user = state_apps.get_model('accounts', 'CustomUser').objects.create(username='mig_twice', role='manager')
         migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
+        migration.create_default_groups(state_apps, None)
+        self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
         migration.create_default_groups(state_apps, None)
         migration.create_default_groups(state_apps, None)
         self.assertEqual(Group.objects.filter(name__in=perms.ROLE_GROUPS.values()).count(), 3)
@@ -201,11 +202,12 @@ class DefaultGroupsMigrationTestCase(TransactionTestCase):
 
     def test_rerun_realigns_default_groups_with_role(self):
         state_apps = self.migrate(MIGRATION)  # modèles historiques, comme Django
-        self.migrate_to_latest()  # le vrai modèle (création du compte, synchronisation P1) exige le schéma complet
-        user = CustomUser.objects.create_user(username='mig_realign', password='x', role='manager')
-        self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
-        CustomUser.objects.filter(pk=user.pk).update(role='technician')  # contourne la synchronisation P1
+        User = state_apps.get_model('accounts', 'CustomUser')
+        user = User.objects.create(username='mig_realign', role='manager')
         migration = import_module(f'accounts.migrations.{MIGRATION[1]}')
+        migration.create_default_groups(state_apps, None)
+        self.assertEqual(default_groups_of(user), {perms.GROUP_MANAGER})
+        User.objects.filter(pk=user.pk).update(role='technician')
         migration.create_default_groups(state_apps, None)
         self.assertEqual(default_groups_of(user), {perms.GROUP_TECHNICIAN})
 
@@ -343,8 +345,8 @@ class RightsReadingMigrationTestCase(TransactionTestCase):
         self.assertEqual(self.matrix(), matrix_0013())
 
 
-class RoleGroupSyncTestCase(TestCase):
-    """P1 : le rôle place l'utilisateur dans le groupe par défaut correspondant, sans toucher à ses autres groupes."""
+class DefaultRoleTestCase(TestCase):
+    """create_user(role=...) place le compte dans le groupe par défaut du rôle ; ensuite, seuls les groupes comptent."""
 
     def test_creation_puts_user_in_role_group(self):
         for role, group in perms.ROLE_GROUPS.items():
@@ -352,34 +354,24 @@ class RoleGroupSyncTestCase(TestCase):
                 user = CustomUser.objects.create_user(username=f'sync_{role}', password='x', role=role)
                 self.assertEqual(default_groups_of(user), {group})
 
-    def test_role_change_moves_user_between_default_groups_only(self):
-        custom = Group.objects.create(name='Chef de chantier')
-        user = CustomUser.objects.create_user(username='sync_move', password='x', role='manager')
-        user.groups.add(custom)
-        user.role = 'admin'
-        user.save()
-        self.assertEqual(default_groups_of(user), {perms.GROUP_ADMINISTRATOR})
-        self.assertIn(custom, user.groups.all())
+    def test_no_role_means_no_group(self):
+        user = CustomUser.objects.create_user(username='sync_none', password='x', role=None)
+        self.assertFalse(user.groups.exists())
+        self.assertFalse(user.is_field_worker)
+        with self.assertRaises(ValueError):
+            CustomUser.objects.create_user(username='sync_bad', password='x', role='chef')
 
-    def test_save_without_role_change_keeps_groups_as_they_are(self):
+    def test_save_keeps_groups_as_they_are(self):
         user = CustomUser.objects.create_user(username='sync_keep', password='x', role='manager')
         user.groups.remove(*Group.objects.filter(name=perms.GROUP_MANAGER))
         user.first_name = 'Nouveau'
         user.save()
         self.assertEqual(default_groups_of(user), set())
 
-    def test_fixture_loading_does_not_touch_groups(self):
-        user = CustomUser.objects.create_user(username='sync_raw', password='x', role='manager')
-        user.groups.clear()
-        user.role = 'admin'
-        post_save.send(sender=CustomUser, instance=user, created=False, raw=True)
-        self.assertEqual(default_groups_of(user), set())
-
-    def test_permissions_follow_the_role(self):
+    def test_permissions_follow_the_groups(self):
         user = CustomUser.objects.create_user(username='sync_perms', password='x', role='manager')
         self.assertTrue(CustomUser.objects.get(pk=user.pk).has_perm(perms.DASHBOARD_VIEW))
-        user.role = 'technician'
-        user.save()
+        user.groups.set([Group.objects.get(name=perms.GROUP_TECHNICIAN)])
         fresh = CustomUser.objects.get(pk=user.pk)
         self.assertFalse(fresh.has_perm(perms.DASHBOARD_VIEW))
         self.assertTrue(fresh.has_perm(perms.TECHNICIAN_PORTAL_ACCESS))

@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .backends import NEVER_TEMPORARY
 from .models import CustomUser
-from .permissions import MANAGE_USER_PERMISSIONS, ROLE_GROUPS, has_permissions
+from .permissions import MANAGE_USER_PERMISSIONS, has_permissions
 from .rights import DEFAULT_GROUP_NAMES
 from .rights_display import all_permissions, group_inherited, permission_grid
 
@@ -38,7 +38,7 @@ def _ids(values):
 
 class CustomUserForm(forms.ModelForm):
     """
-    Compte d'un utilisateur : identité, rôle, statuts. Groupes et permissions individuelles : seulement pour qui
+    Compte d'un utilisateur : identité, statuts. Groupes et permissions individuelles : seulement pour qui
     gère les droits (manage_user_permissions). Superutilisateur et équipe : seulement pour un superutilisateur actif.
     `actor` : l'utilisateur qui remplit le formulaire.
     """
@@ -49,14 +49,13 @@ class CustomUserForm(forms.ModelForm):
 
     class Meta:
         model = CustomUser
-        fields = ['username', 'first_name', 'last_name', 'email', 'role', 'language', 'is_active', 'is_field_worker',
+        fields = ['username', 'first_name', 'last_name', 'email', 'language', 'is_active', 'is_field_worker',
                   'is_superuser', 'is_staff']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'first_name': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'last_name': forms.TextInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'email': forms.EmailInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
-            'role': forms.Select(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'language': forms.Select(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
             'is_active': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
             'is_field_worker': forms.CheckboxInput(attrs={'class': CHECKBOX_CLASS}),
@@ -88,13 +87,9 @@ class CustomUserForm(forms.ModelForm):
         }
 
     def group_choices(self):
-        """Cases des groupes ; celle du groupe du rôle est cochée et verrouillée (E1)."""
+        """Cases des groupes, cochées selon la saisie ou les groupes actuels."""
         selected = _ids(self['groups'].value())
-        role = self['role'].value()
-        defaults = {name: key for key, name in ROLE_GROUPS.items()}
-        return [{'group': group, 'checked': group.pk in selected or defaults.get(group.name) == role,
-                 'role': defaults.get(group.name, ''), 'locked': defaults.get(group.name) == role}
-                for group in self.fields['groups'].queryset]
+        return [{'group': group, 'checked': group.pk in selected} for group in self.fields['groups'].queryset]
 
     def permission_modules(self):
         return permission_grid(_ids(self['user_permissions'].value()), group_inherited(self.instance))

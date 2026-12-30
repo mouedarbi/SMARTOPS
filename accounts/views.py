@@ -46,7 +46,7 @@ def _save_account(request, form):
     """
     values = form.rights_values()
     try:
-        rights.check_account_save(request.user, form.instance, role=form.cleaned_data['role'], **values)
+        rights.check_account_save(request.user, form.instance, **values)
     except rights.RightsError as error:
         form.add_error(None, str(error))
         return None

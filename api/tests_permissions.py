@@ -392,7 +392,7 @@ class ApiOpenEndpointsTestCase(ApiMixin, TestCase):
         self.assertIsNone(self.call('get', f'{API}auth/me/', user=account('a_noslug')).data['calendar_slug'])
         # Ancien technicien : il garde son profil (désactivé), mais n'est plus intervenant terrain.
         former = CustomUser.objects.create_user(username='a_former', password='pass', role='technician')
-        former.role = 'manager'
+        former.is_field_worker = False
         former.save()
         former = CustomUser.objects.get(pk=former.pk)
         self.assertFalse(former.is_field_worker)

@@ -28,14 +28,21 @@ class CustomUserTests(TestCase):
         self.assertEqual(self.user.role, 'technician')
         self.assertTrue(self.user.is_active)
 
-    def test_role_properties(self):
-        self.assertTrue(self.user.is_technician)
-        self.assertFalse(self.user.is_admin)
-        
-        self.user.role = 'admin'
-        self.user.save()
-        self.assertTrue(self.user.is_admin)
-        self.assertFalse(self.user.is_technician)
+    def test_mobile_role_is_computed_from_the_groups(self):
+        """Décision F2 : Administrateur → admin, sinon Gestionnaire → manager, sinon technician."""
+        from django.contrib.auth.models import Group
+        from accounts import permissions as perms
+        administrators = Group.objects.get(name=perms.GROUP_ADMINISTRATOR)
+        managers = Group.objects.get(name=perms.GROUP_MANAGER)
+        user = User.objects.get(pk=self.user.pk)
+        self.assertEqual((user.role, user.get_role_display()), ('technician', 'Technicien'))
+        user.groups.add(managers)
+        self.assertEqual(User.objects.get(pk=user.pk).role, 'manager')
+        user.groups.add(administrators)
+        self.assertEqual(User.objects.get(pk=user.pk).role, 'admin')
+        user.groups.clear()
+        self.assertEqual(User.objects.get(pk=user.pk).role, 'technician')
+        self.assertEqual(User(username='unsaved').role, 'technician')
 
     def test_soft_delete(self):
         self.assertFalse(self.user.is_deleted)
@@ -179,9 +186,9 @@ class UserLanguageTests(TestCase):
     def test_layout_and_profile_are_translated(self):
         """Étape 1 : menu, en-tête, menu utilisateur et « Mon profil » en FR / NL / EN."""
         expected = {
-            'fr': ('Mon profil', 'Équipements', 'Déconnexion', 'Mes informations', 'Gestionnaire'),
-            'nl': ('Mijn profiel', 'Toestellen', 'Afmelden', 'Mijn gegevens', 'Planner'),
-            'en': ('My profile', 'Equipment', 'Log out', 'My details', 'Manager'),
+            'fr': ('Mon profil', 'Équipements', 'Déconnexion', 'Mes informations'),
+            'nl': ('Mijn profiel', 'Toestellen', 'Afmelden', 'Mijn gegevens'),
+            'en': ('My profile', 'Equipment', 'Log out', 'My details'),
         }
         self.client.force_login(self.manager)
         for language, texts in expected.items():

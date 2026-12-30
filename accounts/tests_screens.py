@@ -47,7 +47,7 @@ def fresh(user):
 def account_data(user, **changes):
     """Données du formulaire telles qu'un navigateur les envoie (groupes et permissions actuels compris)."""
     data = {'username': user.username, 'first_name': user.first_name, 'last_name': user.last_name,
-            'email': user.email or f'{user.username}@example.com', 'role': user.role, 'language': user.language,
+            'email': user.email or f'{user.username}@example.com', 'language': user.language,
             'groups': [str(pk) for pk in user.groups.values_list('pk', flat=True)],
             'user_permissions': [str(pk) for pk in user.user_permissions.values_list('pk', flat=True)]}
     for flag in ('is_active', 'is_field_worker', 'is_superuser', 'is_staff'):
@@ -396,21 +396,21 @@ class UserFormScreenTestCase(TestCase):
         self.assertIn('name="is_superuser"', html)
         self.assertIn('name="is_staff"', html)
 
-    def test_role_group_is_locked_and_inherited_rights_are_marked(self):
+    def test_groups_are_checked_and_inherited_rights_are_marked(self):
         self.target.groups.add(self.extra)
         self.client.force_login(self.admin)
         response = self.client.get(reverse('user_edit', args=[self.target.pk]))
-        choices = {c['group'].name: c for c in response.context['form'].group_choices()}
-        self.assertTrue(choices[perms.GROUP_MANAGER]['locked'])
-        self.assertTrue(choices[perms.GROUP_MANAGER]['checked'])
-        self.assertFalse(choices[perms.GROUP_ADMINISTRATOR]['locked'])
-        self.assertTrue(choices['Lecteurs']['checked'])
+        choices = {c['group'].name: c['checked'] for c in response.context['form'].group_choices()}
+        self.assertEqual(choices, {perms.GROUP_ADMINISTRATOR: False, perms.GROUP_MANAGER: True,
+                                   perms.GROUP_TECHNICIAN: False, 'Lecteurs': True})
         html = response.content.decode()
         self.assertIn(f'data-inherited="{perms.CLIENT_VIEW}"', html)
-        self.assertIn('donné par le rôle', html)
+        self.assertNotIn('name="role"', html)
+        self.assertNotIn(' disabled', html.split('id="user-groups-field"')[1].split('</fieldset>')[0])
 
     def test_groups_and_permissions_are_saved_with_history(self):
-        response = self.edit(self.admin, self.target, groups=[str(self.extra.pk)],
+        managers = str(Group.objects.get(name=perms.GROUP_MANAGER).pk)
+        response = self.edit(self.admin, self.target, groups=[managers, str(self.extra.pk)],
                              user_permissions=[str(permission(perms.TICKET_ASSIGN).pk)])
         self.assertRedirects(response, reverse('user_detail', args=[self.target.pk]), fetch_redirect_response=False)
         target = fresh(self.target)
@@ -419,8 +419,8 @@ class UserFormScreenTestCase(TestCase):
         added = PermissionChange.objects.filter(user=target, action=PermissionChange.ADDED)
         self.assertEqual({(c.value, c.actor) for c in added},
                          {('Lecteurs', self.admin), (perms.TICKET_ASSIGN, self.admin)})
-        # Retrait : tracé aussi ; le groupe du rôle reste.
-        self.edit(self.admin, fresh(self.target), groups=[], user_permissions=[])
+        # Retrait : tracé aussi.
+        self.edit(self.admin, fresh(self.target), groups=[managers], user_permissions=[])
         target = fresh(self.target)
         self.assertEqual(list(target.groups.values_list('name', flat=True)), [perms.GROUP_MANAGER])
         self.assertFalse(target.user_permissions.exists())
@@ -496,8 +496,9 @@ class UserFormScreenTestCase(TestCase):
 
     def test_create_with_groups_and_permissions(self):
         self.client.force_login(self.admin)
-        data = {'username': 'f_new', 'email': 'new@example.com', 'role': 'technician', 'language': 'fr',
-                'is_active': 'on', 'password': 'Une-phrase-de-passe-42', 'groups': [str(self.extra.pk)],
+        technicians = str(Group.objects.get(name=perms.GROUP_TECHNICIAN).pk)
+        data = {'username': 'f_new', 'email': 'new@example.com', 'language': 'fr', 'is_active': 'on',
+                'password': 'Une-phrase-de-passe-42', 'groups': [technicians, str(self.extra.pk)],
                 'user_permissions': [str(permission(perms.BUILDING_VIEW).pk)]}
         response = self.client.post(reverse('user_create'), data)
         new = CustomUser.objects.get(username='f_new')
@@ -766,17 +767,19 @@ class AccountSaveServiceTestCase(TestCase):
         self.actor = bare_user('s_actor', perms.MANAGE_USER_PERMISSIONS,
                                *perms.DEFAULT_GROUP_PERMISSIONS[perms.GROUP_MANAGER], role='manager')
 
-    def test_role_change_counts_the_role_group_as_granted(self):
+    def test_a_default_group_is_granted_like_any_group(self):
+        technicians = Group.objects.get(name=perms.GROUP_TECHNICIAN)
+        wanted = [technicians, *self.target.groups.all()]
         with self.assertRaises(rights.RightsError):
-            rights.check_account_save(self.actor, self.target, role='technician', flags={'is_active': True})
-        rights.check_account_save(self.root, self.target, role='technician', flags={'is_active': True})
+            rights.check_account_save(self.actor, self.target, flags={'is_active': True}, groups=wanted)
+        rights.check_account_save(self.root, self.target, flags={'is_active': True}, groups=wanted)
 
     def test_creation_only_counts_unusual_statuses(self):
-        new = CustomUser(username='s_new', role='manager')
-        rights.check_account_save(self.actor, new, role='manager',
+        new = CustomUser(username='s_new')
+        rights.check_account_save(bare_user('s_nobody'), new,
                                   flags={'is_active': True, 'is_superuser': False, 'is_staff': False})
         with self.assertRaises(rights.RightsError):
-            rights.check_account_save(self.actor, new, role='manager', flags={'is_active': True, 'is_staff': True})
+            rights.check_account_save(self.actor, new, flags={'is_active': True, 'is_staff': True})
 
 
 @override_settings(**FAST)

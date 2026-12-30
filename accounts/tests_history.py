@@ -164,20 +164,21 @@ class PermissionHistoryTestCase(TestCase):
             (C.USER_FLAG, C.CHANGED, 'hist_root', 'is_superuser', False, True),
         ]))
 
-    def test_role_synchronisation_writes_no_history(self):
+    def test_default_role_at_creation_writes_no_history(self):
         user = CustomUser.objects.create_user(username='hist_p1', password='x', role='manager')
-        user.role = 'admin'
-        user.save()
-        self.assertEqual(set(user.groups.values_list('name', flat=True)), {perms.GROUP_ADMINISTRATOR})
+        self.assertEqual(set(user.groups.values_list('name', flat=True)), {perms.GROUP_MANAGER})
         self.assertFalse(C.objects.filter(user=user).exists())
 
     def test_default_groups_migration_writes_no_history(self):
+        """Une migration de données (modèles historiques) qui change des groupes ne laisse pas de trace."""
         loader = MigrationLoader(connection)
         state_apps = loader.project_state(loader.graph.leaf_nodes()).apps
-        CustomUser.objects.filter(pk=self.user.pk).update(role='manager')  # désaligné, sans signal
-        migration = import_module('accounts.migrations.0006_groupes_par_defaut')
-        migration.create_default_groups(state_apps, None)
-        self.assertEqual(set(self.user.groups.values_list('name', flat=True)), {perms.GROUP_MANAGER})
+        administrators = Group.objects.get(name=perms.GROUP_ADMINISTRATOR)
+        administrators.permissions.remove(permission(perms.GROUP_VIEW))
+        C.objects.all().delete()
+        migration = import_module('accounts.migrations.0013_administrateur_lecture_droits')
+        migration.give_rights_reading_to_administrator(state_apps, None)
+        self.assertIn(permission(perms.GROUP_VIEW), administrators.permissions.all())
         self.assertFalse(C.objects.exists())
 
     @override_settings(SECURE_SSL_REDIRECT=False)

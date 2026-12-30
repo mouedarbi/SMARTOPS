@@ -3,8 +3,10 @@ Fichier : models.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.3
+Version : 1.4
 Description : Modèle utilisateur personnalisé avec gestion du soft-delete et contraintes d'intégrité.
+              Les droits viennent des groupes et des permissions Django ; le rôle de l'application mobile
+              (`role`) en est calculé (chantier « Permissions », phase 11, décision F2).
 """
 
 from django.conf import settings
@@ -14,30 +16,51 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _, ngettext
 
-class CustomUserManager(UserManager):
-    """Un superutilisateur reçoit le rôle « admin » par défaut (décision P3) ; un rôle explicite est respecté."""
+# Rôle de l'application mobile → libellé (valeurs du contrat D5 : jamais d'autre valeur).
+ROLE_LABELS = {'admin': _('Administrateur'), 'manager': _('Gestionnaire'), 'technician': _('Technicien')}
 
-    def create_superuser(self, username, email=None, password=None, **extra_fields):
-        extra_fields.setdefault('role', 'admin')
-        return super().create_superuser(username, email, password, **extra_fields)
+
+def give_default_role(user, role):
+    """
+    Place `user` dans le groupe par défaut de `role` ('admin', 'manager' ou 'technician'). Sans trace dans
+    l'historique : c'est la création du compte (comme l'ancienne synchronisation P1).
+    """
+    from django.contrib.auth.models import Group
+    from accounts import audit
+    from accounts.permissions import ROLE_GROUPS
+    if role not in ROLE_GROUPS:
+        raise ValueError(f"Rôle inconnu : {role!r}")
+    with audit.history_suppressed():
+        user.groups.add(Group.objects.get(name=ROLE_GROUPS[role]))
+
+
+class CustomUserManager(UserManager):
+    """
+    `role` : rôle par défaut du compte créé (groupe Administrateur, Gestionnaire ou Technicien ; 'technician' rend
+    aussi intervenant terrain, sauf valeur explicite de is_field_worker). Par défaut : 'technician' pour
+    create_user (comportement historique), 'admin' pour create_superuser (décision P3). None : aucun groupe.
+    """
+
+    def create_user(self, username, email=None, password=None, role='technician', **extra_fields):
+        extra_fields.setdefault('is_field_worker', role == 'technician')
+        user = super().create_user(username, email, password, **extra_fields)
+        if role is not None:
+            give_default_role(user, role)
+        return user
+
+    def create_superuser(self, username, email=None, password=None, role='admin', **extra_fields):
+        extra_fields.setdefault('is_field_worker', role == 'technician')
+        user = super().create_superuser(username, email, password, **extra_fields)
+        if role is not None:
+            give_default_role(user, role)
+        return user
 
 
 class CustomUser(AbstractUser):
     """
-    Utilisateur SMARTOPS avec un rôle métier (administrateur, gestionnaire, technicien)
-    et une suppression logique qui conserve l'historique.
+    Utilisateur SMARTOPS : droits par groupes et permissions Django, statut « intervenant terrain », suppression
+    logique qui conserve l'historique.
     """
-    ROLE_CHOICES = (
-        ('admin', _('Administrateur')),
-        ('manager', _('Gestionnaire')),
-        ('technician', _('Technicien')),
-    )
-    role = models.CharField(
-        max_length=20, 
-        choices=ROLE_CHOICES, 
-        default='technician',
-        verbose_name=_("Rôle")
-    )
     # Langue de l'interface choisie par l'utilisateur (français par défaut).
     language = models.CharField(
         max_length=5,
@@ -68,26 +91,23 @@ class CustomUser(AbstractUser):
         """Vrai pour un intervenant terrain dont le compte est actif et non supprimé : il reçoit des interventions."""
         return self.is_field_worker and self.is_active and not self.is_deleted
 
-    def field_worker_after_role(self, previous_role):
+    @property
+    def role(self):
         """
-        Transition (décision Q2, retirée en phase 11 avec `role`) : devenir technicien rend intervenant terrain,
-        quitter le rôle technicien retire ce statut ; sinon il ne change pas. `previous_role` : None à la création.
+        Rôle fourni à l'application mobile (jeton JWT, /auth/me/), calculé à partir des groupes (décision F2) :
+        Administrateur → 'admin', sinon Gestionnaire → 'manager', sinon 'technician'. Les droits temporaires
+        n'en changent pas (D14). N'autorise rien : les droits sont les permissions.
         """
-        if self.role == 'technician' and previous_role != 'technician':
-            return True
-        if previous_role == 'technician' and self.role != 'technician':
-            return False
-        return self.is_field_worker
+        from accounts.permissions import GROUP_ADMINISTRATOR, GROUP_MANAGER
+        names = {group.name for group in self.groups.all()} if self.pk else set()
+        if GROUP_ADMINISTRATOR in names:
+            return 'admin'
+        if GROUP_MANAGER in names:
+            return 'manager'
+        return 'technician'
 
-    def save(self, *args, **kwargs):
-        previous_role = None if self._state.adding else getattr(self, '_role_at_load', self.role)
-        field_worker = self.field_worker_after_role(previous_role)
-        if field_worker != self.is_field_worker:
-            self.is_field_worker = field_worker
-            update_fields = kwargs.get('update_fields')
-            if update_fields is not None:
-                kwargs['update_fields'] = set(update_fields) | {'is_field_worker'}
-        super().save(*args, **kwargs)
+    def get_role_display(self):
+        return ROLE_LABELS[self.role]
 
     def open_ticket_count(self):
         """Interventions planifiées ou en cours assignées à ce compte (via son profil technicien)."""
@@ -100,24 +120,18 @@ class CustomUser(AbstractUser):
 
     def clean(self):
         """
-        Un intervenant terrain qui a encore des interventions planifiées ou en cours garde ce statut (par son
-        rôle pendant la transition) et son compte actif : il faut d'abord les réassigner (sinon elles
-        resteraient bloquées).
+        Un intervenant terrain qui a encore des interventions planifiées ou en cours garde ce statut et son compte
+        actif : il faut d'abord les réassigner (sinon elles resteraient bloquées).
         """
         super().clean()
         if not self.pk:
             return
-        previous = CustomUser.objects.filter(pk=self.pk).values('role', 'is_field_worker').first()
+        previous = CustomUser.objects.filter(pk=self.pk).values('is_field_worker').first()
         if not previous or not previous['is_field_worker']:
             return
-        role_changed = self.role != previous['role']
-        field_worker = self.field_worker_after_role(previous['role']) if role_changed else self.is_field_worker
-        if field_worker and self.is_active:
+        if self.is_field_worker and self.is_active:
             return
-        if not field_worker:
-            key = 'role' if role_changed else 'is_field_worker'
-        else:
-            key = 'is_active'
+        key = 'is_active' if self.is_field_worker else 'is_field_worker'
         blockers = technician_blockers(self, 'deactivate')
         if blockers:
             raise ValidationError({key: blockers})
@@ -128,12 +142,6 @@ class CustomUser(AbstractUser):
             raise ValidationError({key: ngettext(
                 "Cet intervenant a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de lui retirer le statut d'intervenant terrain.",
                 "Cet intervenant a encore %(count)s interventions planifiées ou en cours : réassignez-les avant de lui retirer le statut d'intervenant terrain.",
-                count,
-            ) % {'count': count}})
-        if key == 'role':
-            raise ValidationError({'role': ngettext(
-                "Ce technicien a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de changer son rôle.",
-                "Ce technicien a encore %(count)s interventions planifiées ou en cours : réassignez-les avant de changer son rôle.",
                 count,
             ) % {'count': count}})
         raise ValidationError({'is_active': ngettext(
@@ -155,21 +163,6 @@ class CustomUser(AbstractUser):
 
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"
-
-    @property
-    def is_admin(self):
-        """Vrai si l'utilisateur est administrateur."""
-        return self.role == 'admin'
-
-    @property
-    def is_manager(self):
-        """Vrai si l'utilisateur est gestionnaire."""
-        return self.role == 'manager'
-
-    @property
-    def is_technician(self):
-        """Vrai si l'utilisateur est technicien."""
-        return self.role == 'technician'
 
     @property
     def initials(self):

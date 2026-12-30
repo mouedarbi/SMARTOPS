@@ -3,8 +3,9 @@ Fichier : tests_field_worker.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Description : Statut « Intervenant terrain » (is_field_worker, décisions D4bis et Q2, phase 4) : indépendant des droits,
-              il pilote le profil Technicien ; pendant la transition il suit le rôle (devenir technicien → vrai, quitter
-              ce rôle → faux) ; il est protégé tant que des interventions sont ouvertes ; la migration l'initialise.
+              il pilote le profil Technicien ; un compte créé avec le rôle technicien le reçoit (create_user) ; il ne
+              dépend que de sa case depuis la phase 11 ; il est protégé tant que des interventions sont ouvertes ; la
+              migration l'initialise.
 """
 
 from datetime import date, timedelta
@@ -15,6 +16,9 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 
+from django.contrib.auth.models import Group
+
+from accounts import permissions as perms
 from accounts.models import CustomUser
 from inventory.models import Building, Client, Equipment, EquipmentType
 from maintenance.models import MaintenanceTicket, Technician
@@ -43,33 +47,13 @@ class FieldWorkerSyncTestCase(TestCase):
                 self.assertFalse(reload(user).is_field_worker)
                 self.assertFalse(Technician.objects.filter(user=user).exists())
 
-    def test_leaving_the_technician_role_removes_the_status(self):
-        user = CustomUser.objects.create_user(username='fw_leave', password='pass', role='technician')
-        user = reload(user)
-        user.role = 'manager'
-        user.save()
-        self.assertFalse(reload(user).is_field_worker)
-        self.assertFalse(Technician.objects.get(user=user).is_active)
-
-    def test_becoming_technician_sets_the_status(self):
-        user = reload(CustomUser.objects.create_user(username='fw_become', password='pass', role='manager'))
-        user.role = 'technician'
-        user.save()
-        self.assertTrue(reload(user).is_field_worker)
-        self.assertTrue(Technician.objects.get(user=user).is_active)
-
-    def test_saving_only_the_role_also_saves_the_status(self):
-        user = reload(CustomUser.objects.create_user(username='fw_fields', password='pass', role='technician'))
-        user.role = 'manager'
-        user.save(update_fields=['role'])
-        self.assertFalse(reload(user).is_field_worker)
-
-    def test_status_is_independent_of_the_other_roles(self):
+    def test_status_is_independent_of_the_groups(self):
         """Un gestionnaire peut être intervenant terrain : profil Technicien, gardé s'il devient administrateur."""
         user = CustomUser.objects.create_user(username='fw_mgr', password='pass', role='manager', is_field_worker=True)
         self.assertTrue(Technician.objects.get(user=user).is_active)
         user = reload(user)
-        user.role = 'admin'
+        user.groups.add(Group.objects.get(name=perms.GROUP_ADMINISTRATOR))
+        user.groups.remove(Group.objects.get(name=perms.GROUP_MANAGER))
         user.save()
         self.assertTrue(reload(user).is_field_worker)
         user = reload(user)
@@ -111,19 +95,16 @@ class FieldWorkerProtectionTestCase(TestCase):
             user.clean()
         self.assertEqual(list(caught.exception.message_dict), [field])
 
-    def test_role_change_is_refused_on_the_role(self):
-        self.assertRefusedOn('role', role='manager')
-
     def test_removing_the_status_is_refused_on_the_status(self):
         self.assertRefusedOn('is_field_worker', is_field_worker=False)
 
     def test_deactivation_is_refused_on_is_active(self):
         self.assertRefusedOn('is_active', is_active=False)
 
-    def test_a_field_worker_of_another_role_is_protected_too(self):
+    def test_a_field_worker_of_another_group_is_protected_too(self):
         user = reload(self.user)
-        CustomUser.objects.filter(pk=user.pk).update(role='manager')
-        self.assertRefusedOn('is_field_worker', role='manager', is_field_worker=False)
+        user.groups.set([Group.objects.get(name=perms.GROUP_MANAGER)])
+        self.assertRefusedOn('is_field_worker', is_field_worker=False)
 
     def test_without_open_intervention_the_change_is_accepted(self):
         MaintenanceTicket.objects.all().delete()

@@ -277,7 +277,7 @@
                     <div id="user-menu" hidden class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50">
                         <div class="px-4 py-3 border-b border-slate-100">
                             <p class="text-sm font-bold text-slate-800 truncate">{{ user.get_full_name|default:user.username }}</p>
-                            <p class="text-xs text-slate-400 truncate">@{{ user.username }} · {{ user.get_role_display }}</p>
+                            <p class="text-xs text-slate-400 truncate">@{{ user.username }}{% for g in user.groups.all %} · {{ g.name }}{% endfor %}</p>
                         </div>
                         <a href="{% url 'my_profile' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 hover:text-blue-600 transition">
                             <i class="las la-user-circle text-xl"></i> {% trans "Mon profil" %}

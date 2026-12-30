@@ -3,7 +3,7 @@ Fichier : rights.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.1
+Version : 1.2
 Description : Service de gestion des droits (groupes, permissions, drapeaux d'un utilisateur ; permissions d'un
               groupe), avec les règles anti-escalade. Les écrans et l'admin Django passent par
               check_user_change() / check_group_change() ; chaque refus lève RightsError (un PermissionDenied).
@@ -17,9 +17,10 @@ Description : Service de gestion des droits (groupes, permissions, drapeaux d'un
               Les changements sont historisés par accounts.audit, avec l'auteur passé au service.
               Droits temporaires (D14) : grant_temporary / revoke_temporary, mêmes règles, plus : jamais la
               gestion des droits elle-même (permission ou groupe qui la contient), même pour un superutilisateur.
-              Écrans (phase 10) : check_account_save / apply_account_rights pour un compte (rôle, statuts,
-              groupes, permissions individuelles), check_group_save / apply_group_permissions et delete_group
-              pour un rôle. Les rôles par défaut (E2) ne sont ni renommés ni supprimés jusqu'à la phase 11.
+              Écrans (phase 10) : check_account_save / apply_account_rights pour un compte (statuts, groupes,
+              permissions individuelles), check_group_save / apply_group_permissions et delete_group pour un
+              rôle. Les rôles par défaut ne sont ni renommés ni supprimés (E2) : le rôle de l'application mobile
+              est calculé à partir de leur nom (F2).
 """
 
 from django.contrib.auth.backends import ModelBackend
@@ -36,7 +37,7 @@ from accounts.permissions import MANAGE_GROUPS, MANAGE_USER_PERMISSIONS, ROLE_GR
 
 FLAGS = ('is_superuser', 'is_staff', 'is_active')
 SUPERUSER_ONLY_FLAGS = ('is_superuser', 'is_staff')
-# Rôles par défaut, retrouvés par leur nom par la synchronisation rôle → groupe (P1) : ni renommés ni supprimés.
+# Rôles par défaut, retrouvés par leur nom (rôle de l'application mobile, F2) : ni renommés ni supprimés.
 DEFAULT_GROUP_NAMES = frozenset(ROLE_GROUPS.values())
 
 
@@ -103,33 +104,24 @@ def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=N
             raise RightsError(_("Impossible : c'est le dernier superutilisateur actif."))
 
 
-def role_group(role):
-    """Groupe par défaut du rôle (synchronisation P1), ou None."""
-    from django.contrib.auth.models import Group
-    return Group.objects.filter(name=ROLE_GROUPS.get(role)).first()
-
-
-def check_account_save(actor, user, *, role, flags, groups=None, permissions=None):
+def check_account_save(actor, user, *, flags, groups=None, permissions=None):
     """
     Enregistrement d'un compte depuis les écrans. `flags` : valeurs saisies de is_active (et de is_superuser /
     is_staff si l'écran les propose) ; `groups`, `permissions` : groupes et permissions individuelles voulus, ou
-    None s'ils ne sont pas saisis (inchangés). Pendant la transition (P1), le rôle place l'utilisateur dans son
-    groupe : un rôle nouveau ou changé est une attribution de groupe, et ce groupe fait toujours partie des
-    groupes voulus. Rien n'est contrôlé si aucun droit ne change (modifier l'identité ne touche pas aux droits).
+    None s'ils ne sont pas saisis (inchangés). Rien n'est contrôlé si aucun droit ne change (modifier l'identité,
+    ou créer un compte sans droit, ne touche pas aux droits).
     """
     current = type(user)._default_manager.get(pk=user.pk) if user.pk else None
-    target = role_group(role)
-    role_changed = current is None or current.role != role
     if current is None:
         # Création : seuls comptent les statuts qui s'écartent de ceux d'un compte ordinaire.
         flags = {name: value for name, value in flags.items() if value != (name == 'is_active')}
         changed_flags = bool(flags)
     else:
         changed_flags = any(getattr(current, name) != value for name, value in flags.items())
-    added_groups = {target} if role_changed and target is not None else set()
+    added_groups = set()
     removed = False
     if groups is not None:
-        wanted = set(groups) | ({target} if target is not None else set())
+        wanted = set(groups)
         held = set(current.groups.all()) if current is not None else set()
         added_groups |= wanted - held
         removed = bool(held - wanted)
@@ -139,18 +131,17 @@ def check_account_save(actor, user, *, role, flags, groups=None, permissions=Non
         held = set(current.user_permissions.all()) if current is not None else set()
         added_permissions = wanted - held
         removed = removed or bool(held - wanted)
-    if not (role_changed or changed_flags or added_groups or added_permissions or removed):
+    if not (changed_flags or added_groups or added_permissions or removed):
         return
     check_user_change(actor, current or user, add_groups=added_groups, add_permissions=added_permissions,
                       flags=flags)
 
 
 def apply_account_rights(actor, user, *, groups=None, permissions=None):
-    """Après l'enregistrement contrôlé par check_account_save : groupes (avec celui du rôle) et permissions."""
+    """Après l'enregistrement contrôlé par check_account_save : groupes et permissions individuelles."""
     with acting_as(actor):
         if groups is not None:
-            target = role_group(user.role)
-            user.groups.set(set(groups) | ({target} if target is not None else set()))
+            user.groups.set(groups)
         if permissions is not None:
             user.user_permissions.set(permissions)
 

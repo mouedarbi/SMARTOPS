@@ -1598,8 +1598,9 @@ class TicketDeletionTestCase(TestCase):
 )
 class TechnicianRoleChangeTestCase(TestCase):
     """
-    Changement de rôle d'un technicien : refusé tant qu'il a des interventions planifiées ou
-    en cours ; sinon son profil est désactivé (pas supprimé) et l'historique garde son nom.
+    Un technicien cesse d'être intervenant terrain (case décochée, phase 11 : plus de rôle) : refusé tant qu'il a
+    des interventions planifiées ou en cours ; sinon son profil est désactivé (pas supprimé) et l'historique garde
+    son nom.
     """
 
     def setUp(self):
@@ -1626,39 +1627,41 @@ class TechnicianRoleChangeTestCase(TestCase):
         MaintenanceTicket.objects.filter(pk=ticket.pk).update(status=status_code)
         return ticket
 
-    def change_role(self, role):
-        return self.http.post(reverse('user_edit', args=[self.tech_user.pk]), {
-            'username': 'tech_role', 'first_name': 'Tom', 'last_name': 'Role', 'email': 'tom@r.be',
-            'role': role, 'language': 'fr', 'is_active': 'on',
-        })
+    def set_field_worker(self, field_worker):
+        data = {'username': 'tech_role', 'first_name': 'Tom', 'last_name': 'Role', 'email': 'tom@r.be',
+                'language': 'fr', 'is_active': 'on',
+                'groups': [str(pk) for pk in self.tech_user.groups.values_list('pk', flat=True)]}
+        if field_worker:
+            data['is_field_worker'] = 'on'
+        return self.http.post(reverse('user_edit', args=[self.tech_user.pk]), data)
 
-    def test_role_change_refused_with_open_ticket(self):
+    def test_status_removal_refused_with_open_ticket(self):
         for status_code in ('planned', 'in_progress'):
             with self.subTest(status=status_code):
                 ticket = self.make_ticket(status_code)
-                response = self.change_role('manager')
+                response = self.set_field_worker(False)
                 self.assertEqual(response.status_code, 200)
-                self.assertContains(response, "réassignez-la avant de changer son rôle")
+                self.assertContains(response, "réassignez-la avant de lui retirer le statut d&#x27;intervenant terrain")
                 self.tech_user.refresh_from_db()
-                self.assertEqual(self.tech_user.role, 'technician')
+                self.assertTrue(self.tech_user.is_field_worker)
                 ticket.refresh_from_db()
                 self.assertEqual(ticket.technician, self.tech)
                 MaintenanceTicket.objects.filter(pk=ticket.pk).delete()
 
-    def test_role_change_keeps_history_and_deactivates_profile(self):
+    def test_status_removal_keeps_history_and_deactivates_profile(self):
         closed = [self.make_ticket(status_code) for status_code in ('done', 'to_reschedule', 'canceled')]
-        response = self.change_role('manager')
+        response = self.set_field_worker(False)
         self.assertEqual(response.status_code, 302)
         self.tech_user.refresh_from_db()
-        self.assertEqual(self.tech_user.role, 'manager')
+        self.assertFalse(self.tech_user.is_field_worker)
         self.tech.refresh_from_db()
         self.assertFalse(self.tech.is_active)
         for ticket in closed:
             ticket.refresh_from_db()
             self.assertEqual(ticket.technician, self.tech)
 
-        # Redevenu technicien : même profil, réactivé.
-        self.change_role('technician')
+        # Redevenu intervenant terrain : même profil, réactivé.
+        self.set_field_worker(True)
         self.tech.refresh_from_db()
         self.assertTrue(self.tech.is_active)
         self.assertEqual(Technician.objects.filter(user=self.tech_user).count(), 1)
@@ -1667,7 +1670,7 @@ class TechnicianRoleChangeTestCase(TestCase):
         """Un technicien désactivé à la main n'est pas réactivé par une simple modification de son compte."""
         self.tech.is_active = False
         self.tech.save()
-        self.change_role('technician')
+        self.set_field_worker(True)
         self.tech.refresh_from_db()
         self.assertFalse(self.tech.is_active)
 

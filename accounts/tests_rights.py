@@ -213,12 +213,14 @@ class AdminRulesTestCase(RightsFixtureMixin, TestCase):
                                           user_permissions=[str(permission(perms.TICKET_DELETE).pk)]))
         self.assertFalse(fresh(self.target).has_perm(perms.TICKET_DELETE))
 
-    def test_role_change_counts_as_a_group_change(self):
-        """Pendant la transition, changer le rôle change le groupe (P1) : mêmes règles."""
+    def test_default_role_group_follows_the_same_rules(self):
+        """Donner le groupe Administrateur (rôle mobile « admin ») est une attribution de groupe comme une autre."""
         staff = CustomUser.objects.create_user(username='r_staff2', password='x', role='technician', is_staff=True)
         staff.user_permissions.add(permission(perms.USER_VIEW), permission(perms.USER_CHANGE),
                                    permission(perms.MANAGE_USER_PERMISSIONS))
-        self.assertRefused(self.post_user(staff, self.target, role='admin'))
+        administrators = Group.objects.get(name=perms.GROUP_ADMINISTRATOR)
+        current = [str(pk) for pk in self.target.groups.values_list('pk', flat=True)]
+        self.assertRefused(self.post_user(staff, self.target, groups=current + [str(administrators.pk)]))
         self.assertEqual(fresh(self.target).role, 'technician')
 
     def test_last_active_superuser_cannot_be_removed(self):

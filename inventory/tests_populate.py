@@ -12,6 +12,7 @@ from django.contrib.auth import get_user_model
 from inventory.models import Client, Building, EquipmentType, Equipment
 from maintenance.models import Technician
 from inventory.populate_data import run_population
+from accounts.permissions import GROUP_ADMINISTRATOR, GROUP_MANAGER, GROUP_TECHNICIAN
 
 User = get_user_model()
 
@@ -26,16 +27,17 @@ class PopulateDataTests(TestCase):
 
         # 1. Utilisateurs
         # Administrateur : 1 attendu (la base de test est vide au départ)
-        admin_count = User.objects.filter(role='admin').count()
+        admin_count = User.objects.filter(groups__name=GROUP_ADMINISTRATOR).count()
         self.assertEqual(admin_count, 1)
 
         # Gestionnaires : 2 attendus
-        manager_count = User.objects.filter(role='manager').count()
+        manager_count = User.objects.filter(groups__name=GROUP_MANAGER).count()
         self.assertEqual(manager_count, 2)
 
-        # Techniciens : 20 attendus
-        technician_user_count = User.objects.filter(role='technician').count()
+        # Techniciens : 20 attendus, intervenants terrain
+        technician_user_count = User.objects.filter(groups__name=GROUP_TECHNICIAN).count()
         self.assertEqual(technician_user_count, 20)
+        self.assertEqual(User.objects.filter(is_field_worker=True).count(), 20)
 
         # Profils : le profil technicien est créé automatiquement par le signal post_save
         technician_profile_count = Technician.objects.count()

@@ -101,7 +101,8 @@ BUSINESS_PERMISSIONS = (
 GROUP_ADMINISTRATOR = 'Administrateur'
 GROUP_MANAGER = 'Gestionnaire'
 GROUP_TECHNICIAN = 'Technicien'
-# Rôle historique (champ `role`) → groupe par défaut. Synchronisé pendant la transition (P1), jusqu'à la phase 11.
+# Rôle de l'application mobile ↔ groupe par défaut : création des comptes (create_user(role=...)) et calcul de
+# CustomUser.role (décision F2). Les rôles par défaut gardent donc leur nom (E2).
 ROLE_GROUPS = {'admin': GROUP_ADMINISTRATOR, 'manager': GROUP_MANAGER, 'technician': GROUP_TECHNICIAN}
 
 # Matrice validée (INVENTAIRE.md § 8.2, décisions D2, D4, D12 revue en phase 4) : elle reproduit le comportement
