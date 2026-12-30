@@ -3,15 +3,15 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : technician
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Vues de l'application web mobile des techniciens : connexion, tableau de bord,
-              démarrage et clôture des interventions, photos, historique et profil.
+              démarrage et clôture des interventions, photos, historique et profil. Ouverte à qui a
+              maintenance.access_technician_portal et le statut d'intervenant terrain (has_technician_portal).
 """
 
 from plugins_system.hooks import ticket_action_blockers
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from django.conf import settings
 from django.utils.translation import gettext as _
@@ -34,26 +34,23 @@ from maintenance.team import (
     member_minutes, member_state, pause_work, present_members, start_work,
 )
 from maintenance.templatetags.ticket_links import referenced_ticket_ids
-
-def is_technician(user):
-    """Vrai si l'utilisateur connecté est technicien."""
-    return user.is_authenticated and user.role == 'technician'
+from accounts.permissions import has_technician_portal, require_technician_portal
 
 def technician_root(request):
     """
-    Point d'entrée /technician/ : redirige vers le dashboard si connecté en technicien,
+    Point d'entrée /technician/ : redirige vers le dashboard si l'utilisateur connecté a l'interface terrain,
     ou vers la page de login technicien sinon.
     """
-    if request.user.is_authenticated and getattr(request.user, 'role', None) == 'technician':
+    if request.user.is_authenticated and has_technician_portal(request.user):
         return redirect('technician_dashboard')
     return redirect('technician_login')
 
 def technician_login(request):
     """
-    Vue de connexion dédiée aux techniciens.
+    Vue de connexion dédiée aux techniciens : n'ouvre la session qu'à qui a l'interface terrain.
     """
     if request.user.is_authenticated:
-        if request.user.is_technician:
+        if has_technician_portal(request.user):
             return redirect('technician_dashboard')
         return redirect('dashboard') 
 
@@ -63,7 +60,7 @@ def technician_login(request):
         user = authenticate(request, username=username, password=password)
         
         if user is not None:
-            if user.role == 'technician':
+            if has_technician_portal(user):
                 login(request, user)
                 next_url = request.GET.get('next') or request.POST.get('next')
                 if next_url and next_url.startswith('/technician/'):
@@ -78,8 +75,7 @@ def technician_login(request):
         'page_title': _('Connexion Technicien')
     })
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 def technician_dashboard(request):
     """
     Dashboard principal du technicien (Liste des interventions).
@@ -124,8 +120,7 @@ def technician_dashboard(request):
     }
     return render(request, 'technician/dashboard.html', context)
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 def technician_history(request):
     """
     Historique des interventions du technicien (terminées, à replanifier ou annulées).
@@ -150,8 +145,7 @@ def technician_history(request):
         'now': timezone.now(),
     })
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 def technician_profile(request):
     """
     Profil du technicien : identité, spécialités et récapitulatif de son activité.
@@ -182,8 +176,7 @@ def technician_profile(request):
         'now': timezone.now(),
     })
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 def technician_ticket_detail(request, pk):
     """
     Vue détaillée d'une intervention pour le technicien. Il peut aussi consulter, en lecture
@@ -254,8 +247,7 @@ def technician_ticket_detail(request, pk):
     }
     return render(request, 'technician/ticket_detail.html', context)
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 @require_POST
 def start_intervention(request, pk):
     """
@@ -307,8 +299,7 @@ def start_intervention(request, pk):
 
     return redirect('technician_ticket_detail', pk=pk)
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 def stop_intervention(request, pk):
     """
     Clôture de l'intervention (Phase 5) : saisie du rapport terrain,
@@ -371,8 +362,7 @@ def stop_intervention(request, pk):
         'final_status': 'done',
     })
 
-@login_required(login_url='technician_login')
-@user_passes_test(is_technician, login_url='technician_login')
+@require_technician_portal
 @require_POST
 def pause_intervention(request, pk):
     """Intervention d'équipe : met la session du technicien en pause (il reste présent)."""

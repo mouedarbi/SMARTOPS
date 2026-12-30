@@ -192,10 +192,14 @@ class SystemViewsAccessTestCase(ConfiguredMixin, TestCase):
 
 @override_settings(SECURE_SSL_REDIRECT=False, PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
 class TechnicianPortalRoutingTestCase(ConfiguredMixin, TestCase):
-    """D1 : qui a l'interface technicien sans le tableau de bord est renvoyé vers son interface, pas refusé."""
+    """D1 : qui a l'interface terrain (permission et statut d'intervenant terrain, phase 7) sans le tableau de bord
+    est renvoyé vers son interface, pas refusé. Sans le statut : technician.tests_permissions."""
 
     def test_portal_without_dashboard_goes_to_the_portal(self):
-        self.client.force_login(bare_user('s_portal', perms.TECHNICIAN_PORTAL_ACCESS))
+        user = bare_user('s_portal', perms.TECHNICIAN_PORTAL_ACCESS)
+        user.is_field_worker = True
+        user.save()
+        self.client.force_login(user)
         # La racine mène au tableau de bord, qui renvoie vers l'interface technicien (non suivie : phase 7).
         self.assertRedirects(self.client.get('/'), reverse('dashboard'), fetch_redirect_response=False)
         self.assertRedirects(self.client.get(reverse('dashboard')), reverse('technician_dashboard'),

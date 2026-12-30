@@ -3,7 +3,7 @@ Fichier : permissions.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.1
+Version : 1.2
 Description : Permissions Django du Core, sous la forme « app_label.codename ». C'est le seul endroit
               où une permission est écrite en toutes lettres : vues, API et gabarits passent par ces
               constantes. Les permissions métier (hors ajout, modification, suppression, consultation)
@@ -222,9 +222,35 @@ def login_only(view=None, login_url=None):
     return decorator(view) if view is not None else decorator
 
 
+def has_technician_portal(user):
+    """
+    Interface terrain : maintenance.access_technician_portal ET statut d'intervenant terrain, compte actif et non
+    supprimé. L'Administrateur, qui possède la permission sans être intervenant terrain, n'y entre pas.
+    """
+    return bool(getattr(user, 'is_field_worker', False)) and has_permissions(user, (TECHNICIAN_PORTAL_ACCESS,))
+
+
 def uses_technician_portal(user):
-    """Aiguillage (D1) : l'utilisateur a l'interface technicien mais pas le tableau de bord de gestion."""
-    return has_permissions(user, (TECHNICIAN_PORTAL_ACCESS,)) and not has_permissions(user, (DASHBOARD_VIEW,))
+    """Aiguillage (D1) : l'utilisateur a l'interface terrain mais pas le tableau de bord de gestion."""
+    return has_technician_portal(user) and not has_permissions(user, (DASHBOARD_VIEW,))
+
+
+def require_technician_portal(view):
+    """
+    Protège une vue de l'interface terrain (`has_technician_portal`). Visiteur non connecté : renvoyé vers la
+    connexion terrain. Connecté sans la permission ou sans le statut d'intervenant terrain, inactif ou supprimé :
+    403. Marquée `required_permissions` et `requires_field_worker`, lus par le méta-test.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return _login_redirect(request, 'technician_login')
+        if not has_technician_portal(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+    wrapper.required_permissions = (TECHNICIAN_PORTAL_ACCESS,)
+    wrapper.requires_field_worker = True
+    return wrapper
 
 
 def technician_portal_redirect(view):
