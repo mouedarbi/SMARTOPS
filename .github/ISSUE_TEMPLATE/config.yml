@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Signaler une vulnérabilité (en privé)
+    url: https://github.com/mouedarbi/SMARTOPS/security/advisories/new
+    about: Ne publiez pas de faille dans une issue ; utilisez le signalement privé.
+  - name: Questions et échanges
+    url: https://github.com/mouedarbi/SMARTOPS/discussions
+    about: Pour une question d'utilisation ou d'installation.
