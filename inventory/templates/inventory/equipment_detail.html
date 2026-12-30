@@ -45,7 +45,7 @@
                 <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Fiche du lieu" %}
             </a>
             {% endif %}
-{% if equipment.building.is_active and perms.inventory.add_equipment %}            <a href="{% url 'equipment_create' %}?building={{ equipment.building.pk }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
+{% if equipment.building.is_active and perms.inventory.add_equipment and perms.inventory.view_building and perms.inventory.view_equipmenttype %}            <a href="{% url 'equipment_create' %}?building={{ equipment.building.pk }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
                 <i class="las la-plus text-lg mr-2"></i>{% trans "Ajouter Appareil" %}
             </a>{% endif %}
             {% if perms.inventory.change_equipment %}

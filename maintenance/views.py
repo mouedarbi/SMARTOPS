@@ -3,8 +3,8 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : maintenance
 Auteur : Mohamed Ouedarbi
-Version : 1.0
-Description : Vues pour la gestion de la maintenance dans l'admin custom.
+Version : 1.1
+Description : Vues pour la gestion de la maintenance dans l'admin custom, sous permissions Django.
 """
 
 import datetime
@@ -12,7 +12,7 @@ import datetime
 from plugins_system.hooks import deletion_blockers, ticket_action_blockers
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.exceptions import PermissionDenied
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.utils import timezone
@@ -28,14 +28,27 @@ from .team import (
     member_state,
 )
 from .models import TeamMember
-from accounts.views import is_management_staff
+from accounts import permissions as perms
+from accounts.permissions import has_permissions, require_permission
 
 # Colonnes triables de la liste des interventions.
 TICKET_LIST_SORTS = ('id', 'created_at', 'planned_start')
 
+# Le formulaire d'intervention liste les clients, charge les lieux et les appareils (api_get_buildings,
+# api_get_equipments) et montre le planning des techniciens (api_events) : il exige aussi le droit de les lire.
+TICKET_FORM_VIEW_PERMISSIONS = (
+    perms.CLIENT_VIEW, perms.BUILDING_VIEW, perms.EQUIPMENT_VIEW, perms.TECHNICIAN_VIEW, perms.TICKET_VIEW,
+)
+# Actions POST de la fiche d'intervention : chacune sa permission, en plus de la lecture du ticket.
+TICKET_ACTION_PERMISSIONS = {
+    'add_photo': (perms.PHOTO_ADD,),
+    'delete_photo': (perms.PHOTO_DELETE,),
+    'declare_end': (perms.TICKET_CLOSE,),
+    'close_team': (perms.TICKET_CLOSE,),
+}
 
-@login_required
-@user_passes_test(is_management_staff)
+
+@require_permission(perms.TICKET_VIEW)
 def ticket_list(request):
     """
     Liste des interventions en trois onglets :
@@ -140,8 +153,7 @@ def ticket_list(request):
     }
     return render(request, 'maintenance/ticket_list.html', context)
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_VIEW)
 def ticket_detail(request, pk):
     """
     Vue en lecture seule d'un ticket avec onglets.
@@ -150,6 +162,8 @@ def ticket_detail(request, pk):
 
     if request.method == 'POST':
         action = request.POST.get('action')
+        if not has_permissions(request.user, TICKET_ACTION_PERMISSIONS.get(action, ())):
+            raise PermissionDenied
 
         if action == 'add_photo':
             form = InterventionPhotoForm(request.POST, request.FILES)
@@ -287,8 +301,7 @@ def _fmt_duration(minutes):
     return f"{sign}{mins} min"
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_CHANGE, *TICKET_FORM_VIEW_PERMISSIONS)
 def ticket_update(request, pk):
     """
     Modification du ticket. En attente : planification complète (technicien, créneau...).
@@ -305,8 +318,7 @@ def ticket_update(request, pk):
     return _ticket_edit(request, ticket, mode, _("Planification #%(id)s") % {'id': ticket.id}, _("Intervention #%(id)s reprogrammée.") % {'id': ticket.id})
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_VIEW, perms.TICKET_CHANGE)
 def ticket_cancel(request, pk):
     """
     Annulation par la gestion d'un ticket pas encore démarré (ex. le client rappelle : la panne est
@@ -341,8 +353,7 @@ def ticket_cancel(request, pk):
     })
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_ASSIGN, *TICKET_FORM_VIEW_PERMISSIONS)
 def ticket_reassign(request, pk):
     """
     Réassignation d'un ticket « Planifié » : choix d'un autre technicien (et du créneau),
@@ -357,8 +368,9 @@ def ticket_reassign(request, pk):
 
 def _ticket_edit(request, ticket, mode, page_title, success_message):
     """Formulaire de ticket limité aux champs de l'écran (mode), enregistré puis renvoyé à la fiche."""
+    can_assign = has_permissions(request.user, (perms.TICKET_ASSIGN,))
     if request.method == 'POST':
-        form = MaintenanceTicketForm(request.POST, instance=ticket, mode=mode)
+        form = MaintenanceTicketForm(request.POST, instance=ticket, mode=mode, can_assign=can_assign)
         if form.is_valid():
             form.save()
             messages.success(request, success_message)
@@ -366,7 +378,7 @@ def _ticket_edit(request, ticket, mode, page_title, success_message):
                 messages.warning(request, form.overlap_warning)
             return redirect('ticket_detail', pk=ticket.id)
     else:
-        form = MaintenanceTicketForm(instance=ticket, mode=mode)
+        form = MaintenanceTicketForm(instance=ticket, mode=mode, can_assign=can_assign)
 
     context = {
         'ticket': ticket,
@@ -377,34 +389,33 @@ def _ticket_edit(request, ticket, mode, page_title, success_message):
     }
     return render(request, 'maintenance/ticket_form.html', context)
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_ADD, *TICKET_FORM_VIEW_PERMISSIONS)
 def ticket_create(request):
     """
-    Création d'un nouveau ticket.
+    Création d'un nouveau ticket. Le technicien ou l'équipe se choisit avec le droit d'assigner.
     """
+    can_assign = has_permissions(request.user, (perms.TICKET_ASSIGN,))
     if request.method == 'POST':
-        form = MaintenanceTicketForm(request.POST)
+        form = MaintenanceTicketForm(request.POST, can_assign=can_assign)
         if form.is_valid():
             ticket = form.save()
             messages.success(request, _("Nouveau ticket #%(id)s créé avec succès.") % {'id': ticket.id})
             return redirect('ticket_list')
     else:
-        form = MaintenanceTicketForm()
+        form = MaintenanceTicketForm(can_assign=can_assign)
     
     context = {
         'form': form,
-        'technician_editable': True,
+        'technician_editable': not form.fields['technician'].disabled,
         'page_title': _("Nouveau ticket d'intervention")
     }
     return render(request, 'maintenance/ticket_form.html', context)
 
-@login_required
-@user_passes_test(lambda u: u.is_superuser)
+@require_permission(perms.TICKET_DELETE, perms.TICKET_VIEW)
 @require_POST
 def ticket_delete(request, pk):
     """
-    Suppression d'un ticket (réservé aux SuperAdmins), seulement s'il n'a pas démarré ou
+    Suppression d'un ticket (aucun groupe par défaut : superutilisateur seul), seulement s'il n'a pas démarré ou
     s'il est annulé : une intervention en cours ou clôturée reste dans l'historique.
     """
     ticket = get_object_or_404(MaintenanceTicket, pk=pk)
@@ -421,8 +432,7 @@ def ticket_delete(request, pk):
     messages.success(request, _("Intervention #%(id)s supprimée définitivement.") % {'id': ticket_id})
     return redirect('ticket_list')
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TECHNICIAN_VIEW)
 def technician_list(request):
     """
     Liste des techniciens.
@@ -441,16 +451,42 @@ from .forms import MaintenanceTicketForm, TechnicianForm
 TECHNICIAN_TABS = ('planning', 'interventions', 'statistiques', 'profil')
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(GET=(perms.TECHNICIAN_VIEW,), POST=(perms.TECHNICIAN_VIEW, perms.TECHNICIAN_CHANGE))
 def technician_detail(request, pk):
     """
     Fiche d'un technicien en onglets (?tab=) : planning (par défaut), interventions,
-    statistiques et profil (compétences, disponibilité).
+    statistiques et profil (compétences, disponibilité). Planning, interventions et statistiques
+    montrent des interventions : sans le droit de les voir, seul le profil s'affiche.
     """
     technician = get_object_or_404(Technician, pk=pk)
+    sees_tickets = has_permissions(request.user, (perms.TICKET_VIEW,))
+    tabs = TECHNICIAN_TABS if sees_tickets else ('profil',)
     tab = request.GET.get('tab')
-    tab = tab if tab in TECHNICIAN_TABS else 'planning'
+    tab = tab if tab in tabs else tabs[0]
+    if request.method == 'POST':
+        form = TechnicianForm(request.POST, instance=technician)
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Profil de %(name)s mis à jour.") % {'name': technician})
+            return redirect(f"{reverse('technician_detail', args=[technician.pk])}?tab=profil")
+        tab = 'profil'
+    else:
+        form = TechnicianForm(instance=technician)
+
+    context = {
+        'technician': technician,
+        'form': form,
+        'tab': tab,
+        'sees_tickets': sees_tickets,
+        'page_title': _("Profil Technicien : %(name)s") % {'name': technician},
+    }
+    if sees_tickets:
+        context.update(_technician_tickets_context(request, technician))
+    return render(request, 'maintenance/technician_detail.html', context)
+
+
+def _technician_tickets_context(request, technician):
+    """Onglets planning, interventions et statistiques de la fiche technicien."""
     tickets = MaintenanceTicket.objects.filter(assigned_to(technician))
     
     # Calcul des statistiques
@@ -465,16 +501,6 @@ def technician_detail(request, pk):
         total_duration = sum([(t.effective_end - t.effective_start).total_seconds() for t in completed_with_time], 0)
         avg_duration_minutes = (total_duration / completed_with_time.count()) / 60
 
-    if request.method == 'POST':
-        form = TechnicianForm(request.POST, instance=technician)
-        if form.is_valid():
-            form.save()
-            messages.success(request, _("Profil de %(name)s mis à jour.") % {'name': technician})
-            return redirect(f"{reverse('technician_detail', args=[technician.pk])}?tab=profil")
-        tab = 'profil'
-    else:
-        form = TechnicianForm(instance=technician)
-
     # Onglet Interventions : toutes celles du technicien, la date prévue la plus récente d'abord.
     interventions = Paginator(
         tickets.select_related('equipment', 'building', 'building__client', 'technician__user')
@@ -482,13 +508,9 @@ def technician_detail(request, pk):
         25,
     ).get_page(request.GET.get('page'))
 
-    context = {
-        'technician': technician,
-        'form': form,
-        'tab': tab,
+    return {
         'interventions': interventions,
         'events_url': f"{reverse('api_events')}?technician={technician.pk}",
-        'page_title': _("Profil Technicien : %(name)s") % {'name': technician},
         'stats': {
             'total': total_tickets,
             'done': done_tickets,
@@ -497,10 +519,8 @@ def technician_detail(request, pk):
             'pending': tickets.filter(status__in=['pending', 'planned', 'in_progress']).count()
         }
     }
-    return render(request, 'maintenance/technician_detail.html', context)
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_VIEW, perms.TECHNICIAN_VIEW)
 def maintenance_calendar(request):
     """
     Planning en deux onglets :
@@ -528,8 +548,7 @@ def maintenance_calendar(request):
 
 from django.http import JsonResponse
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.BUILDING_VIEW)
 def api_get_buildings(request):
     """Lieux d'un client au format JSON (formulaire de ticket)."""
     client_id = request.GET.get('client_id')
@@ -554,8 +573,7 @@ def api_get_buildings(request):
     buildings = Building.objects.filter(client_id=client_id, is_active=True).values('id', 'name')
     return JsonResponse(list(buildings), safe=False)
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.EQUIPMENT_VIEW)
 def api_get_equipments(request):
     """Équipements d'un lieu au format JSON, avec recherche par nom ou numéro de série."""
     building_id = request.GET.get('building_id')
@@ -571,7 +589,8 @@ def api_get_equipments(request):
         if equipment is None:
             return JsonResponse({}, status=404)
         # Dernière intervention clôturée sur l'appareil, avant maintenant : récurrence, ce qui s'est passé.
-        last = (MaintenanceTicket.objects
+        # Donnée d'une intervention : seulement pour qui a le droit de les voir.
+        last = None if not has_permissions(request.user, (perms.TICKET_VIEW,)) else (MaintenanceTicket.objects
                 .filter(equipment=equipment, status='done', effective_end__lte=timezone.now())
                 .order_by('-effective_end').first())
         last_ticket = None
@@ -669,8 +688,7 @@ def _resource_events(request, technician_ids, range_start, range_end):
     return events
 
 
-@login_required
-@user_passes_test(is_management_staff)
+@require_permission(perms.TICKET_VIEW)
 def api_events(request):
     """
     Retourne les tickets au format JSON pour FullCalendar.
@@ -679,7 +697,11 @@ def api_events(request):
       ces copies (le réel dès qu'il existe).
     ?start= / ?end= (envoyés par FullCalendar) : uniquement la période affichée.
     ?exclude=<pk> : sans ce ticket (le ticket en cours de dispatching).
+    Planning d'un ou de plusieurs techniciens (?technician=, ?technicians=) : droit de voir les techniciens.
     """
+    if ((request.GET.get('technicians') is not None or request.GET.get('technician'))
+            and not has_permissions(request.user, (perms.TECHNICIAN_VIEW,))):
+        raise PermissionDenied
     range_start = _parse_calendar_bound(request.GET.get('start'))
     range_end = _parse_calendar_bound(request.GET.get('end'))
     in_range = range_start and range_end

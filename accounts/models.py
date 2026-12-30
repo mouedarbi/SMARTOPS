@@ -3,7 +3,7 @@ Fichier : models.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.2
+Version : 1.3
 Description : Modèle utilisateur personnalisé avec gestion du soft-delete et contraintes d'intégrité.
 """
 
@@ -54,13 +54,40 @@ class CustomUser(AbstractUser):
         blank=True, 
         verbose_name=_("Date de suppression")
     )
+    # Indépendant des droits (décision D4bis) : pilote le profil Technicien (interventions assignables).
+    is_field_worker = models.BooleanField(
+        default=False,
+        verbose_name=_("Intervenant terrain"),
+        help_text=_("Peut recevoir des interventions (profil Technicien)."),
+    )
 
     objects = CustomUserManager()
 
     @property
     def is_working_technician(self):
-        """Vrai pour un technicien dont le compte est actif et non supprimé : il peut recevoir des interventions."""
-        return self.role == 'technician' and self.is_active and not self.is_deleted
+        """Vrai pour un intervenant terrain dont le compte est actif et non supprimé : il reçoit des interventions."""
+        return self.is_field_worker and self.is_active and not self.is_deleted
+
+    def field_worker_after_role(self, previous_role):
+        """
+        Transition (décision Q2, retirée en phase 11 avec `role`) : devenir technicien rend intervenant terrain,
+        quitter le rôle technicien retire ce statut ; sinon il ne change pas. `previous_role` : None à la création.
+        """
+        if self.role == 'technician' and previous_role != 'technician':
+            return True
+        if previous_role == 'technician' and self.role != 'technician':
+            return False
+        return self.is_field_worker
+
+    def save(self, *args, **kwargs):
+        previous_role = None if self._state.adding else getattr(self, '_role_at_load', self.role)
+        field_worker = self.field_worker_after_role(previous_role)
+        if field_worker != self.is_field_worker:
+            self.is_field_worker = field_worker
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'is_field_worker'}
+        super().save(*args, **kwargs)
 
     def open_ticket_count(self):
         """Interventions planifiées ou en cours assignées à ce compte (via son profil technicien)."""
@@ -73,24 +100,37 @@ class CustomUser(AbstractUser):
 
     def clean(self):
         """
-        Un technicien qui a encore des interventions planifiées ou en cours garde son rôle et
-        son compte actif : il faut d'abord les réassigner (sinon elles resteraient bloquées).
+        Un intervenant terrain qui a encore des interventions planifiées ou en cours garde ce statut (par son
+        rôle pendant la transition) et son compte actif : il faut d'abord les réassigner (sinon elles
+        resteraient bloquées).
         """
         super().clean()
         if not self.pk:
             return
-        previous = CustomUser.objects.filter(pk=self.pk).values_list('role', flat=True).first()
-        if previous != 'technician':
+        previous = CustomUser.objects.filter(pk=self.pk).values('role', 'is_field_worker').first()
+        if not previous or not previous['is_field_worker']:
             return
-        if self.role == 'technician' and self.is_active:
+        role_changed = self.role != previous['role']
+        field_worker = self.field_worker_after_role(previous['role']) if role_changed else self.is_field_worker
+        if field_worker and self.is_active:
             return
+        if not field_worker:
+            key = 'role' if role_changed else 'is_field_worker'
+        else:
+            key = 'is_active'
         blockers = technician_blockers(self, 'deactivate')
         if blockers:
-            raise ValidationError({'role' if self.role != 'technician' else 'is_active': blockers})
+            raise ValidationError({key: blockers})
         count = self.open_ticket_count()
         if not count:
             return
-        if self.role != 'technician':
+        if key == 'is_field_worker':
+            raise ValidationError({key: ngettext(
+                "Cet intervenant a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de lui retirer le statut d'intervenant terrain.",
+                "Cet intervenant a encore %(count)s interventions planifiées ou en cours : réassignez-les avant de lui retirer le statut d'intervenant terrain.",
+                count,
+            ) % {'count': count}})
+        if key == 'role':
             raise ValidationError({'role': ngettext(
                 "Ce technicien a encore %(count)s intervention planifiée ou en cours : réassignez-la avant de changer son rôle.",
                 "Ce technicien a encore %(count)s interventions planifiées ou en cours : réassignez-les avant de changer son rôle.",

@@ -29,7 +29,7 @@ urlpatterns = [
 
     # Paramètres : types d'intervention
     path('types-intervention/', ticket_type_views.ticket_type_list, name='ticket_type_list'),
-    path('types-intervention/ajouter/', ticket_type_views.ticket_type_edit, name='ticket_type_create'),
+    path('types-intervention/ajouter/', ticket_type_views.ticket_type_create, name='ticket_type_create'),
     path('types-intervention/<int:pk>/', ticket_type_views.ticket_type_edit, name='ticket_type_edit'),
     path('types-intervention/<int:pk>/supprimer/', ticket_type_views.ticket_type_delete, name='ticket_type_delete'),
     path('api/events/', views.api_events, name='api_events'),

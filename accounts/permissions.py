@@ -101,7 +101,9 @@ GROUP_TECHNICIAN = 'Technicien'
 # Rôle historique (champ `role`) → groupe par défaut. Synchronisé pendant la transition (P1), jusqu'à la phase 11.
 ROLE_GROUPS = {'admin': GROUP_ADMINISTRATOR, 'manager': GROUP_MANAGER, 'technician': GROUP_TECHNICIAN}
 
-# Matrice validée (INVENTAIRE.md § 8.2, décisions D2, D4, D12) : elle reproduit le comportement des rôles.
+# Matrice validée (INVENTAIRE.md § 8.2, décisions D2, D4, D12 revue en phase 4) : elle reproduit le comportement
+# des rôles. Le Technicien n'a pas view_tickettype : elle lui ouvrirait la page de gestion des types
+# d'intervention ; la liste des types de l'API mobile reste ouverte à tout utilisateur connecté (migration 0011).
 # `delete_maintenanceticket` n'est dans aucun groupe : superutilisateur seul (D4).
 _MANAGER_PERMISSIONS = (
     DASHBOARD_VIEW, SYSTEM_CONFIG_VIEW, SYSTEM_CONFIG_CHANGE,
@@ -125,7 +127,7 @@ _ADMINISTRATOR_ONLY_PERMISSIONS = (
 DEFAULT_GROUP_PERMISSIONS = {
     GROUP_ADMINISTRATOR: frozenset(_MANAGER_PERMISSIONS + _ADMINISTRATOR_ONLY_PERMISSIONS),
     GROUP_MANAGER: frozenset(_MANAGER_PERMISSIONS),
-    GROUP_TECHNICIAN: frozenset((TECHNICIAN_PORTAL_ACCESS, TICKET_TYPE_VIEW)),
+    GROUP_TECHNICIAN: frozenset((TECHNICIAN_PORTAL_ACCESS,)),
 }
 
 def all_permissions():

@@ -20,10 +20,12 @@
         <a href="{% url 'ticket_list' %}?tab=toutes" class="px-5 py-3 -mb-px border-b-2 font-bold text-sm transition flex items-center gap-2 {% if tab == 'toutes' %}border-slate-800 text-slate-800{% else %}border-transparent text-slate-400 hover:text-slate-700{% endif %}">
             <i class="las la-list"></i> {% trans "Toutes les interventions" %}
         </a>
+        {% if perms.maintenance.add_maintenanceticket and perms.inventory.view_client and perms.inventory.view_building and perms.inventory.view_equipment and perms.maintenance.view_technician and perms.maintenance.view_maintenanceticket %}
         <a href="{% url 'ticket_create' %}" class="ml-auto mb-2 px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
             <i class="las la-plus-circle text-xl"></i>
             {% trans "Nouveau Ticket" %}
         </a>
+        {% endif %}
     </div>
 
     <!-- Filtres de l'onglet courant -->
@@ -31,6 +33,7 @@
         <form method="get" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 items-end">
             <input type="hidden" name="tab" value="{{ tab }}">
             {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="order" value="{{ order }}">{% endif %}
+            {% if perms.maintenance.view_technician %}
             <div>
                 <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Technicien" %}</label>
                 <select name="technician" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 text-sm shadow-sm">
@@ -41,6 +44,7 @@
                     {% endfor %}
                 </select>
             </div>
+            {% endif %}
             <div>
                 <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Date" %}</label>
                 <input type="date" name="date" value="{{ filters.date }}" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 text-sm shadow-sm">
@@ -54,6 +58,7 @@
                     {% endfor %}
                 </select>
             </div>
+            {% if perms.inventory.view_building %}
             <div>
                 <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Lieu" %}</label>
                 <select name="building" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 text-sm shadow-sm">
@@ -63,6 +68,8 @@
                     {% endfor %}
                 </select>
             </div>
+            {% endif %}
+            {% if perms.inventory.view_client %}
             <div>
                 <label class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Client" %}</label>
                 <select name="client" onchange="this.form.submit()" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 text-sm shadow-sm">
@@ -72,6 +79,7 @@
                     {% endfor %}
                 </select>
             </div>
+            {% endif %}
             <div class="flex gap-2">
                 <button type="submit" class="flex-grow px-4 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
                     <i class="las la-filter"></i> {% trans "Filtrer" %}

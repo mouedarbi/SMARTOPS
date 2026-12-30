@@ -36,13 +36,17 @@ class CalendarEventsAccessTestCase(TestCase):
         url = reverse('api_events')
         return (url, f'{url}?technician={self.tech.pk}', f'{url}?technicians={self.tech.pk}')
 
-    def assert_refused(self, http):
-        """Redirigé vers la connexion (comme les autres vues de gestion), sans aucune donnée du planning."""
+    def assert_refused(self, http, status=302):
+        """
+        Refusé sans aucune donnée du planning : un anonyme est redirigé vers la connexion ; un connecté sans le
+        droit reçoit 403 (décision D1).
+        """
         for url in self.variants():
             with self.subTest(url=url):
                 response = http.get(url)
-                self.assertEqual(response.status_code, 302)
-                self.assertTrue(response.url.startswith(reverse('login')), response.url)
+                self.assertEqual(response.status_code, status)
+                if status == 302:
+                    self.assertTrue(response.url.startswith(reverse('login')), response.url)
                 self.assertNotIn(b'Client Calendrier Acces', response.content)
 
     def test_anonymous_is_refused(self):
@@ -51,7 +55,7 @@ class CalendarEventsAccessTestCase(TestCase):
     def test_technician_is_refused(self):
         http = HttpClient()
         http.force_login(self.tech_user)
-        self.assert_refused(http)
+        self.assert_refused(http, status=403)
 
     def test_manager_reads_every_variant(self):
         http = HttpClient()

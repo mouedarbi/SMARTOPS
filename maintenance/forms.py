@@ -123,10 +123,15 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
         'reassign': {'technician', 'team', 'planned_date', 'start_time_slot', 'duration_seconds'},
     }
 
-    def __init__(self, *args, mode=None, ticket_types=None, **kwargs):
+    # Champs qui assignent l'intervention : modifiables seulement avec maintenance.assign_ticket.
+    ASSIGNMENT_FIELDS = ('kind', 'technician', 'team')
+
+    def __init__(self, *args, mode=None, ticket_types=None, can_assign=True, **kwargs):
         """
         `ticket_types` : codes des types permis (ex. : ['works'] pour les travaux d'un chantier, écran d'un
         module). Sans lui : les types actifs proposés dans l'écran Intervention, plus celui du ticket.
+        `can_assign` : faux pour qui n'a pas le droit d'assigner ; le technicien, l'équipe et le genre
+        d'intervention restent alors ceux du ticket (aucun à la création).
         """
         super().__init__(*args, **kwargs)
         self._set_type_choices(ticket_types)
@@ -139,6 +144,10 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
                 if name not in self.EDITABLE_FIELDS[mode]:
                     field.disabled = True
                     field.required = False
+        if not can_assign:
+            for name in self.ASSIGNMENT_FIELDS:
+                self.fields[name].disabled = True
+                self.fields[name].required = False
 
         # Technicien facultatif : sans lui le ticket est « En attente », avec lui « Planifié ».
         # Nom suivi de l'identifiant de connexion du technicien, ex. « Nicolas Martin (nmartin) ».
