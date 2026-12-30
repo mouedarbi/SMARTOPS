@@ -49,21 +49,21 @@ def toggle_archive(request, obj, action, redirect_name):
     return redirect(redirect_name, pk=obj.pk)
 
 
-@require_permission(perms.CLIENT_CHANGE)
+@require_permission(perms.CLIENT_CHANGE, perms.CLIENT_VIEW)
 @require_POST
 def client_archive_view(request, pk, action):
     """Archive (avec ses lieux et appareils) ou réactive un client."""
     return toggle_archive(request, get_object_or_404(Client, pk=pk), action, 'client_detail')
 
 
-@require_permission(perms.BUILDING_CHANGE)
+@require_permission(perms.BUILDING_CHANGE, perms.BUILDING_VIEW)
 @require_POST
 def building_archive_view(request, pk, action):
     """Archive (avec ses appareils) ou réactive un lieu."""
     return toggle_archive(request, get_object_or_404(Building.objects.select_related('client'), pk=pk), action, 'building_detail')
 
 
-@require_permission(perms.EQUIPMENT_CHANGE)
+@require_permission(perms.EQUIPMENT_CHANGE, perms.EQUIPMENT_VIEW)
 @require_POST
 def equipment_archive_view(request, pk, action):
     """Archive ou réactive un appareil."""
@@ -143,7 +143,7 @@ def lead_list_view(request):
     })
 
 
-@require_permission(perms.CLIENT_ADD)
+@require_permission(perms.CLIENT_ADD, perms.CLIENT_VIEW)
 def lead_create_view(request):
     """Encode un lead : seul le nom est obligatoire."""
     form = LeadForm(request.POST or None)
@@ -155,7 +155,7 @@ def lead_create_view(request):
     return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Nouveau lead')})
 
 
-@require_permission(perms.CLIENT_CHANGE)
+@require_permission(perms.CLIENT_CHANGE, perms.CLIENT_VIEW)
 @require_POST
 def client_status_view(request, pk, status):
     """Bascule manuelle d'un lead ou d'un prospect (prospect, perdu, abandonné, réouverture)."""
@@ -169,7 +169,7 @@ def client_status_view(request, pk, status):
     return redirect('client_detail', pk=client.pk)
 
 
-@require_permission(perms.CLIENT_ADD)
+@require_permission(perms.CLIENT_ADD, perms.CLIENT_VIEW)
 def client_create_view(request):
     """Crée directement un client (il reçoit aussitôt son numéro)."""
     if request.method == 'POST':
@@ -183,7 +183,7 @@ def client_create_view(request):
         form = ClientForm()
     return render(request, 'inventory/client_form.html', {'form': form, 'title': _('Nouveau Client')})
 
-@require_permission(perms.CLIENT_CHANGE)
+@require_permission(perms.CLIENT_CHANGE, perms.CLIENT_VIEW)
 def client_update_view(request, pk):
     """Met à jour un client, un lead ou un prospect (formulaire allégé tant qu'il n'est pas client)."""
     client = get_object_or_404(Client, pk=pk)
@@ -256,7 +256,7 @@ def building_list_view(request):
         'order': order
     })
 
-@require_permission(perms.BUILDING_ADD)
+@require_permission(perms.BUILDING_ADD, perms.BUILDING_VIEW, perms.CLIENT_VIEW)
 def building_create_view(request):
     """Crée un lieu pour le client passé dans l'URL (?client=), depuis la fiche de ce client."""
     client_id = request.GET.get('client') or ''
@@ -280,7 +280,7 @@ def building_create_view(request):
         'cancel_url': reverse('client_detail', args=[client.pk]),
     })
 
-@require_permission(perms.BUILDING_CHANGE)
+@require_permission(perms.BUILDING_CHANGE, perms.BUILDING_VIEW)
 def building_update_view(request, pk):
     """Met à jour un lieu existant."""
     building = get_object_or_404(Building.objects.select_related('client'), pk=pk)
@@ -342,7 +342,7 @@ def equipment_list_view(request):
         'order': order
     })
 
-@require_permission(perms.EQUIPMENT_ADD)
+@require_permission(perms.EQUIPMENT_ADD, perms.EQUIPMENT_VIEW, perms.BUILDING_VIEW, perms.EQUIPMENT_TYPE_VIEW)
 def equipment_create_view(request):
     """Crée un équipement pour le lieu passé dans l'URL (?building=), depuis la fiche de ce lieu."""
     building_id = request.GET.get('building') or ''

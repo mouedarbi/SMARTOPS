@@ -3,7 +3,7 @@ Fichier : media.py
 Projet : SMARTOPS (Core Application)
 Application : maintenance
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Accès contrôlé aux fichiers téléversés (/media/). Django vérifie les droits puis
               délègue l'envoi du fichier à nginx (en-tête X-Accel-Redirect).
 """
@@ -16,7 +16,8 @@ from django.conf import settings
 from django.http import Http404, HttpResponse
 from django.views.static import serve
 
-from accounts.views import is_management_staff
+from accounts import permissions as perms
+from accounts.permissions import has_permissions
 from .models import InterventionPhoto
 from .services import related_ticket_ids
 
@@ -38,16 +39,19 @@ def _authenticated_user(request):
 
 def _can_view(user, path):
     """
-    Gestion : tous les fichiers. Technicien : photos des tickets qu'il peut ouvrir (les siens et
-    les tickets liés, origine ou suite). Personne d'autre.
+    Décision D10. Photo d'intervention : droit de voir les interventions, ou, pour un intervenant terrain,
+    photo d'un ticket qu'il peut ouvrir (les siens et les tickets liés, origine ou suite). Autre fichier (logo,
+    fichiers des modules) : droit de voir le tableau de bord. Compte inactif ou supprimé : rien.
     """
-    if is_management_staff(user):
-        return True
-    if user.role != 'technician':
+    if not user.is_active or getattr(user, 'is_deleted', False):
         return False
-    technician = getattr(user, 'technician_profile', None)
     photo = InterventionPhoto.objects.filter(image=path).select_related('ticket').first()
-    if technician is None or photo is None:
+    if photo is None:
+        return has_permissions(user, (perms.DASHBOARD_VIEW,))
+    if has_permissions(user, (perms.TICKET_VIEW,)):
+        return True
+    technician = getattr(user, 'technician_profile', None) if user.is_field_worker else None
+    if technician is None:
         return False
     return (
         photo.ticket.technician_id == technician.pk

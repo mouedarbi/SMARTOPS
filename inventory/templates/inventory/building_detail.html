@@ -83,7 +83,7 @@
                     <i class="las la-tools text-2xl text-blue-600"></i>
                     {% trans "Appareils installés" %} ({{ equipments.count }})
                 </h3>
-{% if building.is_active and perms.inventory.add_equipment %}                <a href="{% url 'equipment_create' %}?building={{ building.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
+{% if building.is_active and perms.inventory.add_equipment and perms.inventory.view_equipmenttype %}                <a href="{% url 'equipment_create' %}?building={{ building.pk }}" class="bg-blue-50 hover:bg-blue-100 text-blue-600 font-bold py-2.5 px-5 rounded-xl text-xs transition">
                     + {% trans "Nouvel Appareil" %}
                 </a>{% endif %}
             </div>

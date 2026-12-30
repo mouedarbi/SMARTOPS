@@ -4,7 +4,8 @@ Projet : SMARTOPS (Core Application)
 Application : accounts
 Description : Méta-test de couverture (plan § 6.4, décision D11) : parcourt toute l'URLconf résolue et échoue si
               une vue d'une application convertie n'a ni attribut `required_permissions` (permissions exigées,
-              ou `()` pour « connexion seule »), ni place dans la liste blanche commentée des vues publiques.
+              ou `()` pour « connexion seule »), ni place dans la liste blanche commentée des vues publiques
+              ou des vues à contrôle objet maison.
               CONVERTED_APPS s'allonge à chaque phase du chantier ; à la phase 9, il contient toutes les
               applications du core et le méta-test couvre tout.
 """
@@ -13,7 +14,7 @@ from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
 # Applications dont les vues sont passées sous permissions (une par phase).
-CONVERTED_APPS = ('accounts', 'inventory')
+CONVERTED_APPS = ('accounts', 'inventory', 'maintenance')
 
 # Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
 PUBLIC_VIEWS = {
@@ -22,6 +23,14 @@ PUBLIC_VIEWS = {
     'inventory.views.equipment_public_report_view',
     # QR code de ce rapport : ne révèle que l'existence d'un numéro de série (INVENTAIRE O6).
     'inventory.views.equipment_qrcode_svg_view',
+}
+
+# Vues dont l'accès dépend de l'objet demandé, contrôlé dans la vue et couvert par ses tests. Clé : « module.nom ».
+OBJECT_CONTROLLED_VIEWS = {
+    # Fichiers téléversés (D10) : photo d'intervention = maintenance.view_maintenanceticket ou intervenant terrain
+    # du ticket ; autre fichier = system.view_dashboard ; refus = 404. Tests : maintenance.tests_permissions
+    # (ProtectedMediaPermissionsTestCase).
+    'maintenance.media.protected_media',
 }
 
 
@@ -49,7 +58,7 @@ class UrlCoverageTestCase(SimpleTestCase):
     def test_every_view_of_converted_apps_declares_its_permissions(self):
         uncovered = sorted(f'{route} → {view_key(view)}' for route, view in iter_views()
                            if in_converted_app(view) and not hasattr(view, 'required_permissions')
-                           and view_key(view) not in PUBLIC_VIEWS)
+                           and view_key(view) not in PUBLIC_VIEWS | OBJECT_CONTROLLED_VIEWS)
         self.assertEqual(uncovered, [])
 
     def test_the_walk_sees_the_converted_views(self):
@@ -59,8 +68,11 @@ class UrlCoverageTestCase(SimpleTestCase):
         self.assertIn('accounts.views.my_profile', seen)
         self.assertIn('inventory.views.client_list_view', seen)
         self.assertIn('inventory.views.equipment_public_report_view', seen)
+        self.assertIn('maintenance.views.ticket_list', seen)
+        self.assertIn('maintenance.ticket_type_views.ticket_type_create', seen)
+        self.assertIn('maintenance.media.protected_media', seen)
 
     def test_public_views_exist(self):
         """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""
         seen = {view_key(view) for _route, view in iter_views()}
-        self.assertEqual(sorted(set(PUBLIC_VIEWS) - seen), [])
+        self.assertEqual(sorted((PUBLIC_VIEWS | OBJECT_CONTROLLED_VIEWS) - seen), [])

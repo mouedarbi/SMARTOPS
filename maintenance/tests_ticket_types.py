@@ -114,7 +114,7 @@ class TicketTypeTestCase(TestCase):
         self.assertFalse(TicketType.objects.filter(code='autre').exists())
         technician_web = HttpClient()
         technician_web.force_login(self.tech.user)
-        self.assertEqual(technician_web.get(reverse('ticket_type_list')).status_code, 302)
+        self.assertEqual(technician_web.get(reverse('ticket_type_list')).status_code, 403)
 
     def test_used_or_module_types_are_not_deleted(self):
         self.ticket('repair')

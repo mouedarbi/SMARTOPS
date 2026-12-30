@@ -8,7 +8,9 @@
 <div class="w-full space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="text-sm text-slate-500 max-w-2xl">{% trans "Les types proposés apparaissent dans l'écran Intervention ; les autres sont créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des interventions ou créé par un module se désactive, il ne se supprime pas." %}</p>
+        {% if perms.maintenance.add_tickettype %}
         <a href="{% url 'ticket_type_create' %}" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700"><i class="las la-plus"></i> {% trans "Ajouter un type" %}</a>
+        {% endif %}
     </div>
     <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
         <table class="w-full text-left text-sm">
@@ -36,8 +38,10 @@
                     <td class="p-4 text-slate-500">{{ type.module|default:"—" }}</td>
                     <td class="p-4 text-slate-500">{{ type.ticket_count }}</td>
                     <td class="p-4 whitespace-nowrap">
+                        {% if perms.maintenance.change_tickettype %}
                         <a href="{% url 'ticket_type_edit' type.pk %}" class="text-blue-600 font-bold hover:underline">{% trans "Modifier" %}</a>
-                        {% if not type.module and not type.ticket_count %}
+                        {% endif %}
+                        {% if not type.module and not type.ticket_count and perms.maintenance.delete_tickettype %}
                         <form method="post" action="{% url 'ticket_type_delete' type.pk %}" class="inline" onsubmit="return confirm('{% trans "Supprimer ce type d'intervention ?" as c %}{{ c|escapejs }}');">
                             {% csrf_token %}<button class="ml-3 text-rose-600 font-bold hover:underline">{% trans "Supprimer" %}</button>
                         </form>

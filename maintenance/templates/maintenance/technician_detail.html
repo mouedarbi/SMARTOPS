@@ -31,6 +31,7 @@
 
     <!-- Onglets -->
     <div class="mb-6 flex flex-wrap gap-2 border-b border-slate-200">
+        {% if perms.maintenance.view_maintenanceticket %}
         <a href="?tab=planning" class="px-5 py-3 -mb-px border-b-2 font-bold text-sm transition flex items-center gap-2 {% if tab == 'planning' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-700{% endif %}">
             <i class="las la-calendar-week"></i> {% trans "Planning" %}
         </a>
@@ -40,6 +41,7 @@
         <a href="?tab=statistiques" class="px-5 py-3 -mb-px border-b-2 font-bold text-sm transition flex items-center gap-2 {% if tab == 'statistiques' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-700{% endif %}">
             <i class="las la-chart-pie"></i> {% trans "Statistiques" %}
         </a>
+        {% endif %}
         <a href="?tab=profil" class="px-5 py-3 -mb-px border-b-2 font-bold text-sm transition flex items-center gap-2 {% if tab == 'profil' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-400 hover:text-slate-700{% endif %}">
             <i class="las la-user-cog"></i> {% trans "Profil" %}
         </a>
@@ -122,6 +124,7 @@
     <!-- Profil : compétences et disponibilité -->
     <div class="w-full">
             <div class="bg-white p-10 rounded-3xl shadow-sm border border-slate-100">
+                {% if perms.maintenance.change_technician %}
                 <form method="POST" action="?tab=profil" class="space-y-8">
                     {% csrf_token %}
                     
@@ -170,6 +173,28 @@
                         </button>
                     </div>
                 </form>
+                {% else %}
+                <!-- Lecture seule : sans le droit de modifier le profil -->
+                <div class="space-y-6">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-blue-600 flex items-center gap-2">
+                        <i class="las la-user-cog text-lg"></i> {% trans "Paramètres du Profil" %}
+                    </h4>
+                    <div>
+                        <p class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-3">{% trans "Spécialités Techniques" %}</p>
+                        <div class="flex flex-wrap gap-2">
+                            {% for spec in technician.specialties %}
+                            <span class="px-3 py-1 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-bold border border-slate-100">{{ spec }}</span>
+                            {% empty %}
+                            <span class="text-sm text-slate-400 italic">{% trans "Aucune spécialité renseignée." %}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <h5 class="text-sm font-black text-slate-700">{% trans "Disponibilité du Technicien" %}</h5>
+                        <p class="text-xs font-bold {% if technician.is_active %}text-emerald-600{% else %}text-rose-600{% endif %}">{% if technician.is_active %}{% trans "Actif" %}{% else %}{% trans "Inactif" %}{% endif %}</p>
+                    </div>
+                </div>
+                {% endif %}
             </div>
     </div>
     {% endif %}

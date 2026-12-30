@@ -32,9 +32,9 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                         {% if ticket.is_team %}<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600"><i class="las la-users"></i> {% trans "Intervention d'équipe" %}</span>{% endif %}
                     </div>
                     <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
-                        <a href="{% url 'client_detail' ticket.building.client.pk %}" class="hover:text-blue-600">{{ ticket.building.client.name }}</a>
+                        {% if perms.inventory.view_client %}<a href="{% url 'client_detail' ticket.building.client.pk %}" class="hover:text-blue-600">{{ ticket.building.client.name }}</a>{% else %}{{ ticket.building.client.name }}{% endif %}
                         <span class="text-slate-300 font-normal">/</span>
-                        <a href="{% url 'building_detail' ticket.building.pk %}" class="hover:text-blue-600">{{ ticket.building.name }}</a>
+                        {% if perms.inventory.view_building %}<a href="{% url 'building_detail' ticket.building.pk %}" class="hover:text-blue-600">{{ ticket.building.name }}</a>{% else %}{{ ticket.building.name }}{% endif %}
                     </h1>
                     <p class="text-sm text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                         {% if ticket.building.address %}<span><i class="las la-map-marker"></i> {{ ticket.building.address }}</span>
@@ -44,8 +44,8 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                     <p class="mt-3 text-sm text-slate-700 flex flex-wrap items-center gap-x-5 gap-y-1.5">
                         <span class="font-bold"><i class="las la-calendar text-slate-400"></i> {{ ticket.planned_start|date:"D d/m/Y"|default:"--" }} · {{ ticket.planned_start|date:"H:i" }}{% if ticket.planned_end %}–{{ ticket.planned_end|date:"H:i" }}{% endif %}</span>
                         <span><i class="las la-user-hard-hat text-slate-400"></i>
-                            {% if ticket.is_team %}{% for member in team_members %}<a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold hover:text-blue-600">{{ member.technician }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-slate-400">{% trans "Non assigné" %}</span>{% endfor %}
-                            {% elif ticket.technician %}<a href="{% url 'technician_detail' ticket.technician.pk %}" class="font-bold hover:text-blue-600">{{ ticket.technician }}</a>
+                            {% if ticket.is_team %}{% for member in team_members %}{% if perms.maintenance.view_technician %}<a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold hover:text-blue-600">{{ member.technician }}</a>{% else %}<span class="font-bold hover:text-blue-600">{{ member.technician }}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-slate-400">{% trans "Non assigné" %}</span>{% endfor %}
+                            {% elif ticket.technician %}{% if perms.maintenance.view_technician %}<a href="{% url 'technician_detail' ticket.technician.pk %}" class="font-bold hover:text-blue-600">{{ ticket.technician }}</a>{% else %}<span class="font-bold hover:text-blue-600">{{ ticket.technician }}</span>{% endif %}
                             {% else %}<span class="font-bold text-slate-400">{% trans "Non assigné" %}</span>{% endif %}
                         </span>
                         {% if ticket.effective_start %}
@@ -56,7 +56,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                         {% endif %}
                         {% module_panels 'ticket' ticket 'context' %}
                         {% if ticket.equipment_id %}
-                        <span><i class="las la-tools text-slate-400"></i> <a href="{% url 'equipment_detail' ticket.equipment.pk %}" class="font-bold hover:text-blue-600">{{ ticket.equipment.name }}</a>{% if ticket.equipment.serial_number %} <span class="text-slate-400">S/N {{ ticket.equipment.serial_number }}</span>{% endif %}</span>
+                        <span><i class="las la-tools text-slate-400"></i> {% if perms.inventory.view_equipment %}<a href="{% url 'equipment_detail' ticket.equipment.pk %}" class="font-bold hover:text-blue-600">{{ ticket.equipment.name }}</a>{% else %}<span class="font-bold">{{ ticket.equipment.name }}</span>{% endif %}{% if ticket.equipment.serial_number %} <span class="text-slate-400">S/N {{ ticket.equipment.serial_number }}</span>{% endif %}</span>
                         {% endif %}
                     </p>
                 </div>
@@ -64,13 +64,13 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
 
             <!-- Actions : principales visibles, les autres dans « Plus » -->
             <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
-                {% if ticket.status == 'pending' or ticket.status == 'planned' %}
+                {% if ticket.status == 'pending' and perms.maintenance.change_maintenanceticket and perms.inventory.view_client and perms.inventory.view_building and perms.inventory.view_equipment and perms.maintenance.view_technician and perms.maintenance.view_maintenanceticket or ticket.status == 'planned' and perms.maintenance.change_maintenanceticket and perms.inventory.view_client and perms.inventory.view_building and perms.inventory.view_equipment and perms.maintenance.view_technician and perms.maintenance.view_maintenanceticket %}
                 <a href="{% url 'ticket_update' ticket.id %}" class="px-4 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 transition flex items-center gap-2">
                     <i class="las la-edit text-lg"></i>
                     {% if ticket.status == 'planned' %}{% trans "Modifier la description" %}{% else %}{% trans "Modifier la planification" %}{% endif %}
                 </a>
                 {% endif %}
-                {% if ticket.status == 'planned' %}
+                {% if ticket.status == 'planned' and perms.maintenance.assign_ticket and perms.inventory.view_client and perms.inventory.view_building and perms.inventory.view_equipment and perms.maintenance.view_technician and perms.maintenance.view_maintenanceticket %}
                 <a href="{% url 'ticket_reassign' ticket.id %}" class="px-4 py-2.5 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
                     <i class="las la-user-edit text-lg"></i> {% trans "Réassigner" %}
                 </a>
@@ -78,18 +78,18 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                 <button type="button" onclick="window.print()" title="{% trans "Ouvre la boîte d'impression : choisissez « Enregistrer au format PDF »" %}" class="px-4 py-2.5 bg-white text-slate-700 text-sm font-bold rounded-xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
                     <i class="las la-print text-lg"></i> {% trans "Exporter PDF" %}
                 </button>
-                {% if ticket.status == 'pending' or ticket.status == 'planned' or request.user.is_superuser and ticket.is_deletable %}
+                {% if ticket.status == 'pending' and perms.maintenance.change_maintenanceticket or ticket.status == 'planned' and perms.maintenance.change_maintenanceticket or perms.maintenance.delete_maintenanceticket and ticket.is_deletable %}
                 <details class="relative js-menu">
                     <summary class="list-none cursor-pointer h-[42px] w-[42px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50" title="{% trans "Plus" %}">
                         <i class="las la-ellipsis-h text-xl"></i>
                     </summary>
                     <div class="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-slate-200 shadow-lg p-1.5 z-20">
-                        {% if ticket.status == 'pending' or ticket.status == 'planned' %}
+                        {% if ticket.status == 'pending' and perms.maintenance.change_maintenanceticket or ticket.status == 'planned' and perms.maintenance.change_maintenanceticket %}
                         <a href="{% url 'ticket_cancel' ticket.id %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-rose-600 hover:bg-rose-50">
                             <i class="las la-ban text-lg"></i> {% trans "Annuler le ticket" %}
                         </a>
                         {% endif %}
-                        {% if request.user.is_superuser and ticket.is_deletable %}
+                        {% if perms.maintenance.delete_maintenanceticket and ticket.is_deletable %}
                         <form method="post" action="{% url 'ticket_delete' ticket.id %}"
                               onsubmit="return confirm('{% filter escapejs %}{% trans "Êtes-vous sûr de vouloir supprimer définitivement cette intervention ? Cette action est irréversible." %}{% endfilter %}')">
                             {% csrf_token %}
@@ -150,7 +150,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
             <div class="px-5 pt-4 text-xs text-slate-400">{% if ticket.effective_end %}
                     <p class="text-xs text-slate-400">
                         {% blocktrans with day=ticket.effective_end|date:"d/m/Y" time=ticket.effective_end|date:"H:i" %}Clôturé le {{ day }} à {{ time }}{% endblocktrans %}
-                        {% if ticket.technician %} · <a href="{% url 'technician_detail' ticket.technician.pk %}" class="hover:text-blue-600 hover:underline">{{ ticket.technician }}</a>{% endif %}
+                        {% if ticket.technician %} · {% if perms.maintenance.view_technician %}<a href="{% url 'technician_detail' ticket.technician.pk %}" class="hover:text-blue-600 hover:underline">{{ ticket.technician }}</a>{% else %}<span class="hover:text-blue-600 hover:underline">{{ ticket.technician }}</span>{% endif %}{% endif %}
                     </p>
                     {% endif %}</div>
                 <div class="p-5">
@@ -164,10 +164,13 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                 </div>
         </div>
         <div class="ticket-panel" data-panel="photos">
+            {% if perms.maintenance.add_interventionphoto %}
             <div class="px-5 pt-4 flex justify-end no-print">
                 <button type="button" class="js-photo-add px-3 py-1.5 rounded-lg text-sm font-bold text-blue-600 hover:bg-blue-50 flex items-center gap-1"><i class="las la-plus"></i> {% trans "Ajouter la photo" %}</button>
             </div>
+            {% endif %}
                 <div class="p-5 space-y-5">
+                    {% if perms.maintenance.add_interventionphoto %}
                     <form method="post" enctype="multipart/form-data" id="photo-add-form" class="no-print hidden p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="add_photo">
@@ -194,6 +197,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                             </button>
                         </div>
                     </form>
+                    {% endif %}
 
                     {% if photos %}
                     <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
@@ -203,12 +207,14 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                                  class="aspect-[4/3] w-full object-cover cursor-zoom-in js-lightbox-trigger"
                                  data-full="{{ photo.image.url }}" data-caption="{{ photo.caption }}">
                             <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[11px] font-bold">{{ photo.get_phase_display }}</span>
+                            {% if perms.maintenance.delete_interventionphoto %}
                             <form method="post" class="no-print absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="delete_photo">
                                 <input type="hidden" name="photo_id" value="{{ photo.id }}">
                                 <button type="submit" title="{% trans "Supprimer" %}" class="h-7 w-7 rounded-md bg-white/90 text-rose-600 hover:bg-white flex items-center justify-center"><i class="las la-trash-alt"></i></button>
                             </form>
+                            {% endif %}
                             {% if photo.caption %}<figcaption class="px-2.5 py-1.5 text-xs text-slate-600 bg-white truncate">{{ photo.caption }}</figcaption>{% endif %}
                         </figure>
                         {% endfor %}

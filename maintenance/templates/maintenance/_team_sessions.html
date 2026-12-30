@@ -9,7 +9,7 @@
         {% for member in team_members %}
         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold text-slate-800 hover:text-blue-600 hover:underline">{{ member.technician }}</a>
+                {% if perms.maintenance.view_technician %}<a href="{% url 'technician_detail' member.technician.pk %}" class="font-bold text-slate-800 hover:text-blue-600 hover:underline">{{ member.technician }}</a>{% else %}<span class="font-bold text-slate-800 hover:text-blue-600 hover:underline">{{ member.technician }}</span>{% endif %}
                 <div class="flex items-center gap-3">
                     {% if member.late_minutes %}
                     <span class="text-[10px] font-black text-rose-600 uppercase tracking-widest">{% blocktrans with minutes=member.late_minutes %}Retard {{ minutes }} min{% endblocktrans %}</span>
@@ -29,7 +29,7 @@
                 {% if period.start_latitude %} · <a href="https://www.google.com/maps?q={{ period.start_latitude }},{{ period.start_longitude }}" target="_blank" rel="noopener" class="underline">GPS</a>{% endif %}
             </p>
             {% endfor %}
-            {% if ticket.status == 'in_progress' and member.state == 'working' or ticket.status == 'in_progress' and member.state == 'paused' %}
+            {% if ticket.status == 'in_progress' and member.state == 'working' and perms.maintenance.close_ticket or ticket.status == 'in_progress' and member.state == 'paused' and perms.maintenance.close_ticket %}
             <details class="no-print mt-3">
                 <summary class="text-xs font-bold text-slate-500 cursor-pointer">{% trans "Oubli d'arrêt : déclarer son heure de départ" %}</summary>
                 <form method="post" class="mt-2 flex flex-wrap gap-2">
@@ -48,7 +48,7 @@
     <p class="text-sm font-bold text-slate-400">{% trans "Aucun technicien dans l'équipe : choisissez l'équipe dans « Modifier la planification »." %}</p>
     {% endif %}
 
-    {% if team_needs_closing %}
+    {% if team_needs_closing and perms.maintenance.close_ticket %}
     <!-- Plus personne n'est présent : le gestionnaire peut clôturer -->
     <form method="post" class="no-print mt-6 p-5 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
         {% csrf_token %}

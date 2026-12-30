@@ -37,7 +37,7 @@ class Technician(models.Model):
         settings.AUTH_USER_MODEL, 
         on_delete=models.CASCADE, 
         related_name='technician_profile',
-        limit_choices_to={'role': 'technician'},
+        limit_choices_to={'is_field_worker': True},
         verbose_name=_("Utilisateur")
     )
     specialties = models.JSONField(default=list, blank=True, help_text=_("Liste des compétences (ex: Electrique, Hydraulique)"), verbose_name=_("Spécialités"))
@@ -542,7 +542,7 @@ def delete_technician_calendar(sender, instance, **kwargs):
 
 @receiver(pre_save, sender=settings.AUTH_USER_MODEL)
 def remember_previous_state(sender, instance, **kwargs):
-    """Retient si le compte était, avant la modification, un technicien en service (False à la création)."""
+    """Retient si le compte était, avant la modification, un intervenant terrain en service (False à la création)."""
     previous = sender.objects.filter(pk=instance.pk).first() if instance.pk else None
     instance._was_working_technician = bool(previous and previous.is_working_technician)
 
@@ -550,9 +550,9 @@ def remember_previous_state(sender, instance, **kwargs):
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
 def create_technician_profile(sender, instance, created, **kwargs):
     """
-    Tient le profil Technicien à jour : créé pour un technicien, désactivé (jamais supprimé) quand
-    le compte change de rôle, est désactivé ou supprimé, pour que ses interventions passées gardent
-    son nom. Réactivé quand le compte redevient un technicien en service ; une désactivation du
+    Tient le profil Technicien à jour : créé pour un intervenant terrain, désactivé (jamais supprimé) quand
+    le compte perd ce statut, est désactivé ou supprimé, pour que ses interventions passées gardent
+    son nom. Réactivé quand le compte redevient un intervenant terrain en service ; une désactivation du
     profil faite à la main, compte inchangé, est respectée.
     """
     if instance.is_working_technician:
