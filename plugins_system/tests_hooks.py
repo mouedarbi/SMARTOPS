@@ -289,7 +289,7 @@ class ModuleHooksTestCase(FakeModuleMixin, TestCase):
         layout = {'rows': [{'cols': 1, 'cells': [['fake_module:trois']]},
                            {'cols': 2, 'cells': [['fake_module:un', 'inconnu:x'], ['fake_module:trois']]}]}
         response = self.client.post(save, json.dumps(layout), content_type='application/json')
-        self.assertEqual(response.status_code, 302)  # gestionnaire refusé
+        self.assertEqual(response.status_code, 403)  # gestionnaire refusé
         config.refresh_from_db()
         self.assertFalse(config.dashboard_layout)
         admin = CustomUser.objects.create_user(username='admin_layout', password='x', role='admin')

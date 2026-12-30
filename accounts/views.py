@@ -21,16 +21,6 @@ from . import rights
 from .permissions import login_only, require_permission, uses_technician_portal
 
 
-# Contrôles par rôle encore utilisés par les applications pas encore converties (phases 3 à 7 du chantier
-# « Permissions ») ; retirés quand plus aucune ne les importe.
-def is_admin(user):
-    """Vrai si l'utilisateur connecté est administrateur ou superutilisateur."""
-    return user.is_authenticated and (user.role == 'admin' or user.is_superuser)
-
-def is_management_staff(user):
-    """Autorise uniquement les Admins et les Managers (et superusers)."""
-    return user.is_authenticated and (user.role in ['admin', 'manager'] or user.is_superuser)
-
 
 def _rights_allow(request, form, user):
     """Règles anti-escalade sur le rôle et le statut saisis ; un refus devient une erreur du formulaire."""

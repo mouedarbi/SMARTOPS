@@ -3,7 +3,7 @@ Fichier : module_hooks.py
 Projet : SMARTOPS (Core Application)
 Module : plugins_system
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Balises de gabarit des modules : blocs de fiche ({% module_panels %}), droplets du tableau
               de bord ({% module_dashboard %}, disposition sur mesure ; {% module_droplets %}) et champs ajoutés aux formulaires ({% module_form_fields %}).
 """
@@ -152,14 +152,16 @@ def module_droplets(context):
 
 @register.inclusion_tag('plugins_system/_dashboard.html', takes_context=True)
 def module_dashboard(context):
-    """Zone des droplets du tableau de bord, selon la disposition choisie par l'administrateur (glisser-déposer)."""
+    """Zone des droplets du tableau de bord, selon la disposition enregistrée ; outils de disposition avec
+    system.change_dashboard_layout."""
+    from accounts import permissions as perms
     request = context.get('request')
     from system.models import SystemConfiguration
     droplets = shown_droplets(request)
     user = getattr(request, 'user', None)
     return {'request': request, 'rows': dashboard_rows(droplets, SystemConfiguration.get_instance().dashboard_layout),
             'has_droplets': bool(droplets),
-            'can_edit': bool(user and (getattr(user, 'is_admin', False) or user.is_superuser))}
+            'can_edit': bool(user) and perms.has_permissions(user, (perms.DASHBOARD_LAYOUT_CHANGE,))}
 
 
 @register.inclusion_tag('plugins_system/_form_fields.html')
