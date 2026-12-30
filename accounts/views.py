@@ -3,47 +3,155 @@ Fichier : views.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.1
+Version : 1.2
 Description : Vues pour la gestion des utilisateurs dans l'admin custom. Accès par permissions Django
-              (accounts/permissions.py) ; les changements de rôle et de statut passent par les règles du
-              service des droits (accounts/rights.py).
+              (accounts/permissions.py) ; tout changement de droits (rôle, statuts, groupes, permissions,
+              droits temporaires, rôles) passe par les règles du service des droits (accounts/rights.py).
+              Phase 10 : fiche utilisateur (droits effectifs, droits temporaires, historique) et rôles (groupes).
 """
 
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.models import Group
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, Prefetch, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.http import require_POST
-from .models import CustomUser, technician_blockers
-from django.contrib.auth import update_session_auth_hash
-from .forms import CustomUserForm, CustomUserCreateForm, ProfileForm, ProfilePasswordForm
+
 from . import permissions as perms
 from . import rights
-from .permissions import login_only, require_permission, uses_technician_portal
+from .forms import (CustomUserCreateForm, CustomUserForm, GroupForm, ProfileForm, ProfilePasswordForm,
+                    TemporaryGrantForm)
+from .models import CustomUser, PermissionChange, TemporaryGrant, technician_blockers
+from .permissions import has_permissions, login_only, require_permission, uses_technician_portal
+from .rights_display import effective_rights
+
+# Filtres de statut de la liste des utilisateurs.
+STATUS_FILTERS = {
+    'active': Q(is_active=True),
+    'inactive': Q(is_active=False),
+    'superuser': Q(is_superuser=True),
+    'field_worker': Q(is_field_worker=True),
+}
+HISTORY_PAGE_SIZE = 50
 
 
-
-def _rights_allow(request, form, user):
-    """Règles anti-escalade sur le rôle et le statut saisis ; un refus devient une erreur du formulaire."""
+def _save_account(request, form):
+    """
+    Enregistre le compte et ses droits en une transaction, après les règles anti-escalade ; un refus devient une
+    erreur du formulaire et rien n'est enregistré.
+    """
+    values = form.rights_values()
     try:
-        rights.check_account_change(request.user, user, role=form.cleaned_data['role'],
-                                    is_active=form.cleaned_data['is_active'])
+        rights.check_account_save(request.user, form.instance, role=form.cleaned_data['role'], **values)
     except rights.RightsError as error:
         form.add_error(None, str(error))
-        return False
-    return True
+        return None
+    with transaction.atomic():
+        user = form.save()
+        rights.apply_account_rights(request.user, user, groups=values['groups'], permissions=values['permissions'])
+    return user
 
 
 @require_permission(perms.USER_VIEW)
 def user_list(request):
     """
-    Liste des utilisateurs du système.
+    Liste des utilisateurs du système : groupes, statuts, dernière connexion ; filtres par groupe et par statut.
     """
-    users = CustomUser.objects.filter(is_deleted=False).order_by('username')
+    users = (CustomUser.objects.filter(is_deleted=False).order_by('username')
+             .prefetch_related(Prefetch('groups', queryset=Group.objects.order_by('name'))))
+    group_filter = request.GET.get('group', '')
+    if group_filter.isdigit():
+        users = users.filter(groups__pk=int(group_filter))
+    status_filter = request.GET.get('status', '')
+    if status_filter in STATUS_FILTERS:
+        users = users.filter(STATUS_FILTERS[status_filter])
     context = {
-        'users': users,
-        'page_title': "Utilisateurs du système"
+        'users': users.distinct(),
+        'groups': Group.objects.order_by('name'),
+        'group_filter': group_filter,
+        'status_filter': status_filter,
+        'page_title': _("Utilisateurs du système"),
     }
     return render(request, 'accounts/user_list.html', context)
+
+
+def _render_user_detail(request, user, grant_form=None, status=200):
+    actor = request.user
+    can_view_temporary = has_permissions(actor, (perms.TEMPORARY_GRANT_VIEW,))
+    can_manage_rights = has_permissions(actor, (perms.MANAGE_USER_PERMISSIONS,)) and actor.pk != user.pk
+    context = {
+        'shown_user': user,
+        'groups': user.groups.order_by('name'),
+        'modules': effective_rights(user),
+        'can_change': has_permissions(actor, (perms.USER_CHANGE,)),
+        'can_view_temporary': can_view_temporary,
+        'can_manage_temporary': can_view_temporary and can_manage_rights,
+        'can_view_history': has_permissions(actor, (perms.PERMISSION_CHANGE_VIEW,)),
+        'page_title': user.get_full_name() or user.username,
+    }
+    if grant_form is not None and not context['can_manage_temporary']:
+        # Formulaire refusé sans être affiché (sa propre fiche) : le motif passe par un message.
+        for error in grant_form.non_field_errors():
+            messages.error(request, error)
+    if can_view_temporary:
+        now = timezone.now()
+        grants = TemporaryGrant.objects.filter(user=user).select_related(
+            'group', 'permission__content_type', 'granted_by', 'revoked_by')
+        context['current_grants'] = grants.filter(revoked_at__isnull=True, ends_at__gt=now).order_by('starts_at')
+        context['past_grants'] = grants.filter(Q(revoked_at__isnull=False) | Q(ends_at__lte=now)).order_by('-ends_at')
+        context['now'] = now
+        if context['can_manage_temporary']:
+            context['grant_form'] = grant_form or TemporaryGrantForm()
+    if context['can_view_history']:
+        history = PermissionChange.objects.filter(user=user)
+        context['history'] = Paginator(history, HISTORY_PAGE_SIZE).get_page(request.GET.get('page'))
+    return render(request, 'accounts/user_detail.html', context, status=status)
+
+
+@require_permission(perms.USER_VIEW)
+def user_detail(request, pk):
+    """
+    Fiche d'un utilisateur : identité, statuts, groupes, droits effectifs par module avec leur origine ; droits
+    temporaires (view_temporarygrant) et historique des droits (view_permissionchange).
+    """
+    return _render_user_detail(request, get_object_or_404(CustomUser, pk=pk, is_deleted=False))
+
+
+@require_permission(perms.USER_VIEW, perms.TEMPORARY_GRANT_VIEW, perms.MANAGE_USER_PERMISSIONS)
+@require_POST
+def temporary_grant_create(request, pk):
+    """Attribution d'un droit temporaire (D14), par le service des droits."""
+    user = get_object_or_404(CustomUser, pk=pk, is_deleted=False)
+    form = TemporaryGrantForm(request.POST)
+    if form.is_valid():
+        data = form.cleaned_data
+        try:
+            rights.grant_temporary(request.user, user, group=data['group'], permission=data['permission'],
+                                   starts_at=data['starts_at'], ends_at=data['ends_at'], reason=data['reason'])
+        except rights.RightsError as error:
+            form.add_error(None, str(error))
+        else:
+            messages.success(request, _("Droit temporaire accordé."))
+            return redirect('user_detail', pk=user.pk)
+    return _render_user_detail(request, user, grant_form=form)
+
+
+@require_permission(perms.USER_VIEW, perms.TEMPORARY_GRANT_VIEW, perms.MANAGE_USER_PERMISSIONS)
+@require_POST
+def temporary_grant_revoke(request, pk, grant_pk):
+    """Révocation anticipée d'un droit temporaire (D14), par le service des droits."""
+    grant = get_object_or_404(TemporaryGrant, pk=grant_pk, user__pk=pk)
+    try:
+        rights.revoke_temporary(request.user, grant)
+    except rights.RightsError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, _("Droit temporaire révoqué."))
+    return redirect('user_detail', pk=pk)
 
 @require_permission(perms.USER_ADD)
 def user_create(request):
@@ -51,13 +159,12 @@ def user_create(request):
     Création d'un nouvel utilisateur.
     """
     if request.method == 'POST':
-        form = CustomUserCreateForm(request.POST)
-        if form.is_valid() and _rights_allow(request, form, form.instance):
-            user = form.save()
+        form = CustomUserCreateForm(request.POST, actor=request.user)
+        if form.is_valid() and (user := _save_account(request, form)):
             messages.success(request, _("Utilisateur %(username)s créé avec succès.") % {'username': user.username})
-            return redirect('user_list')
+            return redirect('user_detail', pk=user.pk)
     else:
-        form = CustomUserCreateForm()
+        form = CustomUserCreateForm(actor=request.user)
     
     context = {
         'form': form,
@@ -65,20 +172,19 @@ def user_create(request):
     }
     return render(request, 'accounts/user_form.html', context)
 
-@require_permission(perms.USER_CHANGE)
+@require_permission(perms.USER_CHANGE, perms.USER_VIEW)
 def user_edit(request, pk):
     """
-    Édition d'un utilisateur existant.
+    Édition d'un utilisateur existant ; ramène à sa fiche (d'où la lecture des comptes, exigée aussi).
     """
     user_to_edit = get_object_or_404(CustomUser, pk=pk)
     if request.method == 'POST':
-        form = CustomUserForm(request.POST, instance=user_to_edit)
-        if form.is_valid() and _rights_allow(request, form, user_to_edit):
-            form.save()
+        form = CustomUserForm(request.POST, instance=user_to_edit, actor=request.user)
+        if form.is_valid() and _save_account(request, form):
             messages.success(request, _("Utilisateur %(username)s mis à jour.") % {'username': user_to_edit.username})
-            return redirect('user_list')
+            return redirect('user_detail', pk=user_to_edit.pk)
     else:
-        form = CustomUserForm(instance=user_to_edit)
+        form = CustomUserForm(instance=user_to_edit, actor=request.user)
     
     context = {
         'form': form,
@@ -158,3 +264,63 @@ def my_profile(request):
         'password_form': password_form,
         'page_title': "Mon profil",
     })
+
+
+# --- Rôles (groupes) ---
+
+@require_permission(perms.GROUP_VIEW)
+def group_list(request):
+    """Rôles : nom, membres (comptes non supprimés), nombre de permissions ; rôles par défaut signalés."""
+    groups = Group.objects.order_by('name').annotate(
+        members=Count('user', filter=Q(user__is_deleted=False), distinct=True),
+        permission_count=Count('permissions', distinct=True))
+    return render(request, 'accounts/group_list.html', {
+        'groups': groups,
+        'default_names': rights.DEFAULT_GROUP_NAMES,
+        'can_manage': has_permissions(request.user, (perms.MANAGE_GROUPS,)),
+        'page_title': _("Rôles"),
+    })
+
+
+def _group_form(request, group):
+    form = GroupForm(request.POST or None, instance=group)
+    if request.method == 'POST' and form.is_valid():
+        permissions = list(form.cleaned_data['permissions'])
+        try:
+            rights.check_group_save(request.user, form.instance, permissions)
+        except rights.RightsError as error:
+            form.add_error(None, str(error))
+        else:
+            with transaction.atomic():
+                group = form.save()
+                rights.apply_group_permissions(request.user, group, permissions)
+            messages.success(request, _("Rôle %(name)s enregistré.") % {'name': group.name})
+            return redirect('group_list')
+    title = _("Modifier le rôle %(name)s") % {'name': group.name} if group.pk else _("Nouveau rôle")
+    return render(request, 'accounts/group_form.html', {'form': form, 'group': group, 'page_title': title})
+
+
+@require_permission(perms.GROUP_VIEW, perms.MANAGE_GROUPS)
+def group_create(request):
+    """Création d'un rôle et de sa grille de permissions (on n'accorde que ce qu'on possède)."""
+    return _group_form(request, Group())
+
+
+@require_permission(perms.GROUP_VIEW, perms.MANAGE_GROUPS)
+def group_edit(request, pk):
+    """Renommage (sauf rôle par défaut) et grille de permissions d'un rôle dont on n'est pas membre."""
+    return _group_form(request, get_object_or_404(Group, pk=pk))
+
+
+@require_permission(perms.GROUP_VIEW, perms.MANAGE_GROUPS)
+@require_POST
+def group_delete(request, pk):
+    """Suppression d'un rôle : refusée pour un rôle par défaut, un rôle attribué ou un droit temporaire en cours."""
+    group = get_object_or_404(Group, pk=pk)
+    try:
+        rights.delete_group(request.user, group)
+    except rights.RightsError as error:
+        messages.error(request, str(error))
+    else:
+        messages.success(request, _("Rôle %(name)s supprimé.") % {'name': group.name})
+    return redirect('group_list')

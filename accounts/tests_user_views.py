@@ -36,6 +36,8 @@ def account_data(user, **changes):
             'email': user.email or f'{user.username}@example.com', 'role': user.role, 'language': user.language}
     if user.is_active:
         data['is_active'] = 'on'
+    if user.is_field_worker:  # case du formulaire depuis la phase 10 (E4), cochée comme le ferait le navigateur
+        data['is_field_worker'] = 'on'
     for name, value in changes.items():
         if value is None:
             data.pop(name, None)
@@ -48,12 +50,12 @@ def account_data(user, **changes):
 class UserViewsAccessTestCase(TestCase):
     """§ 6.1 pour user_list, user_create, user_edit, user_delete."""
 
-    # nom → (méthode, permission exigée, statut en cas d'accès)
+    # nom → (méthode, permissions exigées, statut en cas d'accès). user_edit ramène à la fiche : lecture exigée (E3).
     VIEWS = {
-        'user_list': ('get', perms.USER_VIEW, 200),
-        'user_create': ('get', perms.USER_ADD, 200),
-        'user_edit': ('get', perms.USER_CHANGE, 200),
-        'user_delete': ('post', perms.USER_DELETE, 302),
+        'user_list': ('get', (perms.USER_VIEW,), 200),
+        'user_create': ('get', (perms.USER_ADD,), 200),
+        'user_edit': ('get', (perms.USER_CHANGE, perms.USER_VIEW), 200),
+        'user_delete': ('post', (perms.USER_DELETE,), 302),
     }
 
     def setUp(self):
@@ -88,24 +90,25 @@ class UserViewsAccessTestCase(TestCase):
                 self.assertEqual(response.url, f'{LOGIN}?next={url}')
 
     def test_without_permission_gets_403(self):
-        for name, (_method, perm, _status) in self.VIEWS.items():
-            with self.subTest(view=name):
-                # Toutes les autres permissions du module, sauf celle de la vue.
-                others = [p for p in (perms.USER_VIEW, perms.USER_ADD, perms.USER_CHANGE, perms.USER_DELETE)
-                          if p != perm]
-                user = bare_user(f'v_none_{name}', *others)
-                self.assertEqual(self.call(name, user)[1].status_code, 403)
+        for name, (_method, required, _status) in self.VIEWS.items():
+            for perm in required:
+                with self.subTest(view=name, missing=perm):
+                    # Toutes les autres permissions du module, sauf celle-ci.
+                    others = [p for p in (perms.USER_VIEW, perms.USER_ADD, perms.USER_CHANGE, perms.USER_DELETE)
+                              if p != perm]
+                    user = bare_user(f'v_none_{name}_{perm.rsplit(".", 1)[1]}', *others)
+                    self.assertEqual(self.call(name, user)[1].status_code, 403)
 
     def test_individual_permission(self):
-        for name, (_method, perm, _status) in self.VIEWS.items():
+        for name, (_method, required, _status) in self.VIEWS.items():
             with self.subTest(view=name):
-                self.assertAllowed(name, bare_user(f'v_ind_{name}', perm))
+                self.assertAllowed(name, bare_user(f'v_ind_{name}', *required))
 
     def test_permission_through_a_group(self):
-        for name, (_method, perm, _status) in self.VIEWS.items():
+        for name, (_method, required, _status) in self.VIEWS.items():
             with self.subTest(view=name):
                 group = Group.objects.create(name=f'Groupe {name}')
-                group.permissions.add(permission(perm))
+                group.permissions.add(*[permission(perm) for perm in required])
                 user = bare_user(f'v_grp_{name}')
                 user.groups.add(group)
                 self.assertAllowed(name, user)
@@ -116,15 +119,15 @@ class UserViewsAccessTestCase(TestCase):
                 self.assertAllowed(name, self.root)
 
     def test_inactive_or_deleted_user_with_permission_is_refused(self):
-        for name, (_method, perm, _status) in self.VIEWS.items():
+        for name, (_method, required, _status) in self.VIEWS.items():
             with self.subTest(view=name, account='inactif'):
-                user = bare_user(f'v_off_{name}', perm)
+                user = bare_user(f'v_off_{name}', *required)
                 CustomUser.objects.filter(pk=user.pk).update(is_active=False)
                 url, response = self.call(name, user)
                 self.assertEqual(response.status_code, 302)
                 self.assertTrue(response.url.startswith(f'{LOGIN}?next='))
             with self.subTest(view=name, account='supprimé'):
-                user = bare_user(f'v_del_{name}', perm)
+                user = bare_user(f'v_del_{name}', *required)
                 CustomUser.objects.filter(pk=user.pk).update(is_deleted=True, deleted_at='2026-01-01T00:00:00Z')
                 self.assertEqual(self.call(name, user)[1].status_code, 403)
 
@@ -148,7 +151,8 @@ class UserViewsAccessTestCase(TestCase):
     def test_required_permissions_are_declared(self):
         from accounts import views
         expected = {'user_list': (perms.USER_VIEW,), 'user_create': (perms.USER_ADD,),
-                    'user_edit': (perms.USER_CHANGE,), 'user_delete': (perms.USER_DELETE,), 'my_profile': ()}
+                    'user_edit': (perms.USER_CHANGE, perms.USER_VIEW), 'user_delete': (perms.USER_DELETE,),
+                    'my_profile': ()}
         for name, required in expected.items():
             with self.subTest(view=name):
                 self.assertEqual(getattr(views, name).required_permissions, required)
@@ -224,7 +228,7 @@ class UserScreensRightsTestCase(TestCase):
     def test_editing_identity_needs_no_rights_management(self):
         editor = bare_user('s_editor', perms.USER_VIEW, perms.USER_CHANGE)
         response = self.edit(editor, self.target, first_name='Nouveau')
-        self.assertRedirects(response, reverse('user_list'), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse('user_detail', args=[self.target.pk]), fetch_redirect_response=False)
         self.assertEqual(self.fresh(self.target).first_name, 'Nouveau')
 
     def test_role_or_status_change_needs_manage_user_permissions(self):

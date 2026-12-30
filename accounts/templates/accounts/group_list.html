@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Rôles" %} | SMARTOPS{% endblock %}
+{% block page_title %}{% trans "Rôles" %}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    {% if can_manage %}
+    <div class="mb-6 flex justify-end">
+        <a href="{% url 'group_create' %}" data-action="group-create" class="px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
+            <i class="las la-plus text-xl" aria-hidden="true"></i>{% trans "Nouveau rôle" %}
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/50 border-b border-slate-100">
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Rôle" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Utilisateurs" %}</th>
+                    <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Permissions" %}</th>
+                    <th scope="col" class="px-6 py-4 text-right"><span class="sr-only">{% trans "Actions" %}</span></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                {% for group in groups %}
+                <tr data-group="{{ group.name }}">
+                    <td class="px-6 py-4 font-bold text-slate-800">
+                        {{ group.name }}
+                        {% if group.name in default_names %}<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500" data-default-group>{% trans "par défaut" %}</span>{% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600">{{ group.members }}</td>
+                    <td class="px-6 py-4 text-sm text-slate-600">{{ group.permission_count }}</td>
+                    <td class="px-6 py-4 text-right">
+                        {% if can_manage %}
+                        <div class="flex justify-end gap-2">
+                            <a href="{% url 'group_edit' group.pk %}" data-action="group-edit" aria-label="{% blocktrans with name=group.name %}Modifier le rôle {{ name }}{% endblocktrans %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition flex items-center justify-center">
+                                <i class="las la-edit text-xl" aria-hidden="true"></i>
+                            </a>
+                            {% if group.name not in default_names %}
+                            <form method="post" action="{% url 'group_delete' group.pk %}" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer ce rôle ?" %}{% endfilter %}')">
+                                {% csrf_token %}
+                                <button type="submit" data-action="group-delete" aria-label="{% blocktrans with name=group.name %}Supprimer le rôle {{ name }}{% endblocktrans %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition flex items-center justify-center">
+                                    <i class="las la-trash text-xl" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="px-6 py-10 text-center text-sm text-slate-400">{% trans "Aucun rôle." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

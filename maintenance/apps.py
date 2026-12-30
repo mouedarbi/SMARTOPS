@@ -8,11 +8,13 @@ Description : Configuration de l'application de maintenance (tickets et interven
 """
 
 from django.apps import AppConfig
+from django.utils.translation import gettext_lazy as _
 
 
 class MaintenanceConfig(AppConfig):
     """Configuration de l'application maintenance."""
     name = 'maintenance'
+    verbose_name = _("Maintenance")  # libellé des écrans de droits, par module
 
     def ready(self):
         from . import module_events  # noqa: F401  (événements des tickets pour les modules)
