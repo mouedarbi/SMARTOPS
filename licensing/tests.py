@@ -248,11 +248,9 @@ class PluginAdminAccessTestCase(TestCase):
             client = self.client_for(username)
             for name in self.URL_NAMES:
                 response = client.get(reverse(name))
-                self.assertEqual(response.status_code, 302, f'{username} {name}')
-                self.assertIn(reverse('login'), response.url)
+                self.assertEqual(response.status_code, 403, f'{username} {name}')
             response = client.post(reverse('plugin_list'), {'license_key': 'ABC'})
-            self.assertEqual(response.status_code, 302)
-            self.assertIn(reverse('login'), response.url)
+            self.assertEqual(response.status_code, 403)
 
     @patch('licensing.views.LicenseService.activate_plugin')
     def test_manager_cannot_activate_a_license(self, mock_activate):
