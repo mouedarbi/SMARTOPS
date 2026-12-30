@@ -3,7 +3,7 @@ Fichier : permissions.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.0
+Version : 1.1
 Description : Permissions Django du Core, sous la forme « app_label.codename ». C'est le seul endroit
               où une permission est écrite en toutes lettres : vues, API et gabarits passent par ces
               constantes. Les permissions métier (hors ajout, modification, suppression, consultation)
@@ -14,6 +14,7 @@ from functools import wraps
 
 from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import redirect
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 
 # --- Comptes utilisateurs (accounts.CustomUser) ---
@@ -224,3 +225,16 @@ def login_only(view=None, login_url=None):
 def uses_technician_portal(user):
     """Aiguillage (D1) : l'utilisateur a l'interface technicien mais pas le tableau de bord de gestion."""
     return has_permissions(user, (TECHNICIAN_PORTAL_ACCESS,)) and not has_permissions(user, (DASHBOARD_VIEW,))
+
+
+def technician_portal_redirect(view):
+    """
+    Aiguillage (D1) des points d'entrée de la gestion : qui a l'interface technicien sans le tableau de bord y est
+    renvoyé au lieu d'un 403. À placer au-dessus de `require_permission`, dont il garde `required_permissions`.
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if request.user.is_authenticated and uses_technician_portal(request.user):
+            return redirect('technician_dashboard')
+        return view(request, *args, **kwargs)
+    return wrapper

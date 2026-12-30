@@ -10,6 +10,13 @@
     <!-- Bannière de mises à jour (remplie par le script en bas de page) -->
     <div id="sync-notification" class="hidden mb-8"></div>
 
+    {% if unconfigured %}
+    <!-- Installation non personnalisée, sans le droit de la configurer -->
+    <div id="unconfigured-notice" class="mb-8 p-6 bg-amber-50 border border-amber-100 rounded-3xl text-sm font-bold text-amber-700">
+        {% trans "Le nom de la société n'est pas encore personnalisé : demandez-le à un utilisateur autorisé à modifier les paramètres du système." %}
+    </div>
+    {% endif %}
+
     <!-- En-tête de bienvenue -->
     <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
@@ -26,8 +33,9 @@
 
     <!-- Stats Rapides (Widgets) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        {% if perms.maintenance.view_maintenanceticket %}
         <!-- Widget 1 -->
-        <a href="{% url 'ticket_list' %}" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-blue-100 transition">
+        <a href="{% url 'ticket_list' %}" data-stat="tickets" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-blue-100 transition">
             <div class="h-12 w-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600">
                 <i class="las la-hard-hat text-2xl"></i>
             </div>
@@ -36,9 +44,11 @@
                 <p class="text-2xl font-black text-slate-800">{{ stats.tickets_count }}</p>
             </div>
         </a>
+        {% endif %}
 
+        {% if perms.inventory.view_equipment %}
         <!-- Widget 2 -->
-        <a href="{% url 'equipment_list' %}" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-emerald-100 transition">
+        <a href="{% url 'equipment_list' %}" data-stat="equipment" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-emerald-100 transition">
             <div class="h-12 w-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
                 <i class="las la-tools text-2xl"></i>
             </div>
@@ -47,9 +57,11 @@
                 <p class="text-2xl font-black text-slate-800">{{ stats.equipment_count }}</p>
             </div>
         </a>
+        {% endif %}
 
+        {% if perms.inventory.view_building %}
         <!-- Widget 3 -->
-        <a href="{% url 'building_list' %}" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-amber-100 transition">
+        <a href="{% url 'building_list' %}" data-stat="buildings" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-lg hover:shadow-amber-100 transition">
             <div class="h-12 w-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600">
                 <i class="las la-building text-2xl"></i>
             </div>
@@ -58,9 +70,11 @@
                 <p class="text-2xl font-black text-slate-800">{{ stats.buildings_count }}</p>
             </div>
         </a>
+        {% endif %}
 
+        {% if perms.inventory.view_client %}
         <!-- Widget 4 -->
-        <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4">
+        <div data-stat="clients" class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex items-center gap-4">
             <div class="h-12 w-12 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600">
                 <i class="las la-users text-2xl"></i>
             </div>
@@ -69,10 +83,12 @@
                 <p class="text-2xl font-black text-slate-800">{{ stats.clients_count }}</p>
             </div>
         </div>
+        {% endif %}
     </div>
 
 
-    <div class="mb-10">
+    {% if perms.maintenance.view_maintenanceticket %}
+    <div class="mb-10" id="recent-tickets">
         <!-- Activité récente (toute la largeur) -->
         <div>
             <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden min-h-[400px]">
@@ -129,11 +145,13 @@
 
     </div>
 
+    {% endif %}
+
     <!-- Droplets des modules (Extensions) : disposition sur mesure choisie par l'administrateur -->
     {% module_dashboard %}
 </div>
 
-{% if user.is_admin or user.is_superuser %}
+{% if perms.licensing.sync_portal %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Déclenchement de la synchro silencieuse (Throttle 24h géré côté serveur)
@@ -153,9 +171,9 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <p class="text-xs font-medium text-white/80">${data.module_updates.length} {% filter escapejs %}{% trans "module(s) peuvent être mis à jour." %}{% endfilter %}</p>
                             </div>
                         </div>
-                        <a href="{% url 'plugin_list' %}" class="px-6 py-3 bg-white text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-50 transition shadow-lg">
+                        {% if perms.licensing.view_plugin %}<a href="{% url 'plugin_list' %}" class="js-sync-update-link px-6 py-3 bg-white text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-50 transition shadow-lg">
                             {% filter escapejs %}{% trans "Mettre à jour maintenant" %}{% endfilter %}
-                        </a>
+                        </a>{% endif %}
                     </div>
                 `;
                 notif.classList.remove('hidden');
