@@ -14,7 +14,7 @@ from django.test import SimpleTestCase
 from django.urls import URLPattern, URLResolver, get_resolver
 
 # Applications dont les vues sont passées sous permissions (une par phase).
-CONVERTED_APPS = ('accounts', 'inventory', 'maintenance', 'licensing', 'system')
+CONVERTED_APPS = ('accounts', 'inventory', 'maintenance', 'licensing', 'system', 'technician')
 
 # Vues publiques des applications converties, chacune justifiée (D11). Clé : « module.nom ».
 PUBLIC_VIEWS = {
@@ -23,6 +23,11 @@ PUBLIC_VIEWS = {
     'inventory.views.equipment_public_report_view',
     # QR code de ce rapport : ne révèle que l'existence d'un numéro de série (INVENTAIRE O6).
     'inventory.views.equipment_qrcode_svg_view',
+    # Interface terrain : point d'entrée (aiguille vers la connexion ou le planning), connexion (n'ouvre la session
+    # qu'avec has_technician_portal) et déconnexion. Tests : technician.tests_permissions.
+    'technician.views.technician_root',
+    'technician.views.technician_login',
+    'technician.views.technician_logout',
 }
 
 # Vues dont l'accès dépend de l'objet demandé, contrôlé dans la vue et couvert par ses tests. Clé : « module.nom ».
@@ -73,6 +78,7 @@ class UrlCoverageTestCase(SimpleTestCase):
         self.assertIn('maintenance.media.protected_media', seen)
         self.assertIn('licensing.views.plugin_list_view', seen)
         self.assertIn('system.views.dashboard_view', seen)
+        self.assertIn('technician.views.technician_dashboard', seen)
 
     def test_public_views_exist(self):
         """Une entrée de la liste blanche qui ne correspond plus à aucune vue doit être retirée."""

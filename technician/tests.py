@@ -380,7 +380,7 @@ class TechnicianMenuPagesTests(TestCase):
         manager_client.login(username='boss', password='password123')
         for name in ('technician_history', 'technician_profile'):
             self.assertEqual(anonymous.get(reverse(name)).status_code, 302)
-            self.assertEqual(manager_client.get(reverse(name)).status_code, 302)
+            self.assertEqual(manager_client.get(reverse(name)).status_code, 403)
 
 
     def test_technician_chooses_language_from_profile(self):
