@@ -1,0 +1,52 @@
+name: Signaler un bug
+description: Un comportement inattendu ou une erreur de SMARTOPS.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème.
+        **Une faille de sécurité ?** N'ouvrez pas d'issue : suivez [SECURITY.md](https://github.com/mouedarbi/SMARTOPS/blob/main/SECURITY.md).
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Ce qui se passe, et ce que vous attendiez.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Se connecter avec un compte « Gestionnaire »
+        2. Ouvrir …
+        3. Cliquer sur …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de SMARTOPS
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Base de données
+      options:
+        - MySQL
+        - SQLite
+        - Autre
+  - type: input
+    id: environment
+    attributes:
+      label: Environnement
+      description: Système, version de Python, navigateur ou application mobile.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux ou captures
+      description: Retirez tout secret et toute donnée personnelle ou propre à un client.
+      render: text

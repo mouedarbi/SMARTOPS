@@ -40,7 +40,7 @@ SMARTOPS est une solution de gestion de maintenance (GMAO) de niveau entreprise,
 ### Limitations connues (Beta)
 
 - Pas d'inscription publique — les comptes sont créés par l'administrateur (système B2B)
-- Les récurrences automatiques de planning ne sont pas encore disponibles (prévues v0.3.0)
+- Les récurrences automatiques de planning ne sont pas encore disponibles (voir Roadmap)
 - Le portail Marketplace est un service séparé (SMARTOPS Portal)
 
 ---
@@ -199,13 +199,12 @@ Une entrée de menu d'un module peut exiger une permission (clé `permission` de
 
 ## Roadmap
 
-| Version | Objectif |
-|---|---|
-| `v0.1.0-alpha` | MVP — Authentification, Inventaire, Maintenance, Planning, Technicien |
-| `v0.2.0-beta` | REST API (DRF) + Documentation Swagger/OpenAPI, QR Codes, onglets d'intervention, rechargement à chaud des modules |
-| `v0.3.0` | Récurrences de planning, notifications temps réel |
-| `v1.0.0` | Release stable — production-ready |
-| `v1.1.0` | Contrôles d'accès par permissions Django, rôles éditables, droits temporaires, historique des droits |
+| Version | Contenu | Statut |
+|---|---|---|
+| `v0.1.0-alpha` | MVP — Authentification, Inventaire, Maintenance, Planning, Technicien | ✅ Publiée |
+| `v0.2.0-beta` | REST API (DRF) + Documentation Swagger/OpenAPI, QR Codes, onglets d'intervention, rechargement à chaud des modules | ✅ Publiée |
+| `v1.1.0` | Permissions Django et rôles éditables, interface FR/NL/EN, planning par technicien, tableau de bord sur mesure, modules (hooks, droplets) | ✅ Publiée |
+| Prochaines versions | Récurrences de planning, notifications temps réel, release stable production-ready | 🔜 |
 
 ---
 
@@ -268,6 +267,15 @@ Une entrée de menu d'un module peut exiger une permission (clé `permission` de
 - Système de licensing avec Hardware Binding
 - Moteur de plugins hot-plug
 - CI/CD via GitHub Actions
+
+---
+
+## Contribuer
+
+Les contributions sont les bienvenues : lisez le [guide de contribution](CONTRIBUTING.md) et le
+[code de conduite](CODE_OF_CONDUCT.md). Pour développer un module : [Développer un module](docs/developper-un-module.md).
+
+Une faille de sécurité ? Ne créez pas d'issue publique : suivez la [politique de sécurité](SECURITY.md).
 
 ---
 

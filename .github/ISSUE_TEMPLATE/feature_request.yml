@@ -1,0 +1,31 @@
+name: Proposer une évolution
+description: Une nouvelle fonctionnalité ou une amélioration.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Quel problème cette évolution résout-elle, et pour qui (gestionnaire, technicien, administrateur…) ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Ce que vous imaginez.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Où devrait-elle vivre ?
+      description: Une fonctionnalité propre à un métier se développe en module.
+      options:
+        - Dans le core
+        - Dans un module
+        - Je ne sais pas
