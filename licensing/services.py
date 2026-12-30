@@ -19,7 +19,7 @@ from system.models import SystemConfiguration
 logger = logging.getLogger(__name__)
 
 # Version du Core déclarée au Portail (à dynamiser plus tard).
-CORE_VERSION = "1.0.0"
+CORE_VERSION = "1.1.0"
 
 class LicenseService:
     """

@@ -4,7 +4,7 @@ Projet : SMARTOPS (Core Application)
 Application : api
 Auteur : Mohamed Ouedarbi
 Version : 1.1
-Description : ViewSets DRF pour l'API REST SMARTOPS v0.2.0, sous permissions Django (api/permissions.py).
+Description : ViewSets DRF pour l'API REST SMARTOPS v1.1.0, sous permissions Django (api/permissions.py).
 """
 
 import hmac
