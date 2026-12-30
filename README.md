@@ -215,10 +215,18 @@ Une entrée de menu d'un module peut exiger une permission (clé `permission` de
 - Tous les accès (écrans web, interface terrain, API REST, menus et boutons) sont contrôlés par les permissions
   Django ; les rôles sont des groupes éditables (*Paramètres → Rôles*).
 - Écrans des utilisateurs et des rôles : droits effectifs par module avec leur origine, droits temporaires,
-  historique des changements de droits.
-- Statut « Intervenant terrain » indépendant des droits.
+  historique des changements de droits ; statut « Intervenant terrain » indépendant des droits.
 - Application mobile : le champ `role` du jeton JWT et de `/api/v1/auth/me/` est conservé, calculé à partir des
   groupes.
+- Interface en français, néerlandais et anglais, au choix de chaque utilisateur.
+- Planning par technicien, interventions d'équipe, types d'intervention configurables, annulation, réassignation
+  et ticket de suite ; liste des interventions en onglets avec tri, filtres et pagination.
+- Interface terrain : interventions en retard, fiche de l'appareil, itinéraire, géolocalisation au démarrage.
+- Leads et prospects, numéro client, archivage des clients, lieux et appareils.
+- Tableau de bord sur mesure (droplets des modules), menu repliable, notifications, fonctionnement sans Internet.
+- Modules : hooks des tickets, blocs de fiche, champs de formulaire, données dans l'API, dépendances ; guide de
+  développement ; enregistrement de l'installation auprès du Portail.
+- Limitation des tentatives de connexion ; `SECRET_KEY` fournie uniquement par l'environnement.
 
 **Changements pour les modules** (incompatibles avec le code qui s'appuyait sur le rôle) :
 
