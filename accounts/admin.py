@@ -3,8 +3,8 @@ Fichier : admin.py
 Projet : SMARTOPS (Core Application)
 Application : accounts
 Auteur : Mohamed Ouedarbi
-Version : 1.1
-Description : Administration Django des utilisateurs (rôle métier et suppression logique), des groupes et de
+Version : 1.2
+Description : Administration Django des utilisateurs (intervenant terrain, suppression logique), des groupes et de
               l'historique des changements de droits. Les formulaires d'utilisateur et de groupe appliquent les
               règles anti-escalade du service accounts.rights ; l'historique est en lecture seule.
 """
@@ -16,7 +16,6 @@ from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 from django.contrib.auth.models import Group
 
 from accounts import rights
-from accounts.permissions import ROLE_GROUPS
 
 from .models import CustomUser, PermissionChange, TemporaryGrant
 
@@ -30,7 +29,7 @@ class ActorFormMixin:
 
 
 class UserRightsFormMixin:
-    """Applique accounts.rights.check_user_change aux groupes, permissions, drapeaux et rôle saisis."""
+    """Applique accounts.rights.check_user_change aux groupes, permissions et drapeaux saisis."""
 
     actor = None
 
@@ -42,10 +41,6 @@ class UserRightsFormMixin:
         old_permissions = set(current.user_permissions.all()) if current else set()
         new_groups = set(cleaned.get('groups', old_groups) or ())
         new_permissions = set(cleaned.get('user_permissions', old_permissions) or ())
-        # Pendant la transition (P1), un rôle nouveau ou changé place l'utilisateur dans le groupe de ce rôle.
-        role = cleaned.get('role')
-        if role and (current is None or current.role != role):
-            new_groups |= set(Group.objects.filter(name=ROLE_GROUPS.get(role)))
         flags = {name: cleaned[name] for name in rights.FLAGS if name in cleaned}
         changed_flags = {name: value for name, value in flags.items()
                          if (getattr(current, name) if current else CustomUser._meta.get_field(name).default) != value}
@@ -88,16 +83,17 @@ class GroupRightsForm(forms.ModelForm):
 
 
 class CustomUserAdmin(ActorFormMixin, UserAdmin):
-    """Administration des utilisateurs : ajoute le rôle métier et la suppression logique."""
+    """Administration des utilisateurs : ajoute l'intervenant terrain, la langue et la suppression logique."""
     model = CustomUser
     form = RightsUserChangeForm
     add_form = RightsUserCreationForm
-    list_display = ['username', 'email', 'role', 'is_staff', 'is_deleted']
+    list_display = ['username', 'email', 'is_field_worker', 'is_staff', 'is_deleted']
+    list_filter = UserAdmin.list_filter + ('is_field_worker',)
     fieldsets = UserAdmin.fieldsets + (
-        ('Informations Métier', {'fields': ('role', 'is_deleted', 'deleted_at')}),
+        ('Informations Métier', {'fields': ('is_field_worker', 'language', 'is_deleted', 'deleted_at')}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Informations Métier', {'fields': ('role',)}),
+        ('Informations Métier', {'fields': ('is_field_worker',)}),
     )
     # Suppression logique uniquement, depuis l'application (contrôle des interventions ouvertes) :
     # une suppression définitive retirerait le technicien de son historique d'interventions.

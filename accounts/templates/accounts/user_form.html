@@ -47,11 +47,6 @@
                     {{ form.email }}
                 </div>
                 <div>
-                    <label for="{{ form.role.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Rôle (application mobile)" %}</label>
-                    {{ form.role }}
-                    <p class="mt-1 text-xs text-slate-400">{% trans "Le rôle donne son groupe par défaut." %}</p>
-                </div>
-                <div>
                     <label for="{{ form.language.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Langue" %}</label>
                     {{ form.language }}
                 </div>
@@ -71,9 +66,8 @@
                     <div class="flex flex-wrap gap-4">
                     {% for choice in form.group_choices %}
                         <label class="flex items-center gap-2 text-sm text-slate-700">
-                            <input type="checkbox" name="groups" value="{{ choice.group.pk }}" data-role-group="{{ choice.role }}"{% if choice.checked %} checked{% endif %}{% if choice.locked %} disabled aria-disabled="true"{% endif %} class="h-4 w-4 rounded border-slate-300 text-blue-600">
+                            <input type="checkbox" name="groups" value="{{ choice.group.pk }}"{% if choice.checked %} checked{% endif %} class="h-4 w-4 rounded border-slate-300 text-blue-600">
                             {{ choice.group.name }}
-                            <span class="text-[10px] font-bold text-slate-400" data-role-note{% if not choice.locked %} hidden{% endif %}>{% trans "donné par le rôle" %}</span>
                         </label>
                     {% endfor %}
                     </div>
@@ -105,23 +99,4 @@
         </form>
     </div>
 </div>
-{% if form.groups %}
-<script>
-// Le groupe du rôle choisi est coché et verrouillé (attribué par le rôle) ; les autres redeviennent libres.
-(function () {
-    var role = document.getElementById('{{ form.role.id_for_label }}');
-    if (!role) { return; }
-    role.addEventListener('change', function () {
-        document.querySelectorAll('input[data-role-group]').forEach(function (box) {
-            var note = box.parentNode.querySelector('[data-role-note]');
-            var locked = box.dataset.roleGroup !== '' && box.dataset.roleGroup === role.value;
-            if (locked) { box.dataset.wasChecked = box.checked ? '1' : ''; box.checked = true; }
-            else if (box.disabled) { box.checked = box.dataset.wasChecked === '1'; }
-            box.disabled = locked;
-            if (note) { note.hidden = !locked; }
-        });
-    });
-})();
-</script>
-{% endif %}
 {% endblock %}

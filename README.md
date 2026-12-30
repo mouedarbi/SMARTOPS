@@ -20,7 +20,7 @@ SMARTOPS est une solution de gestion de maintenance (GMAO) de niveau entreprise,
 |---|---|---|
 | **Authentification** | Connexion / Déconnexion | ✅ Opérationnel |
 | **Comptes** | Gestion des utilisateurs (création, édition, suppression logique) | ✅ Opérationnel |
-| **Comptes** | Rôles : Admin, Manager, Technicien | ✅ Opérationnel |
+| **Comptes** | Rôles éditables (groupes Django) et permissions par utilisateur — voir « Rôles et permissions » | ✅ Opérationnel |
 | **Inventaire** | Gestion des Clients B2B | ✅ Opérationnel |
 | **Inventaire** | Gestion des Lieux par client | ✅ Opérationnel |
 | **Inventaire** | Gestion des Équipements avec champs personnalisés (JSON) | ✅ Opérationnel |
@@ -129,9 +129,62 @@ Remplacez `SECRET_KEY` par une valeur longue et aléatoire, par exemple celle qu
 
 ```bash
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py createsuperuser   # rôle Administrateur ; tous les droits en tant que superutilisateur
 python manage.py runserver 0.0.0.0:8000
 ```
+
+---
+
+## Rôles et permissions
+
+Tout accès est contrôlé par les **permissions Django** : écrans web, interface terrain, API REST, menus et boutons.
+Un **rôle** est un **groupe Django** ; il se crée et se modifie dans *Paramètres → Rôles*.
+
+### Rôles fournis
+
+| Rôle | Ce qu'il donne |
+|---|---|
+| **Administrateur** | Tout le Gestionnaire, plus les comptes, les droits, les rôles, l'historique, les modules et licences, la disposition du tableau de bord et l'interface terrain |
+| **Gestionnaire** | Tableau de bord, configuration, référentiel (clients, lieux, équipements, types), interventions (création, assignation, clôture), techniciens, photos |
+| **Technicien** | Interface terrain seulement |
+
+Les trois rôles fournis gardent leur nom (ni renommés, ni supprimés) ; leurs permissions restent modifiables.
+La suppression définitive d'une intervention n'est donnée à aucun rôle : elle est réservée au superutilisateur.
+
+### Principes
+
+- **Permissions** : celles que Django crée pour chaque modèle (consulter, ajouter, modifier, supprimer) et des
+  permissions métier (`assign_ticket`, `close_ticket`, `access_technician_portal`, `view_dashboard`,
+  `install_module`, `manage_user_permissions`, `manage_groups`…). Toutes sont déclarées dans
+  `accounts/permissions.py`, seul endroit où elles sont écrites en toutes lettres.
+- **Un écran exige aussi la lecture de ce qu'il affiche** (par exemple, créer une intervention exige de pouvoir
+  consulter clients, lieux, équipements et techniciens). Sans le droit : page 403 ; sans connexion : page de
+  connexion.
+- **Intervenant terrain** : une case du compte, indépendante des droits. Elle crée le profil Technicien (planning,
+  assignation). L'interface terrain exige cette case **et** la permission `access_technician_portal`.
+- **Droits temporaires** : un rôle ou une permission accordé pour une période (début, fin, motif), sans tâche
+  planifiée ; révocable à tout moment. La gestion des droits ne s'accorde jamais temporairement.
+- **Fiche utilisateur** : droits effectifs regroupés par module, chacun avec son origine (individuel, via un rôle,
+  temporaire), droits temporaires et historique de tous les changements de droits (qui, quand, quoi).
+
+### Règles anti-escalade
+
+1. Seul un superutilisateur accorde ou retire les statuts superutilisateur et équipe.
+2. Personne ne modifie ses propres droits, ni un rôle dont il est membre (sauf le superutilisateur).
+3. On n'accorde que ce que l'on possède soi-même de façon permanente.
+4. Le dernier superutilisateur actif ne peut être ni rétrogradé ni désactivé.
+5. Toute modification de droits est tracée, y compris depuis l'administration Django.
+
+### Application mobile
+
+Le jeton JWT et `/api/v1/auth/me/` fournissent toujours un champ `role` (`admin`, `manager` ou `technician`),
+calculé à partir des rôles : Administrateur → `admin`, sinon Gestionnaire → `manager`, sinon `technician`.
+Un droit temporaire ne le change pas. Ce champ n'autorise rien : l'API applique les mêmes permissions que le web.
+
+### Modules
+
+Les permissions d'un module sont créées par ses migrations et apparaissent dans les grilles, regroupées par module.
+Une entrée de menu d'un module peut exiger une permission (clé `permission` de `register_menu_items`).
 
 ---
 

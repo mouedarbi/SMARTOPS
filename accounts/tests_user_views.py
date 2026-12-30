@@ -33,7 +33,10 @@ def bare_user(username, *labels, **extra):
 
 def account_data(user, **changes):
     data = {'username': user.username, 'first_name': user.first_name, 'last_name': user.last_name,
-            'email': user.email or f'{user.username}@example.com', 'role': user.role, 'language': user.language}
+            'email': user.email or f'{user.username}@example.com', 'language': user.language,
+            # Groupes et permissions cochés, comme le navigateur les envoie (phase 11 : plus de rôle).
+            'groups': [str(pk) for pk in user.groups.values_list('pk', flat=True)],
+            'user_permissions': [str(pk) for pk in user.user_permissions.values_list('pk', flat=True)]}
     if user.is_active:
         data['is_active'] = 'on'
     if user.is_field_worker:  # case du formulaire depuis la phase 10 (E4), cochée comme le ferait le navigateur
@@ -231,15 +234,19 @@ class UserScreensRightsTestCase(TestCase):
         self.assertRedirects(response, reverse('user_detail', args=[self.target.pk]), fetch_redirect_response=False)
         self.assertEqual(self.fresh(self.target).first_name, 'Nouveau')
 
-    def test_role_or_status_change_needs_manage_user_permissions(self):
+    def test_groups_or_status_change_needs_manage_user_permissions(self):
         editor = bare_user('s_editor2', perms.USER_VIEW, perms.USER_CHANGE)
-        self.assertRefused(self.edit(editor, self.target, role='manager'))
+        managers = Group.objects.get(name=perms.GROUP_MANAGER)
+        # Sans la gestion des droits, les groupes ne sont pas proposés : ceux envoyés quand même sont ignorés.
+        self.assertEqual(self.edit(editor, self.target, groups=[str(managers.pk)]).status_code, 302)
         self.assertRefused(self.edit(editor, self.target, is_active=None))
         target = self.fresh(self.target)
         self.assertEqual((target.role, target.is_active), ('technician', True))
+        self.assertEqual(list(target.groups.values_list('name', flat=True)), [perms.GROUP_TECHNICIAN])
 
-    def test_nobody_changes_their_own_role_or_status(self):
-        self.assertRefused(self.edit(self.admin, self.admin, role='manager'))
+    def test_nobody_changes_their_own_groups_or_status(self):
+        managers = Group.objects.get(name=perms.GROUP_MANAGER)
+        self.assertRefused(self.edit(self.admin, self.admin, groups=[str(managers.pk)]))
         self.assertRefused(self.edit(self.admin, self.admin, is_active=None))
         admin = self.fresh(self.admin)
         self.assertEqual((admin.role, admin.is_active), ('admin', True))
@@ -248,10 +255,11 @@ class UserScreensRightsTestCase(TestCase):
 
     def test_only_owned_rights_are_granted(self):
         editor = bare_user('s_editor3', perms.USER_VIEW, perms.USER_CHANGE, perms.MANAGE_USER_PERMISSIONS)
-        self.assertRefused(self.edit(editor, self.target, role='admin'))
+        administrators = str(Group.objects.get(name=perms.GROUP_ADMINISTRATOR).pk)
+        self.assertRefused(self.edit(editor, self.target, groups=[administrators]))
         self.assertEqual(self.fresh(self.target).role, 'technician')
-        # L'Administrateur possède tout ce que donne le rôle admin : accepté, comme aujourd'hui.
-        self.assertEqual(self.edit(self.admin, self.target, role='admin').status_code, 302)
+        # L'Administrateur possède tout ce que donne le groupe Administrateur : accepté, comme aujourd'hui.
+        self.assertEqual(self.edit(self.admin, self.target, groups=[administrators]).status_code, 302)
         self.assertEqual(self.fresh(self.target).role, 'admin')
 
     def test_last_superuser_cannot_be_deactivated(self):
@@ -275,17 +283,20 @@ class UserScreensRightsTestCase(TestCase):
         self.client.post(reverse('user_delete', args=[self.target.pk]))
         self.assertTrue(self.fresh(self.target).is_deleted)
 
-    def test_create_with_a_role_needs_rights_management(self):
+    def test_create_with_groups_needs_rights_management(self):
+        technicians = str(Group.objects.get(name=perms.GROUP_TECHNICIAN).pk)
         creator = bare_user('s_creator', perms.USER_VIEW, perms.USER_ADD)
         self.client.force_login(creator)
-        data = {'username': 's_new', 'email': 'new@example.com', 'role': 'technician', 'language': 'fr',
-                'is_active': 'on', 'password': 'Une-phrase-de-passe-42'}
-        response = self.client.post(reverse('user_create'), data)
-        self.assertRefused(response)
-        self.assertFalse(CustomUser.objects.filter(username='s_new').exists())
-        self.client.force_login(self.admin)
+        data = {'username': 's_new', 'email': 'new@example.com', 'language': 'fr', 'is_active': 'on',
+                'password': 'Une-phrase-de-passe-42', 'groups': [technicians]}
+        # Sans la gestion des droits : compte créé, sans aucun groupe (les groupes ne sont pas proposés).
         self.assertEqual(self.client.post(reverse('user_create'), data).status_code, 302)
-        self.assertTrue(CustomUser.objects.filter(username='s_new', role='technician').exists())
+        self.assertFalse(CustomUser.objects.get(username='s_new').groups.exists())
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(reverse('user_create'), {**data, 'username': 's_new2',
+                                                                    'email': 'n2@example.com'}).status_code, 302)
+        self.assertEqual(list(CustomUser.objects.get(username='s_new2').groups.values_list('name', flat=True)),
+                         [perms.GROUP_TECHNICIAN])
 
     def test_status_change_is_recorded_with_its_author(self):
         self.assertEqual(self.edit(self.admin, self.target, is_active=None).status_code, 302)
