@@ -35,7 +35,8 @@ class SmartOpsHookSpecs:
         'url': str (facultatif : lien « Ouvrir »), 'wide': bool (facultatif : deux colonnes), 'order': int
         (facultatif, 100 par défaut), 'key': str (facultatif : identifiant stable du droplet dans le module,
         'main' par défaut), 'default': bool (facultatif : affiché tant que l'administrateur n'a rien choisi,
-        True par défaut)}. Le gabarit reçoit `request` et les clés de `context` ; `context` peut être une fonction
+        True par défaut), 'permission': str ou liste (facultatif : droplet montré seulement à qui a ces permissions,
+        comme une entrée de menu)}. Le gabarit reçoit `request` et les clés de `context` ; `context` peut être une fonction
         sans argument, appelée seulement si le droplet est affiché. L'administrateur choisit les droplets affichés
         dans Paramètres > Modules.
         """
@@ -52,7 +53,8 @@ class SmartOpsHookSpecs:
         Blocs ajoutés à une fiche du Core. `target` : 'client', 'building', 'equipment', 'technician',
         'ticket' (fiche de gestion) ou 'technician_ticket' (appli web technicien) ; `obj` : l'objet affiché.
         Retourne une liste de blocs : {'title': str, 'icon': 'la-…', 'template': 'paquet/_bloc.html',
-        'context': dict, 'order': int (facultatif, 100 par défaut)}. Le gabarit reçoit `obj`, `request`
+        'context': dict, 'order': int (facultatif, 100 par défaut), 'permission': str ou liste (facultatif : bloc
+        montré seulement à qui a ces permissions)}. Le gabarit reçoit `obj`, `request`
         et les clés de `context`.
         """
 

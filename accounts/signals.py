@@ -29,3 +29,7 @@ def connect_signals():
     post_init.connect(remember_loaded_flags, sender=CustomUser, dispatch_uid='accounts.remember_loaded_flags')
     post_save.connect(record_flag_changes, sender=CustomUser, dispatch_uid='accounts.record_flag_changes')
     audit.connect_history_signals()
+    # Droits par défaut d'un module, à sa première installation (après la création de ses permissions).
+    from django.db.models.signals import post_migrate
+    from accounts.module_rights import module_defaults_after_migrate
+    post_migrate.connect(module_defaults_after_migrate, dispatch_uid='accounts.module_default_rights')

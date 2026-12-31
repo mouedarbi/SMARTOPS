@@ -14,6 +14,7 @@ from django import template
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
+from plugins_system.context_processors import visible_to
 from plugins_system.hooks import call_hook, collect
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ def module_panels(context, target, obj, zone=None):
     """
     request = context.get('request')
     panels = collect('register_detail_panels', target=target, obj=obj, request=request)
+    user = getattr(request, 'user', None)
+    panels = [p for p in panels if visible_to(p, user)]  # clé `permission` facultative, comme les menus
     if zone:
         panels = [p for p in panels if p.get('zone', 'side') == zone]
     html = []
@@ -79,7 +82,10 @@ def shown_droplets(request):
     except Exception:
         plugins = {}
     found = []
+    user = getattr(request, 'user', None)
     for name, droplet in droplets_by_module(request):
+        if not visible_to(droplet, user):
+            continue  # clé `permission` facultative, comme les menus
         plugin = plugins.get(name)
         if plugin is None or plugin.droplet_shown(droplet['key'], droplet['default']):
             found.append((name, droplet))

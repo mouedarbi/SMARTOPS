@@ -49,8 +49,25 @@ def permission_label(permission):
     return permission.name
 
 
+def is_loaded(app_label):
+    """Vrai si l'application est chargée ; faux pour un module désactivé ou désinstallé (permissions conservées)."""
+    try:
+        apps.get_app_config(app_label)
+    except LookupError:
+        return False
+    return True
+
+
 def all_permissions():
-    return Permission.objects.select_related('content_type')
+    """Permissions proposées dans les écrans : celles des applications chargées seulement."""
+    labels = {config.label for config in apps.get_app_configs()}
+    return Permission.objects.select_related('content_type').filter(content_type__app_label__in=labels)
+
+
+def hidden_permission_ids(permissions):
+    """Identifiants des permissions de `permissions` (QuerySet) d'un module non chargé : à conserver à l'enregistrement."""
+    labels = {config.label for config in apps.get_app_configs()}
+    return list(permissions.exclude(content_type__app_label__in=labels).values_list('pk', flat=True))
 
 
 def by_module(items):
@@ -60,6 +77,8 @@ def by_module(items):
     """
     modules = defaultdict(list)
     for permission, data in items:
+        if not is_loaded(permission.content_type.app_label):
+            continue  # module désactivé ou désinstallé : ses droits ne s'affichent pas
         modules[permission.content_type.app_label].append(
             {'permission': permission, 'code': permission_code(permission), 'label': permission_label(permission),
              **data})

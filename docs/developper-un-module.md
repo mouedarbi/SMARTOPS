@@ -46,8 +46,8 @@ déclarés dans `plugins_system/hookspecs.py` du Core. Deux règles valent pour 
 
 | Hook | Appelé par le Core | Retour attendu |
 |---|---|---|
-| `register_menu_items()` | Barre latérale | `[{'label', 'url', 'icon'}]` |
-| `register_detail_panels(target, obj, request)` | Fiches `client`, `building`, `equipment`, `technician`, `ticket` (gestion) et `technician_ticket` (appli technicien) | `[{'title', 'icon', 'template', 'context', 'order'}]` ; le gabarit reçoit `obj`, `request` et `context` |
+| `register_menu_items()` | Barre latérale | `[{'label', 'url', 'icon', 'permission'}]` |
+| `register_detail_panels(target, obj, request)` | Fiches `client`, `building`, `equipment`, `technician`, `ticket` (gestion) et `technician_ticket` (appli technicien) | `[{'title', 'icon', 'template', 'context', 'order', 'permission'}]` ; le gabarit reçoit `obj`, `request` et `context` |
 | `extend_form(form_name, form)` | Formulaires `ticket`, `client`, `building`, `equipment` | Ajoute des champs dans `form.fields` (préfixer leur nom par le module) |
 | `form_saved(form_name, form, instance)` | Après l'enregistrement de ces formulaires | Enregistre les champs du module (`form.cleaned_data`) |
 | `on_ticket_created(ticket)` | Création d'un ticket (web, appli, API), après validation de la transaction | — |
@@ -58,7 +58,7 @@ déclarés dans `plugins_system/hookspecs.py` du Core. Deux règles valent pour 
 
 Un module peut appeler lui-même ces hooks génériques pour ses propres objets, avec ses propres noms
 (`target`, `form_name`) : c'est ainsi que Chantiers ouvre sa fiche, son formulaire et son onglet Relevé aux modules de métier.
-| `register_dashboard_widgets(request)` | Tableau de bord (droplets, entre les chiffres et l'activité récente) | `[{'key', 'title', 'icon', 'template', 'context', 'url', 'wide', 'order', 'default'}]` ; une carte par droplet, `wide` = deux colonnes, `url` = lien « Ouvrir », `key` = identifiant stable du droplet dans le module (`main` par défaut), `default: False` = masqué tant que l'administrateur ne l'active pas (Paramètres > Modules), `context` peut être une fonction, appelée seulement si le droplet est affiché ; l'administrateur place les droplets dans des rangées de 1 à 3 colonnes (« Personnaliser » sur le tableau de bord), repérés par « paquet:key » : ne pas changer la `key` d'un droplet existant |
+| `register_dashboard_widgets(request)` | Tableau de bord (droplets, entre les chiffres et l'activité récente) | `[{'key', 'title', 'icon', 'template', 'context', 'url', 'wide', 'order', 'default', 'permission'}]` ; une carte par droplet, `wide` = deux colonnes, `url` = lien « Ouvrir », `key` = identifiant stable du droplet dans le module (`main` par défaut), `default: False` = masqué tant que l'administrateur ne l'active pas (Paramètres > Modules), `context` peut être une fonction, appelée seulement si le droplet est affiché ; l'administrateur place les droplets dans des rangées de 1 à 3 colonnes (« Personnaliser » sur le tableau de bord), repérés par « paquet:key » : ne pas changer la `key` d'un droplet existant |
 | `extend_ticket_api(ticket, request)` | Sérialisation d'un ticket dans l'API (application mobile) | Dictionnaire JSON, placé dans `modules[<paquet>]` |
 
 Pas encore appelés par le Core : `enrich_template_context`, `register_periodic_tasks`,
@@ -87,6 +87,49 @@ class ChantiersPlugin:
 
 plugin_implementation = ChantiersPlugin()
 ```
+
+### Droits d'un module
+
+Les droits d'un module sont des permissions Django ordinaires : celles de ses modèles (`view_`, `add_`, `change_`,
+`delete_`) et ses permissions métier (`Meta.permissions`). `migrate` les crée à l'installation ; l'écran
+Utilisateurs > Rôles et la fiche d'un utilisateur les présentent dans une section au nom du module
+(`verbose_name` de son `AppConfig`).
+
+**Vérifier un droit.** Une vue utilise `accounts.permissions.require_permission('paquet.codename', ...)` (toutes
+exigées), un gabarit `perms.paquet.codename`, le reste du code `user.has_perm('paquet.codename')`. Jamais un nom de
+groupe ni un ancien rôle : l'administrateur compose ses propres rôles. L'accès à l'appli technicien se vérifie par
+`accounts.permissions.has_technician_portal(user)`.
+
+**Masquer un élément.** La clé facultative `permission` (une chaîne `'paquet.codename'` ou une liste, toutes
+exigées) d'une entrée de menu, d'un droplet ou d'un bloc de fiche le réserve aux comptes qui ont ces permissions.
+Sans clé, l'élément est visible de tous. Elle masque seulement : la vue appelée doit vérifier elle-même le droit.
+
+**Droits par défaut.** À la première installation, le Core donne les permissions du module aux rôles par défaut
+selon l'attribut `default_role_permissions` de l'`AppConfig` :
+
+```python
+from django.apps import AppConfig
+
+
+class ReleveConfig(AppConfig):
+    name = 'releve'
+    verbose_name = "Relevés"
+    default_role_permissions = {
+        'Gestionnaire': ['view_releve', 'change_releve', 'valider_releve'],
+        'Technicien': ['view_releve'],
+    }
+```
+
+- Rôles possibles : `Administrateur`, `Gestionnaire`, `Technicien` (un autre nom est ignoré et journalisé).
+- Valeur : une liste de codenames du module (`'codename'` ou `'paquet.codename'`), ou `'__all__'`.
+- Sans mention de l'`Administrateur`, il reçoit toutes les permissions du module, pour pouvoir les distribuer.
+- Seules les permissions du module sont données : jamais celles du Core ou d'un autre module.
+- Appliqué une seule fois par module : une mise à jour ou une réinstallation ne réapplique rien, les choix de
+  l'administrateur sont conservés. L'historique des droits trace ces attributions (auteur : système).
+
+**Module désactivé ou désinstallé.** Ses permissions disparaissent des écrans de droits et des droits effectifs,
+mais restent en base : enregistrer un rôle ou un utilisateur ne les efface pas, et la réactivation ou la
+réinstallation les retrouve telles quelles.
 
 ### Dépendances entre modules
 
