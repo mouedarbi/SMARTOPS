@@ -751,6 +751,59 @@ class GroupScreensTestCase(TestCase):
 
 
 @override_settings(**FAST)
+class TechnicalPermissionsTestCase(TestCase):
+    """Permissions des composants internes de Django : jamais proposées ; celles déjà données sont conservées."""
+
+    TECHNICAL = ('contenttypes.view_contenttype', 'sessions.view_session', 'admin.view_logentry',
+                 'token_blacklist.view_blacklistedtoken')
+
+    def setUp(self):
+        self.root = CustomUser.objects.create_superuser(username='x_root', email='x@example.com', password='pass')
+        self.target = CustomUser.objects.create_user(username='x_target', password='pass', role='technician',
+                                                     email='xt@example.com')
+        self.group = Group.objects.create(name='Lecteurs')
+        self.client.force_login(self.root)
+
+    def test_never_offered(self):
+        for url in (reverse('group_create'), reverse('group_edit', args=[self.group.pk]), reverse('user_create'),
+                    reverse('user_edit', args=[self.target.pk])):
+            html = self.client.get(url).content.decode()
+            self.assertIn('data-module="maintenance"', html)
+            for label in self.TECHNICAL:
+                with self.subTest(url=url, label=label):
+                    self.assertNotIn(f'data-module="{label.partition(".")[0]}"', html)
+                    self.assertNotIn(f'data-code="{label}"', html)
+        html = self.client.get(reverse('user_detail', args=[self.target.pk])).content.decode()
+        self.assertIn(perms.CLIENT_VIEW, html)
+        for label in self.TECHNICAL:
+            with self.subTest(ecran='droit temporaire', label=label):
+                self.assertNotIn(label, html)
+
+    def test_refused_when_sent_anyway(self):
+        for label in self.TECHNICAL:
+            with self.subTest(label=label):
+                response = self.client.post(reverse('group_edit', args=[self.group.pk]),
+                                            {'name': 'Lecteurs', 'permissions': [str(permission(label).pk)]})
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('permissions', response.context['form'].errors)
+                self.assertFalse(self.group.permissions.exists())
+
+    def test_already_given_are_kept_and_shown_on_the_user(self):
+        held = permission('sessions.view_session')
+        self.group.permissions.add(held)
+        self.target.user_permissions.add(held)
+        self.client.post(reverse('group_edit', args=[self.group.pk]),
+                         {'name': 'Lecteurs', 'permissions': [str(permission(perms.CLIENT_VIEW).pk)]})
+        self.assertEqual(set(self.group.permissions.all()), {held, permission(perms.CLIENT_VIEW)})
+        response = self.client.post(reverse('user_edit', args=[self.target.pk]), account_data(
+            self.target, user_permissions=[str(permission(perms.CLIENT_VIEW).pk)]))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(set(fresh(self.target).user_permissions.all()), {held, permission(perms.CLIENT_VIEW)})
+        codes = {row['code'] for module in effective_rights(fresh(self.target)) for row in module['permissions']}
+        self.assertIn('sessions.view_session', codes)
+
+
+@override_settings(**FAST)
 class RolesMenuTestCase(TestCase):
 
     def menu(self, user):
