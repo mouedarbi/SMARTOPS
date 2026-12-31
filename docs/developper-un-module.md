@@ -1,6 +1,6 @@
 # Développer un module SMARTOPS
 
-Chaque module a son propre dépôt, `SMARTOPS_MODULE_<SLUG>` (ex. `SMARTOPS_MODULE_VISITE_CHANTIER`), avec à la racine :
+Chaque module a son propre dépôt, `SMARTOPS_MODULE_<SLUG>` (ex. `SMARTOPS_MODULE_CONTRATS`), avec à la racine :
 
 ```
 module.json          manifeste : identité, version, compatibilité, menu, modules requis
@@ -12,7 +12,7 @@ tools/run_tests.sh       tests dans le Core, base en mémoire
 
 Les dépôts des modules requis sont clonés à côté (`../SMARTOPS_MODULE_<SLUG>`), le Core dans `../SMARTOPS`.
 `tools/run_tests.sh` ajoute d'office les modules requis ; on peut en ajouter d'autres par leur slug
-(ex. `tools/run_tests.sh protection-incendie-passive`).
+(ex. `tools/run_tests.sh contrats`).
 
 Livrer une version : changer la version dans `module.json` **et** `pyproject.toml`, construire l'archive, la publier
 sur le Portal (nouvelle version du module), ou l'installer dans un Core (`venv/bin/pip install <archive>`,
@@ -57,7 +57,7 @@ déclarés dans `plugins_system/hookspecs.py` du Core. Deux règles valent pour 
 | `deletion_blockers(obj, action)` | Avant `archive` / `delete` d'un client, lieu, équipement, ticket, et `delete` / `deactivate` d'un technicien | Liste de messages bloquants |
 
 Un module peut appeler lui-même ces hooks génériques pour ses propres objets, avec ses propres noms
-(`target`, `form_name`) : c'est ainsi que Chantiers ouvre sa fiche, son formulaire et son onglet Relevé aux modules de métier.
+(`target`, `form_name`) : c'est ainsi qu'un module ouvre sa propre fiche et son propre formulaire aux autres modules.
 | `register_dashboard_widgets(request)` | Tableau de bord (droplets, entre les chiffres et l'activité récente) | `[{'key', 'title', 'icon', 'template', 'context', 'url', 'wide', 'order', 'default', 'permission'}]` ; une carte par droplet, `wide` = deux colonnes, `url` = lien « Ouvrir », `key` = identifiant stable du droplet dans le module (`main` par défaut), `default: False` = masqué tant que l'administrateur ne l'active pas (Paramètres > Modules), `context` peut être une fonction, appelée seulement si le droplet est affiché ; l'administrateur place les droplets dans des rangées de 1 à 3 colonnes (« Personnaliser » sur le tableau de bord), repérés par « paquet:key » : ne pas changer la `key` d'un droplet existant |
 | `extend_ticket_api(ticket, request)` | Sérialisation d'un ticket dans l'API (application mobile) | Dictionnaire JSON, placé dans `modules[<paquet>]` |
 
@@ -72,20 +72,20 @@ import pluggy
 hookimpl = pluggy.HookimplMarker("smartops")
 
 
-class ChantiersPlugin:
+class ContratsPlugin:
     @hookimpl
     def register_detail_panels(self, target, obj, request):
         if target == 'building':
-            return [{'title': "Chantiers", 'icon': 'la-hard-hat',
-                     'template': 'chantiers/_building_panel.html', 'context': {'chantiers': ...}}]
+            return [{'title': "Contrats", 'icon': 'la-file-contract', 'permission': 'contrats.view_contrat',
+                     'template': 'contrats/_building_panel.html', 'context': {'contrats': ...}}]
 
     @hookimpl
     def validate_ticket_action(self, ticket, action, user, details):
         if action == 'close' and details.get('final_status') == 'done' and ...:
-            return ["Déclarez les points posés avant de clôturer."]
+            return ["Joignez le rapport d'intervention avant de clôturer."]
 
 
-plugin_implementation = ChantiersPlugin()
+plugin_implementation = ContratsPlugin()
 ```
 
 ### Droits d'un module
@@ -111,12 +111,12 @@ selon l'attribut `default_role_permissions` de l'`AppConfig` :
 from django.apps import AppConfig
 
 
-class ReleveConfig(AppConfig):
-    name = 'releve'
-    verbose_name = "Relevés"
+class ContratsConfig(AppConfig):
+    name = 'contrats'
+    verbose_name = "Contrats"
     default_role_permissions = {
-        'Gestionnaire': ['view_releve', 'change_releve', 'valider_releve'],
-        'Technicien': ['view_releve'],
+        'Gestionnaire': ['view_contrat', 'change_contrat', 'renouveler_contrat'],
+        'Technicien': ['view_contrat'],
     }
 ```
 
@@ -136,7 +136,7 @@ réinstallation les retrouve telles quelles.
 Un module qui a besoin d'un autre le déclare dans le `__init__.py` de son paquet, sans aucun import :
 
 ```python
-SMARTOPS_REQUIRES = ["chantiers"]   # noms de paquets
+SMARTOPS_REQUIRES = ["contrats"]   # noms de paquets
 ```
 
 Le Core le lit après l'installation pip : il refuse l'installation (paquet retiré) si un module requis n'est pas
