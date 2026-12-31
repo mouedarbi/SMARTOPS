@@ -4826,3 +4826,8 @@ msgstr "Terug naar de startpagina"
 #: templates/403.html:7 templates/403.html:26
 msgid "Accès refusé"
 msgstr "Toegang geweigerd"
+
+#: accounts/rights.py:94
+msgid ""
+"Seul un superutilisateur peut modifier les droits d'un superutilisateur."
+msgstr "Alleen een superuser kan de rechten van een superuser wijzigen."

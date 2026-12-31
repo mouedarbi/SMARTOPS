@@ -82,7 +82,9 @@ def user_list(request):
 def _render_user_detail(request, user, grant_form=None, status=200):
     actor = request.user
     can_view_temporary = has_permissions(actor, (perms.TEMPORARY_GRANT_VIEW,))
-    can_manage_rights = has_permissions(actor, (perms.MANAGE_USER_PERMISSIONS,)) and actor.pk != user.pk
+    # Ses propres droits, ou ceux d'un superutilisateur pour qui ne l'est pas : rien à accorder ni à révoquer.
+    can_manage_rights = (has_permissions(actor, (perms.MANAGE_USER_PERMISSIONS,))
+                         and rights.rights_lock_reason(actor, user) is None)
     context = {
         'shown_user': user,
         'groups': user.groups.order_by('name'),
@@ -94,7 +96,7 @@ def _render_user_detail(request, user, grant_form=None, status=200):
         'page_title': user.get_full_name() or user.username,
     }
     if grant_form is not None and not context['can_manage_temporary']:
-        # Formulaire refusé sans être affiché (sa propre fiche) : le motif passe par un message.
+        # Formulaire refusé sans être affiché (droits en lecture seule) : le motif passe par un message.
         for error in grant_form.non_field_errors():
             messages.error(request, error)
     if can_view_temporary:

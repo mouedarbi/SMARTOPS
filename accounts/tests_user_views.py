@@ -225,6 +225,16 @@ class UserScreensRightsTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['form'].non_field_errors())
 
+    def assertLocked(self, actor, user, reason):
+        """Droits en lecture seule : raison affichée, champs désactivés (une valeur envoyée est ignorée)."""
+        self.client.force_login(actor)
+        response = self.client.get(reverse('user_edit', args=[user.pk]))
+        self.assertContains(response, 'id="rights-locked"')
+        self.assertContains(response, reason)
+        form = response.context['form']
+        for name in ('groups', 'user_permissions', 'is_active'):
+            self.assertTrue(form.fields[name].disabled, name)
+
     def fresh(self, user):
         return CustomUser.objects.get(pk=user.pk)
 
@@ -246,8 +256,10 @@ class UserScreensRightsTestCase(TestCase):
 
     def test_nobody_changes_their_own_groups_or_status(self):
         managers = Group.objects.get(name=perms.GROUP_MANAGER)
-        self.assertRefused(self.edit(self.admin, self.admin, groups=[str(managers.pk)]))
-        self.assertRefused(self.edit(self.admin, self.admin, is_active=None))
+        # Ses propres droits sont en lecture seule : les valeurs envoyées quand même sont ignorées.
+        self.assertLocked(self.admin, self.admin, 'Personne ne peut modifier ses propres droits.')
+        self.edit(self.admin, self.admin, groups=[str(managers.pk)])
+        self.edit(self.admin, self.admin, is_active=None)
         admin = self.fresh(self.admin)
         self.assertEqual((admin.role, admin.is_active), ('admin', True))
         # Son identité, il peut la modifier.
@@ -263,13 +275,15 @@ class UserScreensRightsTestCase(TestCase):
         self.assertEqual(self.fresh(self.target).role, 'admin')
 
     def test_last_superuser_cannot_be_deactivated(self):
-        self.assertRefused(self.edit(self.admin, self.root, is_active=None))
+        # Les droits d'un superutilisateur sont en lecture seule pour qui n'est pas superutilisateur.
+        self.assertLocked(self.admin, self.root, "Seul un superutilisateur peut modifier les droits")
+        self.edit(self.admin, self.root, is_active=None)
         self.assertTrue(self.fresh(self.root).is_active)
 
     def test_last_superuser_cannot_be_deleted(self):
         self.client.force_login(self.admin)
         response = self.client.post(reverse('user_delete', args=[self.root.pk]), follow=True)
-        self.assertContains(response, 'dernier superutilisateur actif')
+        self.assertContains(response, "Seul un superutilisateur peut modifier les droits d&#x27;un superutilisateur.")
         root = self.fresh(self.root)
         self.assertFalse(root.is_deleted)
         self.assertTrue(root.is_active)

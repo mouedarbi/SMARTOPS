@@ -4800,3 +4800,8 @@ msgstr "Back to the home page"
 #: templates/403.html:7 templates/403.html:26
 msgid "Accès refusé"
 msgstr "Access denied"
+
+#: accounts/rights.py:94
+msgid ""
+"Seul un superutilisateur peut modifier les droits d'un superutilisateur."
+msgstr "Only a superuser can change the permissions of a superuser."
