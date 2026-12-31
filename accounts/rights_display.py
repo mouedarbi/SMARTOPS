@@ -23,6 +23,9 @@ from accounts.backends import NEVER_TEMPORARY
 # Libellés des permissions créées automatiquement par Django pour chaque modèle.
 ACTIONS = {'view': _("Consulter"), 'add': _("Ajouter"), 'change': _("Modifier"), 'delete': _("Supprimer")}
 
+# Composants internes de Django : leurs permissions n'ouvrent aucun écran de SMARTOPS, elles ne sont pas proposées.
+TECHNICAL_APPS = frozenset({'admin', 'contenttypes', 'sessions', 'token_blacklist'})
+
 SOURCE_INDIVIDUAL = 'individual'
 SOURCE_GROUP = 'group'
 SOURCE_TEMPORARY = 'temporary'
@@ -58,16 +61,19 @@ def is_loaded(app_label):
     return True
 
 
+def offered_labels():
+    """Applications dont les permissions sont proposées : chargées, et utiles à un utilisateur."""
+    return {config.label for config in apps.get_app_configs()} - TECHNICAL_APPS
+
+
 def all_permissions():
-    """Permissions proposées dans les écrans : celles des applications chargées seulement."""
-    labels = {config.label for config in apps.get_app_configs()}
-    return Permission.objects.select_related('content_type').filter(content_type__app_label__in=labels)
+    """Permissions proposées dans les écrans : ni module non chargé, ni composant technique."""
+    return Permission.objects.select_related('content_type').filter(content_type__app_label__in=offered_labels())
 
 
 def hidden_permission_ids(permissions):
-    """Identifiants des permissions de `permissions` (QuerySet) d'un module non chargé : à conserver à l'enregistrement."""
-    labels = {config.label for config in apps.get_app_configs()}
-    return list(permissions.exclude(content_type__app_label__in=labels).values_list('pk', flat=True))
+    """Identifiants des permissions de `permissions` (QuerySet) non proposées : à conserver à l'enregistrement."""
+    return list(permissions.exclude(content_type__app_label__in=offered_labels()).values_list('pk', flat=True))
 
 
 def by_module(items):
