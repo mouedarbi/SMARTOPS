@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from .backends import NEVER_TEMPORARY
 from .models import CustomUser
 from .permissions import MANAGE_USER_PERMISSIONS, has_permissions
-from .rights import DEFAULT_GROUP_NAMES
+from .rights import DEFAULT_GROUP_NAMES, rights_lock_reason
 from .rights_display import all_permissions, group_inherited, permission_grid
 
 INPUT_CLASS = 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'
@@ -75,6 +75,13 @@ class CustomUserForm(forms.ModelForm):
             self.initial.setdefault('groups', list(self.instance.groups.values_list('pk', flat=True)))
             self.initial.setdefault('user_permissions',
                                     list(self.instance.user_permissions.values_list('pk', flat=True)))
+        # Ses propres droits, ou ceux d'un superutilisateur pour qui ne l'est pas : affichés en lecture seule
+        # (un champ désactivé garde sa valeur actuelle, quoi qu'envoie le navigateur).
+        self.rights_locked = rights_lock_reason(actor, self.instance)
+        if self.rights_locked:
+            for name in ('groups', 'user_permissions', 'is_active', 'is_superuser', 'is_staff'):
+                if name in self.fields:
+                    self.fields[name].disabled = True
 
     def rights_values(self):
         """Arguments de accounts.rights.check_account_save / apply_account_rights, tirés des données validées."""

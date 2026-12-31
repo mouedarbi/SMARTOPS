@@ -378,6 +378,16 @@ class UserFormScreenTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context['form'].non_field_errors())
 
+    def assertLocked(self, actor, user, reason):
+        """Droits en lecture seule : raison affichée, champs désactivés (une valeur envoyée est ignorée)."""
+        self.client.force_login(actor)
+        response = self.client.get(reverse('user_edit', args=[user.pk]))
+        self.assertContains(response, 'id="rights-locked"')
+        self.assertContains(response, reason)
+        form = response.context['form']
+        for name in ('groups', 'user_permissions', 'is_active'):
+            self.assertTrue(form.fields[name].disabled, name)
+
     def test_fields_follow_permissions(self):
         editor = bare_user('f_editor', perms.USER_VIEW, perms.USER_CHANGE)
         self.client.force_login(editor)
@@ -442,19 +452,18 @@ class UserFormScreenTestCase(TestCase):
         self.assertEqual(self.edit(self.root, self.target, user_permissions=[str(not_owned.pk)]).status_code, 302)
 
     def test_nobody_changes_their_own_groups_or_permissions(self):
-        self.assertRefused(self.edit(self.admin, self.admin, groups=[str(self.extra.pk)]))
-        self.assertRefused(self.edit(self.admin, self.admin,
-                                     user_permissions=[str(permission(perms.CLIENT_VIEW).pk)]))
+        # Ses propres droits sont en lecture seule : les valeurs envoyées quand même sont ignorées.
+        self.assertLocked(self.admin, self.admin, 'Personne ne peut modifier ses propres droits.')
+        self.edit(self.admin, self.admin, groups=[str(self.extra.pk)])
+        self.edit(self.admin, self.admin, user_permissions=[str(permission(perms.CLIENT_VIEW).pk)])
         admin = fresh(self.admin)
         self.assertFalse(admin.groups.filter(pk=self.extra.pk).exists())
         self.assertFalse(admin.user_permissions.exists())
         # Les retraits aussi.
         admin.groups.add(self.extra)
         admin.user_permissions.add(permission(perms.CLIENT_VIEW))
-        self.assertRefused(self.client.post(reverse('user_edit', args=[admin.pk]),
-                                            account_data(fresh(admin), groups=[])))
-        self.assertRefused(self.client.post(reverse('user_edit', args=[admin.pk]),
-                                            account_data(fresh(admin), user_permissions=[])))
+        self.client.post(reverse('user_edit', args=[admin.pk]), account_data(fresh(admin), groups=[]))
+        self.client.post(reverse('user_edit', args=[admin.pk]), account_data(fresh(admin), user_permissions=[]))
         admin = fresh(self.admin)
         self.assertTrue(admin.groups.filter(pk=self.extra.pk).exists())
         self.assertTrue(admin.user_permissions.exists())
@@ -484,7 +493,9 @@ class UserFormScreenTestCase(TestCase):
         self.assertFalse(target.is_superuser or target.is_staff)
 
     def test_last_superuser_cannot_be_deactivated_from_the_form(self):
-        self.assertRefused(self.edit(self.admin, self.root, is_active=None))
+        # Les droits d'un superutilisateur sont en lecture seule pour qui n'est pas superutilisateur.
+        self.assertLocked(self.admin, self.root, "Seul un superutilisateur peut modifier les droits")
+        self.edit(self.admin, self.root, is_active=None)
         self.assertTrue(fresh(self.root).is_active)
 
     def test_field_worker_status_follows_the_box(self):

@@ -80,14 +80,30 @@ def _check_owned(actor, permissions):
                           % {'missing': ', '.join(missing)})
 
 
+def rights_lock_reason(actor, user):
+    """
+    Raison pour laquelle `actor` ne peut rien changer aux droits de `user` (compte existant), ou None :
+    ses propres droits ; ceux d'un superutilisateur, réservés à un superutilisateur actif.
+    """
+    if not user.pk:
+        return None
+    if actor.pk == user.pk:
+        return _("Personne ne peut modifier ses propres droits.")
+    current = type(user)._default_manager.get(pk=user.pk)
+    if current.is_superuser and not _is_active_superuser(actor):
+        return _("Seul un superutilisateur peut modifier les droits d'un superutilisateur.")
+    return None
+
+
 def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=None):
     """
     Contrôle un changement des droits de `user` par `actor`. `flags` : valeurs voulues des drapeaux.
     Les retraits de groupes ou de permissions n'ont pas de règle propre au-delà des trois premières.
     """
     _require_permanent(actor, MANAGE_USER_PERMISSIONS, _("Vous n'avez pas le droit de gérer les droits des utilisateurs."))
-    if actor.pk == user.pk:
-        raise RightsError(_("Personne ne peut modifier ses propres droits."))
+    reason = rights_lock_reason(actor, user)
+    if reason:
+        raise RightsError(reason)
     current = type(user)._default_manager.get(pk=user.pk) if user.pk else None
     changed = {name: value for name, value in (flags or {}).items()
                if current is None or getattr(current, name) != value}

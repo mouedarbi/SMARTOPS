@@ -50,6 +50,9 @@
                     <label for="{{ form.language.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Langue" %}</label>
                     {{ form.language }}
                 </div>
+                {% if form.rights_locked %}
+                <p id="rights-locked" class="md:col-span-2 px-4 py-3 rounded-xl bg-amber-50 border border-amber-100 text-sm font-bold text-amber-700">{{ form.rights_locked }}</p>
+                {% endif %}
                 <fieldset class="md:col-span-2 flex flex-wrap gap-6 pt-2" id="user-statuses">
                     <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Statuts" %}</legend>
                     <label class="flex items-center gap-3 text-xs font-black uppercase tracking-widest text-slate-700">{{ form.is_active }} {% trans "Utilisateur Actif" %}</label>
@@ -61,7 +64,7 @@
                 </fieldset>
 
                 {% if form.groups %}
-                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-groups-field">
+                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-groups-field"{% if form.rights_locked %} disabled{% endif %}>
                     <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Groupes" %}</legend>
                     <div class="flex flex-wrap gap-4">
                     {% for choice in form.group_choices %}
@@ -73,7 +76,7 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-permissions-field">
+                <fieldset class="md:col-span-2 pt-4 border-t border-slate-50" id="user-permissions-field"{% if form.rights_locked %} disabled{% endif %}>
                     <legend class="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Permissions individuelles" %}</legend>
                     {% include "accounts/_permission_grid.html" with modules=form.permission_modules field_name="user_permissions" %}
                 </fieldset>
