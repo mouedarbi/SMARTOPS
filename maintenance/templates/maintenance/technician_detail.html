@@ -164,6 +164,9 @@
                                 <label class="text-xs font-black uppercase tracking-widest text-emerald-600">{% trans "Actif" %}</label>
                             </div>
                         </div>
+                        {% if form.is_active.errors %}
+                        <p id="technician-active-error" class="text-xs font-bold text-rose-600">{{ form.is_active.errors.0 }}</p>
+                        {% endif %}
                     </div>
 
                     <div class="pt-6 border-t border-slate-50 flex gap-4">

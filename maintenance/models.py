@@ -12,6 +12,7 @@ import time
 
 from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models import Q
 from django.conf import settings
 from schedule.models import Event, Calendar, EventRelation
 from django.db.models.signals import post_save, post_delete, pre_delete, pre_save
@@ -29,9 +30,14 @@ from .calendars import (
 )
 
 
+# Profils qui reçoivent des interventions : profil actif d'un intervenant terrain en service (compte actif, non
+# supprimé). Sert à toutes les listes d'assignation (formulaire, équipe, API).
+ASSIGNABLE_TECHNICIANS = Q(is_active=True, user__is_field_worker=True, user__is_active=True, user__is_deleted=False)
+
+
 class Technician(models.Model):
     """
-    Profil étendu pour les techniciens, lié au CustomUser.
+    Profil étendu pour les techniciens, lié au CustomUser. Actif seulement pour un intervenant terrain en service.
     """
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, 
@@ -45,6 +51,14 @@ class Technician(models.Model):
 
     def __str__(self):
         return f"{self.user.get_full_name() or self.user.username}"
+
+    def clean(self):
+        """Un profil n'est actif que pour un intervenant terrain en service (statut porté par le compte)."""
+        super().clean()
+        if self.is_active and self.user_id and not self.user.is_working_technician:
+            raise ValidationError({'is_active': _(
+                "Ce compte n'est pas un intervenant terrain en service : cochez « Intervenant terrain » dans sa "
+                "fiche utilisateur (compte actif) avant d'activer son profil technicien.")})
 
     class Meta:
         verbose_name = _("Technicien")

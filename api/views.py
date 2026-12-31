@@ -34,7 +34,7 @@ from accounts.security import get_client_ip
 from licensing.models import Plugin
 from inventory.models import Client, Building, EquipmentType, Equipment
 from inventory.services import ArchiveError, archive, restore
-from maintenance.models import Technician, MaintenanceTicket, InterventionPhoto
+from maintenance.models import ASSIGNABLE_TECHNICIANS, Technician, MaintenanceTicket, InterventionPhoto
 from maintenance.services import related_ticket_ids, reschedule_ticket, technician_tickets, with_display_start
 from maintenance.team import assigned_to
 
@@ -220,7 +220,7 @@ class EquipmentViewSet(ArchiveActionsMixin, ProtectedDestroyMixin, viewsets.Mode
 @extend_schema(tags=['Maintenance'])
 class TechnicianViewSet(viewsets.ReadOnlyModelViewSet):
     """Liste des techniciens (lecture seule via API)."""
-    queryset = Technician.objects.select_related('user').filter(is_active=True)
+    queryset = Technician.objects.select_related('user').filter(ASSIGNABLE_TECHNICIANS)
     serializer_class = TechnicianSerializer
     permission_classes = [ActivePermissions]
     action_permissions = {action: (perms.TECHNICIAN_VIEW,) for action in ('list', 'retrieve', 'metadata')}

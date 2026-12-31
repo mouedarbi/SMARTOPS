@@ -27,7 +27,7 @@ class SmartOpsTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['role'] = user.role
         return token
 from inventory.models import Client, Building, EquipmentType, EquipmentTypeField, Equipment
-from maintenance.models import (InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap,
+from maintenance.models import (ASSIGNABLE_TECHNICIANS, InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap,
                                 ticket_types)
 from maintenance.calendars import get_technician_calendar
 from maintenance.services import (
@@ -297,9 +297,11 @@ class MaintenanceTicketSerializer(serializers.ModelSerializer):
         if equipment and not equipment.is_active and equipment.pk != getattr(instance, 'equipment_id', None):
             raise serializers.ValidationError({'equipment': _("Cet appareil est archivé.")})
 
-        # Un technicien désactivé (ou qui a changé de rôle) ne reçoit plus de nouvelle intervention.
+        # Seul un technicien assignable (profil actif d'un intervenant terrain en service) reçoit une nouvelle
+        # intervention.
         technician = attrs.get('technician')
-        if technician and not technician.is_active and technician.pk != getattr(instance, 'technician_id', None):
+        if (technician and technician.pk != getattr(instance, 'technician_id', None)
+                and not Technician.objects.filter(ASSIGNABLE_TECHNICIANS, pk=technician.pk).exists()):
             raise serializers.ValidationError({'technician': _("Ce technicien n'est plus actif.")})
         if technician and instance is not None and technician.pk != instance.technician_id:
             blockers = ticket_action_blockers(
