@@ -11,7 +11,7 @@
         <div class="space-y-6">
             {% for day in tickets_by_day %}
             <div>
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{{ day.grouper }}</span>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest ms-1">{{ day.grouper }}</span>
                 <div class="mt-2 space-y-3">
                     {% for ticket in day.list %}
                         {% include 'technician/components/ticket_card.html' with ticket=ticket %}

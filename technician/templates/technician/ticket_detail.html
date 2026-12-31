@@ -5,7 +5,7 @@
 {% if ticket.is_team %}
 <!-- Intervention d'équipe : chaque technicien démarre, met en pause et arrête sa propre session -->
 {% if my_member and ticket.status == 'planned' or my_member and ticket.status == 'in_progress' %}
-<div class="fixed bottom-6 left-0 right-0 px-6 z-20 flex gap-3">
+<div class="fixed bottom-6 start-0 end-0 px-6 z-20 flex gap-3">
     {% if team_needs_closing %}
     <a href="{% url 'stop_intervention' ticket.id %}" class="flex-1 bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-emerald-300 flex items-center justify-center gap-3 active:scale-[0.98] transition-all">
         <i class="fas fa-file-signature text-xs"></i>
@@ -42,7 +42,7 @@
 {% else %}
 <!-- Floating Action Button (Démarrer) : uniquement sur ses propres tickets -->
 {% if is_own and ticket.status == 'pending' or is_own and ticket.status == 'planned' %}
-<div class="fixed bottom-6 left-0 right-0 px-6 z-20">
+<div class="fixed bottom-6 start-0 end-0 px-6 z-20">
     <form id="start-intervention-form" method="post" action="{% url 'start_intervention' ticket.id %}">
         {% csrf_token %}
         <input type="hidden" name="latitude" id="start-latitude">
@@ -57,7 +57,7 @@
 
 <!-- Floating Action Button (Terminer) -->
 {% if is_own and ticket.status == 'in_progress' %}
-<div class="fixed bottom-6 left-0 right-0 px-6 z-20">
+<div class="fixed bottom-6 start-0 end-0 px-6 z-20">
     <a href="{% url 'stop_intervention' ticket.id %}" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black shadow-2xl shadow-emerald-300 flex items-center justify-center gap-3 active:scale-[0.98] transition-all">
         <i class="fas fa-file-signature text-xs"></i>
         <span>{% trans "CLÔTURER (RAPPORT)" %}</span>
@@ -78,7 +78,7 @@
         <a href="{% url 'technician_dashboard' %}" class="h-10 w-10 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center text-slate-400">
             <i class="fas fa-chevron-left text-xs"></i>
         </a>
-        <div class="text-right">
+        <div class="text-end">
             <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest block leading-none mb-1">{% trans "Statut actuel" %}</span>
             <span class="text-xs font-bold px-3 py-1 rounded-full 
                 {% if ticket.status == 'done' %}bg-emerald-50 text-emerald-600
@@ -118,7 +118,7 @@
 
     {% if ticket.status == 'to_reschedule' %}
     <div class="bg-orange-50 border border-orange-100 text-orange-700 rounded-3xl p-5 mb-6 text-xs font-bold leading-relaxed">
-        <i class="fas fa-route mr-1"></i>
+        <i class="fas fa-route me-1"></i>
         {% trans "Intervention clôturée « à replanifier ». La suite est transmise au dispatching, qui la réattribuera." %}
     </div>
     {% endif %}
@@ -128,7 +128,7 @@
         {% if ticket.is_team %}
         <!-- Section: Équipe (session de chaque technicien) -->
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Équipe" %} ({{ team_members|length }})</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Équipe" %} ({{ team_members|length }})</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <ul class="divide-y divide-slate-50">
                     {% for member in team_members %}
@@ -168,7 +168,7 @@
         {% with equipment=ticket.equipment %}
         {% if equipment.equipment_type or equipment.installed_at or characteristics %}
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Équipement" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Équipement" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="grid grid-cols-2 gap-4">
                     <div>
@@ -191,7 +191,7 @@
                         {% for row in characteristics %}
                         <div class="flex justify-between gap-4 text-xs">
                             <dt class="text-slate-400 font-bold">{{ row.label }}</dt>
-                            <dd class="text-slate-700 font-bold text-right">{% if row.type == 'date' %}{{ row.value|date:"d/m/Y"|default:row.value }}{% else %}{{ row.value }}{% endif %}</dd>
+                            <dd class="text-slate-700 font-bold text-end">{% if row.type == 'date' %}{{ row.value|date:"d/m/Y"|default:row.value }}{% else %}{{ row.value }}{% endif %}</dd>
                         </div>
                         {% endfor %}
                     </dl>
@@ -204,7 +204,7 @@
 
         <!-- Section: Localisation -->
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Localisation" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Localisation" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <div class="flex items-start gap-4 mb-4">
                     <div class="h-10 w-10 bg-slate-50 text-slate-400 rounded-xl flex items-center justify-center shrink-0">
@@ -218,7 +218,7 @@
                         {% else %}
                         <p class="text-xs text-slate-500 leading-relaxed">{{ building.address }}</p>
                         {% endif %}
-                        {% if building.access_notes %}<p class="mt-2 text-xs font-bold text-amber-700 whitespace-pre-line"><i class="fas fa-door-open mr-1"></i>{{ building.access_notes }}</p>{% endif %}
+                        {% if building.access_notes %}<p class="mt-2 text-xs font-bold text-amber-700 whitespace-pre-line"><i class="fas fa-door-open me-1"></i>{{ building.access_notes }}</p>{% endif %}
                         {% endwith %}
                     </div>
                 </div>
@@ -239,7 +239,7 @@
         <!-- Section: Historique de l'appareil (5 dernières interventions clôturées) -->
         {% if ticket.equipment_id %}
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Historique de l'appareil" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Historique de l'appareil" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 {% if history %}
                 <ul class="divide-y divide-slate-50">
@@ -265,7 +265,7 @@
         <!-- Section: Temps Réel -->
         {% if ticket.effective_start or ticket.effective_end %}
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Horodatage réel" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Horodatage réel" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 grid grid-cols-2 gap-4">
                 <div>
                     <span class="text-[10px] font-black text-slate-300 uppercase block mb-1">{% trans "Début réel" %}</span>
@@ -285,7 +285,7 @@
 
         <!-- Section: Description Travail -->
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Consignes / Problème" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Consignes / Problème" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 {% if ticket.description %}
                 <p class="text-sm text-slate-600 leading-relaxed italic whitespace-pre-line">{% ticket_links ticket.description 'technician_ticket_detail' linkable_ids %}</p>
@@ -297,7 +297,7 @@
 
         <!-- Section: Photos -->
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Photos" %} ({{ photos|length }})</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Photos" %} ({{ photos|length }})</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 {% if photos %}
                 <div class="grid grid-cols-3 gap-2 mb-4">
@@ -307,7 +307,7 @@
                             <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy" class="h-24 w-full object-cover">
                         </a>
                         {% if is_own and photo.uploaded_by_id == user.id %}
-                        <form method="post" class="absolute top-1 right-1" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
+                        <form method="post" class="absolute top-1 end-1" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
                             {% csrf_token %}
                             <input type="hidden" name="action" value="delete_photo">
                             <input type="hidden" name="photo_id" value="{{ photo.id }}">
@@ -395,7 +395,7 @@
         <!-- Section: Rapport d'intervention -->
         {% if ticket.intervention_report %}
         <section>
-            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">{% trans "Rapport d'intervention" %}</h3>
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ms-1">{% trans "Rapport d'intervention" %}</h3>
             <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
                 <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ ticket.intervention_report }}</p>
                 {% if ticket.effective_end %}

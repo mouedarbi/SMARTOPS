@@ -16,8 +16,8 @@
             {% include 'inventory/_archived_filter.html' %}
             
             <div class="relative flex-grow">
-                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un client (n°, nom, email, tel, tva)..." %}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                <i class="las la-search absolute left-3 top-3.5 text-slate-400 text-lg"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un client (n°, nom, email, tel, tva)..." %}" class="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <i class="las la-search absolute start-3 top-3.5 text-slate-400 text-lg"></i>
             </div>
             
             {% if archived or q or sort != 'created_at' or order != 'desc' %}
@@ -45,10 +45,10 @@
 
     <!-- Tableau des Clients -->
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-start border-collapse">
             <thead>
                 <tr class="bg-slate-50 border-b border-slate-200">
-                    <th class="p-4 pl-8 font-bold text-slate-700 text-xs uppercase tracking-widest">
+                    <th class="p-4 ps-8 font-bold text-slate-700 text-xs uppercase tracking-widest">
                         <a href="?q={{ q }}&archived={{ archived }}&sort=number&order={% if sort == 'number' and order == 'asc' %}desc{% else %}asc{% endif %}" class="hover:text-blue-600 flex items-center gap-1.5">
                             {% trans "N° client" %}
                             {% if sort == 'number' %}<i class="las la-arrow-{% if order == 'asc' %}up{% else %}down{% endif %} text-blue-600 text-sm"></i>{% else %}<i class="las la-sort text-slate-300 text-sm"></i>{% endif %}
@@ -84,23 +84,23 @@
                             {% endif %}
                         </a>
                     </th>
-                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-right pr-8">{% trans "Actions" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-end pe-8">{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for client in page_obj %}
                 <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition">
-                    <td class="p-4 pl-8 font-mono text-sm font-bold text-slate-600">{{ client.reference }}</td>
+                    <td class="p-4 ps-8 font-mono text-sm font-bold text-slate-600">{{ client.reference }}</td>
                     <td class="p-4 font-bold text-slate-800">
                         <a href="{% url 'client_detail' client.pk %}" class="text-blue-600 hover:underline">
                             {{ client.name }}
                         </a>{% include 'inventory/_archived_badge.html' with obj=client %}
                     </td>
                     <td class="p-4 text-sm text-slate-600">{{ client.email }}</td>
-                    <td class="p-4 text-sm text-slate-600">{{ client.phone }}</td>
+                    <td class="p-4 text-sm text-slate-600"><bdi dir="ltr">{{ client.phone }}</bdi></td>
                     <td class="p-4 text-xs font-semibold text-slate-500">{{ client.created_at|date:"d/m/Y H:i" }}</td>
-                    <td class="p-4 text-right pr-8 text-sm">
-                        <a href="{% url 'client_detail' client.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition mr-2">
+                    <td class="p-4 text-end pe-8 text-sm">
+                        <a href="{% url 'client_detail' client.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition me-2">
                             {% trans "Détails" %}
                         </a>
                         {% if perms.inventory.change_client %}

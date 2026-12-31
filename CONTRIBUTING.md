@@ -58,7 +58,9 @@ Attendus :
   est couverte. Voir la section [Rôles et permissions](README.md#rôles-et-permissions) du README.
 - **Migrations** : générées avec `python manage.py makemigrations`, réversibles quand c'est possible ;
   `python manage.py makemigrations --check` ne doit rien détecter.
-- **Traductions** : tout texte affiché passe par `gettext` / `{% trans %}` (français, néerlandais, anglais).
+- **Traductions** : tout texte affiché passe par `gettext` / `{% trans %}` (français, néerlandais, anglais, arabe).
+- **Droite à gauche** : l'arabe inverse la mise en page. Utiliser les classes logiques de Tailwind (`ms-`/`me-`,
+  `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `border-s`/`border-e`), jamais `ml-`, `left-`, `text-right`…
 - **Style** : en-tête de fichier, docstrings et commentaires en français, sur le modèle des fichiers existants.
 - **Modules** : une fonctionnalité propre à un métier ou à un client se développe en module, pas dans le core —
   voir [Développer un module](docs/developper-un-module.md).

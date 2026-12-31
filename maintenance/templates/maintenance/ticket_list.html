@@ -21,7 +21,7 @@
             <i class="las la-list"></i> {% trans "Toutes les interventions" %}
         </a>
         {% if perms.maintenance.add_maintenanceticket and perms.inventory.view_client and perms.inventory.view_building and perms.inventory.view_equipment and perms.maintenance.view_technician and perms.maintenance.view_maintenanceticket %}
-        <a href="{% url 'ticket_create' %}" class="ml-auto mb-2 px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
+        <a href="{% url 'ticket_create' %}" class="ms-auto mb-2 px-6 py-3 bg-blue-600 text-white font-bold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 transition flex items-center gap-2">
             <i class="las la-plus-circle text-xl"></i>
             {% trans "Nouveau Ticket" %}
         </a>

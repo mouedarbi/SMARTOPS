@@ -26,16 +26,16 @@
             {% if perms.inventory.change_client %}{% for status, label in transitions %}
             <form method="post" action="{% url 'client_status' client.pk status %}">{% csrf_token %}
                 <button type="submit" class="{% if status == 'prospect' or status == 'lead' %}bg-violet-600 hover:bg-violet-700 text-white{% else %}bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600{% endif %} font-bold py-3 px-6 rounded-2xl transition duration-200">
-                    {% if client.status == 'lost' or client.status == 'abandoned' %}<i class="las la-redo-alt text-lg mr-2"></i>{% blocktrans with label=label|lower %}Rouvrir en {{ label }}{% endblocktrans %}{% elif status == 'prospect' %}<i class="las la-arrow-right text-lg mr-2"></i>{% trans "Passer en prospect" %}{% else %}<i class="las la-times text-lg mr-2"></i>{% blocktrans with label=label|lower %}Marquer {{ label }}{% endblocktrans %}{% endif %}
+                    {% if client.status == 'lost' or client.status == 'abandoned' %}<i class="las la-redo-alt text-lg me-2"></i>{% blocktrans with label=label|lower %}Rouvrir en {{ label }}{% endblocktrans %}{% elif status == 'prospect' %}<i class="las la-arrow-right text-lg me-2"></i>{% trans "Passer en prospect" %}{% else %}<i class="las la-times text-lg me-2"></i>{% blocktrans with label=label|lower %}Marquer {{ label }}{% endblocktrans %}{% endif %}
                 </button>
             </form>
             {% endfor %}{% endif %}
             <a href="{% if client.is_client %}{% url 'client_list' %}{% else %}{% url 'lead_list' %}{% endif %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-6 rounded-2xl transition duration-200">
-                <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Retour" %}
+                <i class="las la-arrow-left text-lg me-2"></i>{% trans "Retour" %}
             </a>
             {% if perms.inventory.change_client %}
             <a href="{% url 'client_update' client.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-2xl transition duration-200">
-                <i class="las la-edit text-lg mr-2"></i>{% trans "Modifier" %}
+                <i class="las la-edit text-lg me-2"></i>{% trans "Modifier" %}
             </a>
             {% trans "Archiver ce client, tous ses lieux et tous ses appareils ? Leur historique reste consultable." as confirm_text %}
             {% url 'client_archive' client.pk as archive_url %}{% url 'client_restore' client.pk as restore_url %}
@@ -47,11 +47,11 @@
     <!-- Sélecteur d'onglets (Tabs) -->
     <div class="border-b border-slate-200 flex gap-8">
         <button onclick="switchTab('details-tab', 'details-content')" id="details-tab" class="tab-button border-b-4 border-blue-600 text-blue-600 font-black text-sm pb-4 transition tracking-wider uppercase">
-            <i class="las la-id-card text-lg mr-2"></i>{% trans "Informations Générales" %}
+            <i class="las la-id-card text-lg me-2"></i>{% trans "Informations Générales" %}
         </button>
         {% if perms.inventory.view_building %}
         <button onclick="switchTab('sites-tab', 'sites-content')" id="sites-tab" class="tab-button border-b-4 border-transparent text-slate-400 hover:text-slate-600 font-black text-sm pb-4 transition tracking-wider uppercase">
-            <i class="las la-city text-lg mr-2"></i>{% trans "Lieux" %} ({{ buildings.count }})
+            <i class="las la-city text-lg me-2"></i>{% trans "Lieux" %} ({{ buildings.count }})
         </button>
         {% endif %}
     </div>
@@ -80,7 +80,7 @@
                     </div>
                     <div>
                         <label class="text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Téléphone" %}</label>
-                        <p class="text-base font-bold text-slate-700 mt-1">{% if client.phone %}{{ client.phone }}{% else %}{% trans "Non renseigné" %}{% endif %}</p>
+                        <p class="text-base font-bold text-slate-700 mt-1">{% if client.phone %}<bdi dir="ltr">{{ client.phone }}</bdi>{% else %}{% trans "Non renseigné" %}{% endif %}</p>
                     </div>
                 </div>
 
@@ -117,27 +117,27 @@
             </div>
             
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-start border-collapse">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200">
-                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest pl-8">{% trans "Nom du lieu" %}</th>
+                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest ps-8">{% trans "Nom du lieu" %}</th>
                             <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Adresse" %}</th>
                             <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-center">{% trans "Appareils" %}</th>
-                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-right pr-8">{% trans "Actions" %}</th>
+                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-end pe-8">{% trans "Actions" %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for building in buildings %}
                         <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition">
-                            <td class="p-4 pl-8 font-bold text-slate-800">
+                            <td class="p-4 ps-8 font-bold text-slate-800">
                                 <a href="{% url 'building_detail' building.pk %}" class="text-blue-600 hover:underline">
                                     {{ building.name }}
                                 </a>{% include 'inventory/_archived_badge.html' with obj=building %}
                             </td>
-                            <td class="p-4 text-sm text-slate-600 whitespace-pre-line">{{ building.address }}{% if not building.is_address_complete %}<span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">{% trans "Adresse à compléter" %}</span>{% endif %}</td>
+                            <td class="p-4 text-sm text-slate-600 whitespace-pre-line">{{ building.address }}{% if not building.is_address_complete %}<span class="ms-1 inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">{% trans "Adresse à compléter" %}</span>{% endif %}</td>
                             <td class="p-4 text-center text-sm font-bold text-slate-500">{{ building.equipments.count }}</td>
-                            <td class="p-4 text-right pr-8">
-                                <a href="{% url 'building_detail' building.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition mr-2">
+                            <td class="p-4 text-end pe-8">
+                                <a href="{% url 'building_detail' building.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition me-2">
                                     {% trans "Voir appareils" %}
                                 </a>
                                 {% if perms.inventory.change_building %}

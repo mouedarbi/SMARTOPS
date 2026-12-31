@@ -9,10 +9,16 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
 <script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/fr.js" %}'></script>
 <script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/nl.js" %}'></script>
 <script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/en-gb.js" %}'></script>
+<script src='{% static "maintenance/vendor/fullcalendar-5.10.1/locales/ar.js" %}'></script>
 <script src='{% static "maintenance/js/smo-resources.js" %}'></script>
 <script>
     // Langue des plannings = langue de l'utilisateur (anglais : en-gb, semaine au lundi et 24 h).
-    window.SMO_CALENDAR_LOCALE = '{% if LANGUAGE_CODE == "en" %}en-gb{% else %}{{ LANGUAGE_CODE|default:"fr"|escapejs }}{% endif %}';
+    // Arabe : semaine au lundi, 24 h et chiffres 0-9, comme les autres langues et le reste de l'interface.
+    FullCalendar.globalLocales.push(Object.assign({}, FullCalendar.globalLocales.find(function (l) { return l.code === 'ar'; }),
+        {code: 'ar-u-hc-h23-nu-latn', week: {dow: 1, doy: 4}, noEventsText: 'لا توجد أحداث للعرض',
+         // Sans la marque invisible U+200F, la date se lit jour/mois (31/12) comme dans le reste de l'interface.
+         dayHeaderContent: function (arg) { return arg.text.replace(/\u200f/g, ''); }}));
+    window.SMO_CALENDAR_LOCALE = '{% if LANGUAGE_CODE == "en" %}en-gb{% elif LANGUAGE_CODE == "ar" %}ar-u-hc-h23-nu-latn{% else %}{{ LANGUAGE_CODE|default:"fr"|escapejs }}{% endif %}';
 </script>
 
 <style>
@@ -63,7 +69,7 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
         box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
     }
 
-    /* Tuiles d'intervention : bandeau gauche = type, fond pastel et lampe en haut à droite = statut. */
+    /* Tuiles d'intervention : bandeau au début = type, fond pastel et lampe en haut à la fin = statut (en miroir en arabe). */
     .smo-tile {
         --smo-band: #93c5fd;
         --smo-bg: #ffffff;
@@ -91,9 +97,9 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     /* FullCalendar utilise aussi ::after (voile de la tuile sélectionnée) : on garde la pastille. */
     .fc .smo-tile::after,
     .fc .smo-tile.fc-event-selected::after,
-    .fc .smo-tile:focus::after { position: absolute; top: 3px; right: 3px; left: auto; bottom: auto; z-index: 2; }
+    .fc .smo-tile:focus::after { position: absolute; top: 3px; inset-inline: auto 3px; bottom: auto; z-index: 2; }
     .fc .smo-tile .fc-event-main,
-    .fc .fc-daygrid-event.smo-tile { padding-right: 12px; }
+    .fc .fc-daygrid-event.smo-tile { padding-inline-end: 12px; }
     .smo-lamp { display: inline-block; flex-shrink: 0; }
     /* En cours : la lampe pulse. */
     .fc .smo-status-in_progress::after,
@@ -106,7 +112,7 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     .fc .fc-v-event.smo-tile {
         background: var(--smo-bg);
         border: 1px solid #e2e8f0;
-        border-left: 5px solid var(--smo-band);
+        border-inline-start: 5px solid var(--smo-band);
         box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     }
     .fc .fc-v-event.smo-tile .fc-event-main,
@@ -119,7 +125,7 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     .fc .fc-daygrid-block-event.smo-tile {
         background: var(--smo-bg);
         border: 1px solid #e2e8f0;
-        border-left: 5px solid var(--smo-band);
+        border-inline-start: 5px solid var(--smo-band);
     }
     .smo-status-canceled .fc-event-title { text-decoration: line-through; }
 
@@ -152,12 +158,14 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     .smo-res { font-size: 12px; color: #334155; overflow-x: auto; }
     .smo-res-head, .smo-res-row { display: flex; min-width: 720px; }
     .smo-res-week .smo-res-head, .smo-res-week .smo-res-row { min-width: 1100px; }
+    [dir="rtl"] .fc .fc-col-header-cell-cushion, [dir="rtl"] .smo-res-corner, [dir="rtl"] .smo-legend-title { font-size: 12px; }
     .smo-res-corner, .smo-res-name { width: 15rem; flex-shrink: 0; padding: 0.5rem 0.75rem; }
     .smo-res-corner { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
     .smo-res-scale { flex: 1; display: flex; border-bottom: 1px solid #e2e8f0; }
-    .smo-res-day { position: relative; height: 2rem; font-weight: 800; text-align: center; padding-top: 0.4rem; border-left: 1px solid #f1f5f9; }
+    .smo-res-day { position: relative; height: 2rem; font-weight: 800; text-align: center; padding-top: 0.4rem; border-inline-start: 1px solid #f1f5f9; }
     .smo-res-day.smo-res-weekend { background: #f1f5f9; }
     .smo-res-hour { position: absolute; top: 0.5rem; font-size: 10px; font-weight: 700; color: #94a3b8; transform: translateX(-50%); }
+    [dir="rtl"] .smo-res-hour { transform: translateX(50%); }
     .smo-res-row { border-bottom: 1px solid #f1f5f9; }
     .smo-res-row.smo-res-selected { background: #eff6ff; }
     .smo-res-name { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
@@ -172,13 +180,16 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
         position: relative; flex: 1; height: 3rem;
         background-image: repeating-linear-gradient(to right, #f1f5f9 0 1px, transparent 1px calc(100% / var(--smo-res-steps, 13)));
     }
+    [dir="rtl"] .smo-res-track {
+        background-image: repeating-linear-gradient(to left, #f1f5f9 0 1px, transparent 1px calc(100% / var(--smo-res-steps, 13)));
+    }
     .smo-res-weekend-bg { position: absolute; top: 0; bottom: 0; background: #f1f5f9; }
     .smo-res-highlight { position: absolute; top: 0; bottom: 0; background: rgba(16, 185, 129, 0.15); border-left: 2px solid #10b981; border-right: 2px solid #10b981; }
     .smo-res-event {
         position: absolute; top: 0.4rem; bottom: 0.4rem; overflow: hidden; z-index: 2;
         display: flex; align-items: center; gap: 0.35rem; padding: 0 0.4rem; border-radius: 0.4rem;
         background: var(--smo-bg, #fff); color: var(--smo-text, #1e293b); border: 1px solid #e2e8f0;
-        border-left: 5px solid var(--smo-band, #93c5fd); white-space: nowrap; text-decoration: none;
+        border-inline-start: 5px solid var(--smo-band, #93c5fd); white-space: nowrap; text-decoration: none;
     }
     .smo-res-event:hover { z-index: 3; overflow: visible; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
     .smo-res-event-time { font-weight: 800; }
@@ -204,8 +215,8 @@ et la vue « ressources » propre à SMARTOPS (une ligne par technicien), réuti
     .smo-legend-title { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
     .smo-legend-item { display: inline-flex; align-items: center; gap: 0.5rem; }
     .smo-legend-swatch { position: relative; width: 22px; height: 16px; border-radius: 4px; border: 1px solid #e2e8f0; flex-shrink: 0; }
-    .smo-legend-swatch.is-band { border: none; border-left: 5px solid var(--smo-band); background: #ffffff; box-shadow: inset 0 0 0 1px #e2e8f0; }
+    .smo-legend-swatch.is-band { border: none; border-inline-start: 5px solid var(--smo-band); background: #ffffff; box-shadow: inset 0 0 0 1px #e2e8f0; }
     .smo-legend-swatch.is-status { background: var(--smo-bg); }
-    .smo-legend-swatch.is-status .smo-lamp { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; }
+    .smo-legend-swatch.is-status .smo-lamp { position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; }
 </style>
 {% ticket_type_styles %}

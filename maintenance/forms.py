@@ -373,9 +373,9 @@ class TicketTypeForm(forms.ModelForm):
 
     class Meta:
         model = TicketType
-        fields = ['code', 'label_fr', 'label_nl', 'label_en', 'color', 'position', 'selectable', 'allows_overlap',
-                  'is_active']
-        widgets = {'color': forms.TextInput(attrs={'type': 'color'})}
+        fields = ['code', 'label_fr', 'label_nl', 'label_en', 'label_ar', 'color', 'position', 'selectable',
+                  'allows_overlap', 'is_active']
+        widgets = {'color': forms.TextInput(attrs={'type': 'color'}), 'label_ar': forms.TextInput(attrs={'dir': 'rtl'})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

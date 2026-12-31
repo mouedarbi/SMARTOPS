@@ -1,0 +1,4861 @@
+# Traduction arabe de SMARTOPS Core.
+# Langue source : français.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SMARTOPS Core\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 13:20+0100\n"
+"PO-Revision-Date: 2026-12-31 12:00+0100\n"
+"Last-Translator: Mohamed Ouedarbi\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: accounts/models.py:23
+msgid "Administrateur"
+msgstr "مدير النظام"
+
+#: accounts/models.py:24
+msgid "Gestionnaire"
+msgstr "مسؤول"
+
+#: accounts/models.py:25
+#: inventory/templates/inventory/equipment_detail.html:109
+#: maintenance/models.py:47 maintenance/models.py:89 maintenance/models.py:230
+#: maintenance/templates/maintenance/_ticket_table.html:9
+#: maintenance/templates/maintenance/technician_list.html:30
+#: maintenance/templates/maintenance/ticket_form.html:251
+#: maintenance/templates/maintenance/ticket_list.html:35
+#: system/templates/system/dashboard.html:93
+msgid "Technicien"
+msgstr "تقني"
+
+#: accounts/models.py:31 accounts/templates/accounts/user_list.html:22
+msgid "Rôle"
+msgstr "الدور"
+
+#: accounts/models.py:38 accounts/templates/accounts/profile.html:64
+#: accounts/templates/accounts/user_form.html:54
+#: technician/templates/technician/profile.html:49
+msgid "Langue"
+msgstr "اللغة"
+
+#: accounts/models.py:42
+msgid "Est supprimé"
+msgstr "محذوف"
+
+#: accounts/models.py:47
+msgid "Date de suppression"
+msgstr "تاريخ الحذف"
+
+#: accounts/models.py:82
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de changer son rôle."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de changer son rôle."
+msgstr[0] "لم يعد لدى هذا التقني أي تدخل مخطط أو جارٍ."
+msgstr[1] ""
+"لا يزال لدى هذا التقني تدخل واحد مخطط أو جارٍ: أعد إسناده قبل تغيير دوره."
+msgstr[2] ""
+"لا يزال لدى هذا التقني تدخلان مخططان أو جاريان: أعد إسنادهما قبل تغيير دوره."
+msgstr[3] ""
+"لا يزال لدى هذا التقني %(count)s تدخلات مخططة أو جارية: أعد إسنادها قبل "
+"تغيير دوره."
+msgstr[4] ""
+"لا يزال لدى هذا التقني %(count)s تدخلًا مخططًا أو جاريًا: أعد إسنادها قبل "
+"تغيير دوره."
+msgstr[5] ""
+"لا يزال لدى هذا التقني %(count)s تدخل مخطط أو جارٍ: أعد إسنادها قبل تغيير "
+"دوره."
+
+#: accounts/models.py:87
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de désactiver son compte."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de désactiver son compte."
+msgstr[0] "لم يعد لدى هذا التقني أي تدخل مخطط أو جارٍ."
+msgstr[1] ""
+"لا يزال لدى هذا التقني تدخل واحد مخطط أو جارٍ: أعد إسناده قبل تعطيل حسابه."
+msgstr[2] ""
+"لا يزال لدى هذا التقني تدخلان مخططان أو جاريان: أعد إسنادهما قبل تعطيل "
+"حسابه."
+msgstr[3] ""
+"لا يزال لدى هذا التقني %(count)s تدخلات مخططة أو جارية: أعد إسنادها قبل "
+"تعطيل حسابه."
+msgstr[4] ""
+"لا يزال لدى هذا التقني %(count)s تدخلًا مخططًا أو جاريًا: أعد إسنادها قبل "
+"تعطيل حسابه."
+msgstr[5] ""
+"لا يزال لدى هذا التقني %(count)s تدخل مخطط أو جارٍ: أعد إسنادها قبل تعطيل "
+"حسابه."
+
+#: accounts/models.py:128 accounts/templates/accounts/user_list.html:21
+#: maintenance/models.py:38
+msgid "Utilisateur"
+msgstr "مستخدم"
+
+#: accounts/models.py:129
+msgid "Utilisateurs"
+msgstr "المستخدمون"
+
+#: accounts/templates/accounts/profile.html:4
+#: accounts/templates/accounts/profile.html:5 system/templates/base.html:246
+#: technician/templates/technician/base_technician.html:64
+#: technician/views.py:177
+msgid "Mon profil"
+msgstr "ملفي الشخصي"
+
+#: accounts/templates/accounts/profile.html:23
+#: accounts/templates/accounts/profile.html:59
+#: accounts/templates/accounts/user_form.html:46
+#: inventory/templates/inventory/client_list.html:58
+#: maintenance/templates/maintenance/technician_list.html:33
+msgid "E-mail"
+msgstr "البريد الإلكتروني"
+
+#: accounts/templates/accounts/profile.html:27
+msgid "Compte créé le"
+msgstr "تاريخ إنشاء الحساب"
+
+#: accounts/templates/accounts/profile.html:31
+#: accounts/templates/accounts/user_list.html:24
+msgid "Dernière connexion"
+msgstr "آخر تسجيل دخول"
+
+#: accounts/templates/accounts/profile.html:35
+msgid "L'identifiant et le rôle sont gérés par un administrateur."
+msgstr "يتولى مدير النظام إدارة اسم المستخدم والدور."
+
+#: accounts/templates/accounts/profile.html:44
+msgid "Mes informations"
+msgstr "معلوماتي"
+
+#: accounts/templates/accounts/profile.html:49
+#: accounts/templates/accounts/user_form.html:38
+msgid "Prénom"
+msgstr "الاسم الأول"
+
+#: accounts/templates/accounts/profile.html:54
+#: accounts/templates/accounts/user_form.html:42
+msgid "Nom"
+msgstr "الاسم"
+
+#: accounts/templates/accounts/profile.html:71
+#: accounts/templates/accounts/user_form.html:73
+#: chantiers/templates/chantiers/chantier_form.html:35
+#: chantiers/templates/chantiers/releve_form.html:23
+#: chantiers/templates/chantiers/system_form.html:29
+#: inventory/templates/inventory/building_form.html:41
+#: inventory/templates/inventory/client_form.html:19
+#: inventory/templates/inventory/equipment_form.html:36
+#: technician/templates/technician/profile.html:57
+msgid "Enregistrer"
+msgstr "حفظ"
+
+#: accounts/templates/accounts/profile.html:81
+#: technician/templates/technician/login.html:33
+#: templates/registration/login.html:43
+msgid "Mot de passe"
+msgstr "كلمة المرور"
+
+#: accounts/templates/accounts/profile.html:86
+msgid "Mot de passe actuel"
+msgstr "كلمة المرور الحالية"
+
+#: accounts/templates/accounts/profile.html:91
+msgid "Nouveau mot de passe"
+msgstr "كلمة المرور الجديدة"
+
+#: accounts/templates/accounts/profile.html:96
+msgid "Confirmation"
+msgstr "التأكيد"
+
+#: accounts/templates/accounts/profile.html:103
+msgid "Changer le mot de passe"
+msgstr "تغيير كلمة المرور"
+
+#: accounts/templates/accounts/user_form.html:15
+msgid "Définissez l'identité et les droits d'accès."
+msgstr "حدد الهوية وصلاحيات الوصول."
+
+#: accounts/templates/accounts/user_form.html:34
+msgid "Nom d'utilisateur"
+msgstr "اسم المستخدم"
+
+#: accounts/templates/accounts/user_form.html:50
+msgid "Rôle Système"
+msgstr "الدور في النظام"
+
+#: accounts/templates/accounts/user_form.html:59
+msgid "Utilisateur Actif"
+msgstr "مستخدم نشط"
+
+#: accounts/templates/accounts/user_form.html:64
+msgid "Mot de passe initial"
+msgstr "كلمة المرور الأولية"
+
+#: accounts/templates/accounts/user_form.html:76
+#: chantiers/templates/chantiers/chantier_form.html:34
+#: chantiers/templates/chantiers/releve_form.html:22
+#: chantiers/templates/chantiers/system_form.html:28
+#: inventory/templates/inventory/building_form.html:38
+#: inventory/templates/inventory/client_form.html:16
+#: inventory/templates/inventory/equipment_form.html:33
+#: maintenance/templates/maintenance/ticket_form.html:206
+msgid "Annuler"
+msgstr "إلغاء"
+
+#: accounts/templates/accounts/user_list.html:4
+#: accounts/templates/accounts/user_list.html:5
+msgid "Utilisateurs du système"
+msgstr "مستخدمو النظام"
+
+#: accounts/templates/accounts/user_list.html:13 accounts/views.py:57
+msgid "Nouvel Utilisateur"
+msgstr "مستخدم جديد"
+
+#: accounts/templates/accounts/user_list.html:23 chantiers/models.py:50
+#: chantiers/templates/chantiers/chantier_list.html:52 chantiers/views.py:77
+#: inventory/templates/inventory/equipment_detail.html:108
+#: licensing/templates/licensing/plugin_list.html:72 maintenance/models.py:104
+#: maintenance/templates/maintenance/_planning_legend.html:14
+#: maintenance/templates/maintenance/_ticket_table.html:13
+#: maintenance/templates/maintenance/technician_list.html:42
+#: maintenance/templates/maintenance/ticket_list.html:49
+#: system/templates/system/dashboard.html:94
+msgid "Statut"
+msgstr "الحالة"
+
+#: accounts/templates/accounts/user_list.html:25
+#: inventory/templates/inventory/building_detail.html:89
+#: inventory/templates/inventory/building_list.html:70
+#: inventory/templates/inventory/client_detail.html:106
+#: inventory/templates/inventory/client_list.html:74
+#: inventory/templates/inventory/equipment_list.html:98
+#: inventory/templates/inventory/equipment_type_list.html:26
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: accounts/templates/accounts/user_list.html:51 chantiers/models.py:172
+#: chantiers/models.py:288 inventory/models.py:49 inventory/models.py:131
+#: inventory/templates/inventory/client_detail.html:16
+#: licensing/templates/licensing/plugin_list.html:100 maintenance/models.py:41
+#: maintenance/templates/maintenance/technician_detail.html:25
+#: maintenance/templates/maintenance/technician_detail.html:161
+#: maintenance/templates/maintenance/technician_list.html:75
+#: technician/templates/technician/profile.html:15
+msgid "Actif"
+msgstr "نشط"
+
+#: accounts/templates/accounts/user_list.html:56
+msgid "Suspendu"
+msgstr "موقوف"
+
+#: accounts/templates/accounts/user_list.html:61
+#: maintenance/templates/maintenance/technician_detail.html:23
+msgid "Jamais"
+msgstr "أبدًا"
+
+#: accounts/templates/accounts/user_list.html:68
+msgid "Êtes-vous sûr de vouloir supprimer cet utilisateur ?"
+msgstr "هل أنت متأكد من حذف هذا المستخدم؟"
+
+#: accounts/views.py:50
+#, python-format
+msgid "Utilisateur %(username)s créé avec succès."
+msgstr "تم إنشاء المستخدم %(username)s بنجاح."
+
+#: accounts/views.py:72
+#, python-format
+msgid "Utilisateur %(username)s mis à jour."
+msgstr "تم تحديث المستخدم %(username)s."
+
+#: accounts/views.py:80
+#, python-format
+msgid "Modifier %(username)s"
+msgstr "تعديل %(username)s"
+
+#: accounts/views.py:95
+msgid "Vous ne pouvez pas vous supprimer vous-même."
+msgstr "لا يمكنك حذف حسابك بنفسك."
+
+#: accounts/views.py:98
+#, python-format
+msgid ""
+"Ce technicien a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de supprimer son compte."
+msgid_plural ""
+"Ce technicien a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de supprimer son compte."
+msgstr[0] "لم يعد لدى هذا التقني أي تدخل مخطط أو جارٍ."
+msgstr[1] ""
+"لا يزال لدى هذا التقني تدخل واحد مخطط أو جارٍ: أعد إسناده قبل حذف حسابه."
+msgstr[2] ""
+"لا يزال لدى هذا التقني تدخلان مخططان أو جاريان: أعد إسنادهما قبل حذف حسابه."
+msgstr[3] ""
+"لا يزال لدى هذا التقني %(count)s تدخلات مخططة أو جارية: أعد إسنادها قبل حذف "
+"حسابه."
+msgstr[4] ""
+"لا يزال لدى هذا التقني %(count)s تدخلًا مخططًا أو جاريًا: أعد إسنادها قبل "
+"حذف حسابه."
+msgstr[5] ""
+"لا يزال لدى هذا التقني %(count)s تدخل مخطط أو جارٍ: أعد إسنادها قبل حذف "
+"حسابه."
+
+#: accounts/views.py:104
+#, python-format
+msgid "Utilisateur %(username)s supprimé."
+msgstr "تم حذف المستخدم %(username)s."
+
+#: accounts/views.py:128
+msgid "Mot de passe modifié."
+msgstr "تم تغيير كلمة المرور."
+
+#: accounts/views.py:134
+msgid "Profil mis à jour."
+msgstr "تم تحديث الملف الشخصي."
+
+#: api/serializers.py:262
+msgid "Cet appareil est archivé."
+msgstr "هذا الجهاز مؤرشف."
+
+#: api/serializers.py:267
+msgid "Ce technicien n'est plus actif."
+msgstr "لم يعد هذا التقني نشطًا."
+
+#: api/serializers.py:315
+msgid "L'heure envoyée est dans le futur."
+msgstr "الوقت المُرسل يقع في المستقبل."
+
+#: api/serializers.py:317
+msgid "L'heure envoyée date de plus de 7 jours."
+msgstr "مضى على الوقت المُرسل أكثر من 7 أيام."
+
+#: api/serializers.py:360
+msgid ""
+"L'heure de fin doit être postérieure à l'heure de début de l'intervention."
+msgstr "يجب أن يكون وقت الانتهاء بعد وقت بدء التدخل."
+
+#: api/views.py:127
+msgid "Ce client a encore des lieux : supprimez-les d'abord."
+msgstr "لا تزال لهذا العميل مواقع: احذفها أولًا."
+
+#: api/views.py:136
+msgid "Ce lieu a encore des appareils : supprimez-les d'abord."
+msgstr "لا تزال في هذا الموقع أجهزة: احذفها أولًا."
+
+#: api/views.py:152
+msgid "Ce type est encore utilisé par des appareils."
+msgstr "لا تزال هناك أجهزة تستخدم هذا النوع."
+
+#: api/views.py:161
+msgid ""
+"Cet appareil a des interventions : il ne peut pas être supprimé tant "
+"qu'elles existent."
+msgstr "لهذا الجهاز تدخلات: لا يمكن حذفه ما دامت موجودة."
+
+#: api/views.py:217 maintenance/views.py:436
+msgid ""
+"Une intervention démarrée ou clôturée ne peut pas être supprimée : elle "
+"reste dans l'historique."
+msgstr "لا يمكن حذف تدخل بدأ أو أُغلق: يبقى محفوظًا في السجل."
+
+#: chantiers/apps.py:18 chantiers/models.py:67
+#: chantiers/templates/chantiers/chantier_list.html:4
+#: chantiers/templates/chantiers/chantier_list.html:5
+#: system/templates/base.html:91
+msgid "Chantiers"
+msgstr "الورشات"
+
+#: chantiers/forms.py:32 chantiers/models.py:49
+#: chantiers/templates/chantiers/chantier_detail.html:66
+#: chantiers/templates/chantiers/chantier_list.html:50 chantiers/views.py:76
+#: inventory/models.py:57 inventory/models.py:122
+#: inventory/templates/inventory/equipment_form.html:12
+#: maintenance/templates/maintenance/ticket_detail.html:111
+#: maintenance/templates/maintenance/ticket_form.html:82
+#: maintenance/templates/maintenance/ticket_form.html:109
+#: maintenance/templates/maintenance/ticket_list.html:58
+msgid "Lieu"
+msgstr "الموقع"
+
+#: chantiers/forms.py:77 chantiers/forms.py:124
+#, python-format
+msgid "Type de fichier non accepté (%(types)s)."
+msgstr "نوع الملف غير مقبول (%(types)s)."
+
+#: chantiers/forms.py:80 chantiers/forms.py:126
+msgid "Fichier trop volumineux (50 Mo maximum)."
+msgstr "الملف كبير جدًا (50 ميغابايت كحد أقصى)."
+
+#: chantiers/forms.py:88 chantiers/models.py:170
+#: chantiers/templates/chantiers/system_list.html:37
+msgid "Classements possibles"
+msgstr "التصنيفات الممكنة"
+
+#: chantiers/models.py:32
+msgid "En préparation"
+msgstr "قيد التحضير"
+
+#: chantiers/models.py:33 maintenance/models.py:68
+#: maintenance/templates/maintenance/_planning_legend.html:16
+#: maintenance/templates/maintenance/ticket_list.html:17
+#: technician/templates/technician/profile.html:26
+msgid "En cours"
+msgstr "قيد التنفيذ"
+
+#: chantiers/models.py:34
+#: chantiers/templates/chantiers/chantier_detail.html:35
+msgid "Travaux terminés"
+msgstr "انتهت الأشغال"
+
+#: chantiers/models.py:35
+msgid "Réceptionné"
+msgstr "تم الاستلام"
+
+#: chantiers/models.py:45 chantiers/templates/chantiers/chantier_list.html:47
+#: chantiers/views.py:76
+msgid "Référence"
+msgstr "المرجع"
+
+#: chantiers/models.py:46
+msgid "Nom du chantier"
+msgstr "اسم الورشة"
+
+#: chantiers/models.py:48
+#: chantiers/templates/chantiers/chantier_detail.html:61 chantiers/views.py:76
+msgid "Client (donneur d'ordre)"
+msgstr "العميل (صاحب الطلب)"
+
+#: chantiers/models.py:51
+#: chantiers/templates/chantiers/chantier_detail.html:93 chantiers/views.py:77
+msgid "Sous marque BOSEC"
+msgstr "تحت علامة BOSEC"
+
+#: chantiers/models.py:52
+#: chantiers/templates/chantiers/chantier_detail.html:89 chantiers/views.py:77
+msgid "Expert"
+msgstr "خبير"
+
+#: chantiers/models.py:53
+msgid "Personne qui choisit les méthodes d'obturation."
+msgstr "الشخص الذي يختار طرق السد."
+
+#: chantiers/models.py:54
+#: chantiers/templates/chantiers/chantier_detail.html:73
+msgid "Contact sur place"
+msgstr "جهة الاتصال في الموقع"
+
+#: chantiers/models.py:55
+msgid "Téléphone du contact"
+msgstr "هاتف جهة الاتصال"
+
+#: chantiers/models.py:56
+#: chantiers/templates/chantiers/chantier_detail.html:81 chantiers/views.py:77
+#: maintenance/models.py:93
+msgid "Début prévu"
+msgstr "البداية المتوقعة"
+
+#: chantiers/models.py:57
+#: chantiers/templates/chantiers/chantier_detail.html:85 chantiers/views.py:77
+#: maintenance/models.py:94
+msgid "Fin prévue"
+msgstr "النهاية المتوقعة"
+
+#: chantiers/models.py:58
+#: chantiers/templates/chantiers/chantier_detail.html:98
+msgid "Notes de visite"
+msgstr "ملاحظات الزيارة"
+
+#: chantiers/models.py:59 chantiers/models.py:173 chantiers/models.py:255
+#: chantiers/models.py:289 chantiers/models.py:321 chantiers/views.py:77
+#: maintenance/templates/maintenance/_ticket_table.html:11
+msgid "Créé le"
+msgstr "تاريخ الإنشاء"
+
+#: chantiers/models.py:61 chantiers/models.py:323
+msgid "Créé par"
+msgstr "أنشأه"
+
+#: chantiers/models.py:62
+msgid "Statut modifié le"
+msgstr "تاريخ تعديل الحالة"
+
+#: chantiers/models.py:66 chantiers/models.py:123 chantiers/models.py:250
+#: chantiers/templates/chantiers/chantier_detail.html:5
+#: chantiers/templates/chantiers/chantier_detail.html:78
+#: chantiers/templates/chantiers/chantier_list.html:48
+#: chantiers/templates/chantiers/releve_form.html:5 chantiers/views.py:76
+msgid "Chantier"
+msgstr "ورشة"
+
+#: chantiers/models.py:75
+msgid "La fin prévue ne peut pas précéder le début prévu."
+msgstr "لا يمكن أن تسبق النهاية المتوقعة البداية المتوقعة."
+
+#: chantiers/models.py:124 chantiers/models.py:221
+#: chantiers/templates/chantiers/chantier_detail.html:114
+#: chantiers/templates/chantiers/chantier_detail.html:128
+#: chantiers/templates/chantiers/system_detail.html:42
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Titre"
+msgstr "العنوان"
+
+#: chantiers/models.py:125 chantiers/models.py:222
+#: chantiers/templates/chantiers/chantier_detail.html:118
+#: chantiers/templates/chantiers/chantier_detail.html:128
+#: chantiers/templates/chantiers/system_detail.html:44
+#: chantiers/templates/chantiers/system_detail.html:51
+#: maintenance/templates/maintenance/ticket_detail.html:339
+msgid "Fichier"
+msgstr "ملف"
+
+#: chantiers/models.py:126 chantiers/models.py:224
+#: chantiers/templates/chantiers/chantier_detail.html:128
+msgid "Ajouté le"
+msgstr "تاريخ الإضافة"
+
+#: chantiers/models.py:128 chantiers/models.py:226
+#: chantiers/templates/chantiers/chantier_detail.html:128
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Ajouté par"
+msgstr "أضافه"
+
+#: chantiers/models.py:132
+msgid "Document du chantier"
+msgstr "وثيقة الورشة"
+
+#: chantiers/models.py:133
+msgid "Documents du chantier"
+msgstr "وثائق الورشة"
+
+#: chantiers/models.py:152
+msgid "Mortier"
+msgstr "ملاط"
+
+#: chantiers/models.py:153
+msgid "Mastic"
+msgstr "معجون"
+
+#: chantiers/models.py:154
+msgid "Mousse"
+msgstr "رغوة"
+
+#: chantiers/models.py:155
+msgid "Collier"
+msgstr "طوق"
+
+#: chantiers/models.py:156
+msgid "Manchon"
+msgstr "كُم"
+
+#: chantiers/models.py:157
+msgid "Coussin"
+msgstr "وسادة"
+
+#: chantiers/models.py:158
+msgid "Revêtement"
+msgstr "طلاء"
+
+#: chantiers/models.py:159
+msgid "Panneau"
+msgstr "لوح"
+
+#: chantiers/models.py:160 chantiers/models.py:309
+msgid "Isolation"
+msgstr "عزل"
+
+#: chantiers/models.py:161 chantiers/models.py:216
+msgid "Autre"
+msgstr "أخرى"
+
+#: chantiers/models.py:164
+msgid "Fabricant"
+msgstr "الشركة المصنعة"
+
+#: chantiers/models.py:165
+msgid "Produit"
+msgstr "المنتج"
+
+#: chantiers/models.py:166
+msgid "Variante"
+msgstr "المتغير"
+
+#: chantiers/models.py:167
+msgid "Ex. : 2x60mm, joint, Easy Seal."
+msgstr "مثال: 2x60mm، فاصل، Easy Seal."
+
+#: chantiers/models.py:168 chantiers/templates/chantiers/system_list.html:36
+#: inventory/templates/inventory/building_detail.html:87
+msgid "Catégorie"
+msgstr "الفئة"
+
+#: chantiers/models.py:169 chantiers/templates/chantiers/system_list.html:38
+msgid "Référence ETA"
+msgstr "مرجع ETA"
+
+#: chantiers/models.py:171 chantiers/templates/chantiers/system_detail.html:32
+msgid "Remarques"
+msgstr "ملاحظات"
+
+#: chantiers/models.py:177
+msgid "Système coupe-feu"
+msgstr "نظام مقاوم للحريق"
+
+#: chantiers/models.py:178
+msgid "Systèmes coupe-feu"
+msgstr "أنظمة مقاومة للحريق"
+
+#: chantiers/models.py:209
+#: inventory/templates/inventory/building_detail.html:108
+msgid "Fiche technique"
+msgstr "البطاقة التقنية"
+
+#: chantiers/models.py:210
+msgid "Fiche d'application"
+msgstr "بطاقة الاستخدام"
+
+#: chantiers/models.py:211
+msgid "Déclaration de performance (DoP)"
+msgstr "إعلان الأداء (DoP)"
+
+#: chantiers/models.py:212
+msgid "Certificat CE"
+msgstr "شهادة CE"
+
+#: chantiers/models.py:213
+msgid "ETA"
+msgstr "ETA"
+
+#: chantiers/models.py:214
+msgid "Mode opératoire"
+msgstr "طريقة العمل"
+
+#: chantiers/models.py:215
+msgid "Procédure de mise en œuvre"
+msgstr "إجراء التنفيذ"
+
+#: chantiers/models.py:219 chantiers/models.py:316
+#: chantiers/templates/chantiers/_releve.html:30
+#: chantiers/templates/chantiers/_releve.html:57
+#: chantiers/templates/chantiers/system_list.html:35
+msgid "Système"
+msgstr "النظام"
+
+#: chantiers/models.py:220 chantiers/templates/chantiers/system_detail.html:41
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Type de document"
+msgstr "نوع الوثيقة"
+
+#: chantiers/models.py:223 chantiers/templates/chantiers/system_detail.html:43
+#: chantiers/templates/chantiers/system_detail.html:51
+msgid "Version du"
+msgstr "إصدار بتاريخ"
+
+#: chantiers/models.py:230
+msgid "Document de système"
+msgstr "وثيقة النظام"
+
+#: chantiers/models.py:231
+msgid "Documents de système"
+msgstr "وثائق النظام"
+
+#: chantiers/models.py:251 chantiers/models.py:313 inventory/models.py:43
+msgid "Numéro"
+msgstr "الرقم"
+
+#: chantiers/models.py:252 chantiers/templates/chantiers/_releve.html:18
+#: chantiers/templates/chantiers/_releve.html:77
+msgid "Niveau"
+msgstr "الطابق"
+
+#: chantiers/models.py:252
+msgid "Ex. : -1, RDC, +2."
+msgstr "مثال: ‎-1، الطابق الأرضي، ‎+2."
+
+#: chantiers/models.py:253 chantiers/templates/chantiers/_releve.html:78
+msgid "Local"
+msgstr "الغرفة"
+
+#: chantiers/models.py:254 chantiers/templates/chantiers/_releve.html:79
+msgid "Description"
+msgstr "الوصف"
+
+#: chantiers/models.py:259 chantiers/models.py:312
+msgid "Zone"
+msgstr "منطقة"
+
+#: chantiers/models.py:260 chantiers/templates/chantiers/_releve.html:6
+msgid "Zones"
+msgstr "المناطق"
+
+#: chantiers/models.py:287 inventory/models.py:98
+msgid "Texte"
+msgstr "نص"
+
+#: chantiers/models.py:293
+msgid "Texte type"
+msgstr "نص نموذجي"
+
+#: chantiers/models.py:294 chantiers/templates/chantiers/_releve.html:10
+#: chantiers/templates/chantiers/standard_text_list.html:4
+#: chantiers/templates/chantiers/standard_text_list.html:5
+#: system/templates/base.html:168
+msgid "Textes types"
+msgstr "نصوص نموذجية"
+
+#: chantiers/models.py:306
+msgid "Nouveau calfeutrement"
+msgstr "سد جديد"
+
+#: chantiers/models.py:307
+msgid "Contrôle d'un existant"
+msgstr "فحص سد موجود"
+
+#: chantiers/models.py:308
+msgid "Mise en conformité"
+msgstr "تصحيح المطابقة"
+
+#: chantiers/models.py:314 chantiers/templates/chantiers/_releve.html:56
+msgid "Quantité"
+msgstr "الكمية"
+
+#: chantiers/models.py:318 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:58
+msgid "Classement"
+msgstr "التصنيف"
+
+#: chantiers/models.py:319 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:59
+msgid "Nature"
+msgstr "الطبيعة"
+
+#: chantiers/models.py:320 chantiers/templates/chantiers/_releve.html:31
+#: chantiers/templates/chantiers/_releve.html:61
+msgid "Remarque"
+msgstr "ملاحظة"
+
+#: chantiers/models.py:327 chantiers/templates/chantiers/_releve.html:30
+msgid "Position"
+msgstr "موضع"
+
+#: chantiers/models.py:328 chantiers/templates/chantiers/_releve.html:7
+msgid "Positions"
+msgstr "المواضع"
+
+#: chantiers/models.py:344
+#, python-format
+msgid "Ce classement n'est pas prévu pour ce système (%(ratings)s)."
+msgstr "هذا التصنيف غير متاح لهذا النظام (%(ratings)s)."
+
+#: chantiers/templates/chantiers/_releve.html:8
+msgid "Quantité totale"
+msgstr "الكمية الإجمالية"
+
+#: chantiers/templates/chantiers/_releve.html:22
+#, python-format
+msgid "%(counter)s position, quantité %(qty)s"
+msgid_plural "%(counter)s positions, quantité %(qty)s"
+msgstr[0] "لا مواضع، الكمية %(qty)s"
+msgstr[1] "موضع واحد، الكمية %(qty)s"
+msgstr[2] "موضعان، الكمية %(qty)s"
+msgstr[3] "%(counter)s مواضع، الكمية %(qty)s"
+msgstr[4] "%(counter)s موضعًا، الكمية %(qty)s"
+msgstr[5] "%(counter)s موضع، الكمية %(qty)s"
+
+#: chantiers/templates/chantiers/_releve.html:23
+#: chantiers/templates/chantiers/_releve.html:43
+#: chantiers/templates/chantiers/chantier_detail.html:27
+#: chantiers/templates/chantiers/system_detail.html:20
+#: inventory/templates/inventory/building_detail.html:30
+#: inventory/templates/inventory/building_list.html:92
+#: inventory/templates/inventory/client_detail.html:28
+#: inventory/templates/inventory/client_detail.html:124
+#: inventory/templates/inventory/client_list.html:93
+msgid "Modifier"
+msgstr "تعديل"
+
+#: chantiers/templates/chantiers/_releve.html:30
+msgid "Qté"
+msgstr "الكمية"
+
+#: chantiers/templates/chantiers/_releve.html:46
+msgid "Aucune position dans cette zone."
+msgstr "لا توجد مواضع في هذه المنطقة."
+
+#: chantiers/templates/chantiers/_releve.html:53
+msgid "Ajouter une position"
+msgstr "إضافة موضع"
+
+#: chantiers/templates/chantiers/_releve.html:65
+#: chantiers/templates/chantiers/chantier_detail.html:121
+#: chantiers/templates/chantiers/standard_text_list.html:16
+#: chantiers/templates/chantiers/system_detail.html:45
+msgid "Ajouter"
+msgstr "إضافة"
+
+#: chantiers/templates/chantiers/_releve.html:71
+msgid "Aucune zone : commencez le relevé en ajoutant une zone."
+msgstr "لا توجد مناطق: ابدأ المعاينة بإضافة منطقة."
+
+#: chantiers/templates/chantiers/_releve.html:80
+msgid "Nouvelle zone"
+msgstr "منطقة جديدة"
+
+#: chantiers/templates/chantiers/_standard_text_picker.html:4
+msgid "Insérer un texte type…"
+msgstr "إدراج نص نموذجي…"
+
+#: chantiers/templates/chantiers/chantier_detail.html:23
+#: chantiers/templates/chantiers/system_detail.html:19
+#: inventory/templates/inventory/client_detail.html:25
+#: maintenance/templates/maintenance/ticket_cancel.html:39
+msgid "Retour"
+msgstr "رجوع"
+
+#: chantiers/templates/chantiers/chantier_detail.html:34
+msgid "Démarrer le chantier"
+msgstr "بدء الورشة"
+
+#: chantiers/templates/chantiers/chantier_detail.html:36
+msgid "Remettre en cours"
+msgstr "إعادة إلى قيد التنفيذ"
+
+#: chantiers/templates/chantiers/chantier_detail.html:46
+msgid "Vue d'ensemble"
+msgstr "نظرة عامة"
+
+#: chantiers/templates/chantiers/chantier_detail.html:49
+msgid "Relevé"
+msgstr "المعاينة"
+
+#: chantiers/templates/chantiers/chantier_detail.html:52
+#: chantiers/templates/chantiers/system_detail.html:38
+#: chantiers/templates/chantiers/system_list.html:39
+msgid "Documents"
+msgstr "الوثائق"
+
+#: chantiers/templates/chantiers/chantier_detail.html:59
+msgid "Client et lieu"
+msgstr "العميل والموقع"
+
+#: chantiers/templates/chantiers/chantier_detail.html:68
+msgid "propriétaire"
+msgstr "المالك"
+
+#: chantiers/templates/chantiers/chantier_detail.html:94 chantiers/views.py:81
+msgid "Oui"
+msgstr "نعم"
+
+#: chantiers/templates/chantiers/chantier_detail.html:94 chantiers/views.py:81
+msgid "Non"
+msgstr "لا"
+
+#: chantiers/templates/chantiers/chantier_detail.html:101
+#, python-format
+msgid "Créé le %(day)s par %(author)s"
+msgstr "أنشأه %(author)s بتاريخ %(day)s"
+
+#: chantiers/templates/chantiers/chantier_detail.html:123
+msgid ""
+"Plans, cahier des charges, documents du client : PDF, images, DWG/DXF, Word,"
+" Excel, ZIP (50 Mo maximum)."
+msgstr ""
+"المخططات ودفتر الشروط ووثائق العميل: PDF، صور، DWG/DXF، Word، Excel، ZIP (50"
+" ميغابايت كحد أقصى)."
+
+#: chantiers/templates/chantiers/chantier_detail.html:140
+#: chantiers/templates/chantiers/system_detail.html:65
+msgid "Aucun document."
+msgstr "لا توجد وثائق."
+
+#: chantiers/templates/chantiers/chantier_form.html:18
+msgid ""
+"Chantier réalisé sous la marque BOSEC : il figure comme tel dans le registre"
+" des installations."
+msgstr "ورشة منجزة تحت علامة BOSEC: تظهر بهذه الصفة في سجل التركيبات."
+
+#: chantiers/templates/chantiers/chantier_form.html:24
+msgid ""
+"Le lieu appartient à son propriétaire dans l'inventaire, qui peut être un "
+"autre client que le donneur d'ordre. Un lieu absent se crée depuis la fiche "
+"de son propriétaire."
+msgstr ""
+"الموقع تابع لمالكه في الجرد، وقد يكون عميلًا آخر غير صاحب الطلب. يُنشأ "
+"الموقع غير الموجود من بطاقة مالكه."
+
+#: chantiers/templates/chantiers/chantier_list.html:14
+msgid "Rechercher (référence, chantier, client, lieu, ville)..."
+msgstr "بحث (المرجع، الورشة، العميل، الموقع، المدينة)..."
+
+#: chantiers/templates/chantiers/chantier_list.html:18
+msgid "Tous les statuts"
+msgstr "جميع الحالات"
+
+#: chantiers/templates/chantiers/chantier_list.html:27
+#: inventory/templates/inventory/building_list.html:24
+#: inventory/templates/inventory/client_list.html:24
+#: inventory/templates/inventory/equipment_list.html:24
+#: maintenance/templates/maintenance/ticket_list.html:80
+msgid "Réinitialiser les filtres"
+msgstr "إعادة ضبط عوامل التصفية"
+
+#: chantiers/templates/chantiers/chantier_list.html:31
+#: chantiers/templates/chantiers/system_list.html:24
+#: inventory/templates/inventory/building_list.html:30
+#: inventory/templates/inventory/client_list.html:30
+#: inventory/templates/inventory/equipment_list.html:30
+msgid "Rechercher"
+msgstr "بحث"
+
+#: chantiers/templates/chantiers/chantier_list.html:34
+msgid "Registre des installations (CSV)"
+msgstr "سجل التركيبات (CSV)"
+
+#: chantiers/templates/chantiers/chantier_list.html:35
+msgid "Registre"
+msgstr "السجل"
+
+#: chantiers/templates/chantiers/chantier_list.html:38 chantiers/views.py:99
+msgid "Nouveau chantier"
+msgstr "ورشة جديدة"
+
+#: chantiers/templates/chantiers/chantier_list.html:49 inventory/models.py:29
+#: inventory/models.py:39 inventory/templates/inventory/building_form.html:12
+#: inventory/templates/inventory/equipment_detail.html:26
+#: maintenance/templates/maintenance/ticket_detail.html:107
+#: maintenance/templates/maintenance/ticket_list.html:67
+#: technician/templates/technician/ticket_detail.html:182
+msgid "Client"
+msgstr "العميل"
+
+#: chantiers/templates/chantiers/chantier_list.html:51
+msgid "Dates prévues"
+msgstr "التواريخ المتوقعة"
+
+#: chantiers/templates/chantiers/chantier_list.html:69
+msgid "Aucun chantier trouvé."
+msgstr "لم يتم العثور على أي ورشة."
+
+#: chantiers/templates/chantiers/chantier_list.html:78
+#: inventory/templates/inventory/building_list.html:111
+#: inventory/templates/inventory/client_list.html:112
+#: inventory/templates/inventory/equipment_list.html:155
+#, python-format
+msgid "Page %(number)s sur %(total)s"
+msgstr "الصفحة %(number)s من %(total)s"
+
+#: chantiers/templates/chantiers/chantier_list.html:82
+#: inventory/templates/inventory/building_list.html:120
+#: inventory/templates/inventory/client_list.html:121
+#: inventory/templates/inventory/equipment_list.html:164
+msgid "Précédent"
+msgstr "السابق"
+
+#: chantiers/templates/chantiers/chantier_list.html:85
+#: inventory/templates/inventory/building_list.html:138
+#: inventory/templates/inventory/client_list.html:139
+#: inventory/templates/inventory/equipment_list.html:182
+msgid "Suivant"
+msgstr "التالي"
+
+#: chantiers/templates/chantiers/releve_form.html:27
+msgid "Supprimer définitivement ?"
+msgstr "حذف نهائي؟"
+
+#: chantiers/templates/chantiers/releve_form.html:29
+#: maintenance/templates/maintenance/ticket_detail.html:28
+msgid "Supprimer"
+msgstr "حذف"
+
+#: chantiers/templates/chantiers/standard_text_list.html:12
+msgid "Nouveau texte type"
+msgstr "نص نموذجي جديد"
+
+#: chantiers/templates/chantiers/standard_text_list.html:18
+msgid ""
+"Phrases réutilisables proposées dans la remarque des positions du relevé. Un"
+" texte désactivé n'est plus proposé."
+msgstr ""
+"عبارات قابلة لإعادة الاستخدام تُقترح في ملاحظة مواضع المعاينة. لا يُقترح "
+"النص المعطّل بعد ذلك."
+
+#: chantiers/templates/chantiers/standard_text_list.html:26
+msgid "Désactiver"
+msgstr "تعطيل"
+
+#: chantiers/templates/chantiers/standard_text_list.html:26
+#: inventory/templates/inventory/_archive_button.html:14
+msgid "Réactiver"
+msgstr "إعادة التفعيل"
+
+#: chantiers/templates/chantiers/standard_text_list.html:31
+msgid "Aucun texte type."
+msgstr "لا توجد نصوص نموذجية."
+
+#: chantiers/templates/chantiers/system_detail.html:5
+#: chantiers/templates/chantiers/system_list.html:4
+#: chantiers/templates/chantiers/system_list.html:5
+#: system/templates/base.html:164
+msgid "Catalogue des systèmes"
+msgstr "كتالوج الأنظمة"
+
+#: chantiers/templates/chantiers/system_detail.html:14
+#: inventory/templates/inventory/_archived_badge.html:1
+#: inventory/templates/inventory/client_detail.html:18
+msgid "Archivé"
+msgstr "مؤرشف"
+
+#: chantiers/templates/chantiers/system_detail.html:24
+#: inventory/templates/inventory/_archive_button.html:7
+msgid "Archiver"
+msgstr "أرشفة"
+
+#: chantiers/templates/chantiers/system_detail.html:24
+msgid "Remettre au catalogue"
+msgstr "إعادة إلى الكتالوج"
+
+#: chantiers/templates/chantiers/system_detail.html:47
+msgid ""
+"Une nouvelle version s'ajoute à côté de l'ancienne : un relevé ou un point "
+"garde le document en vigueur à sa date. PDF ou image, 50 Mo maximum."
+msgstr ""
+"يُضاف الإصدار الجديد إلى جانب القديم: تحتفظ كل معاينة أو نقطة بالوثيقة "
+"السارية في تاريخها. PDF أو صورة، 50 ميغابايت كحد أقصى."
+
+#: chantiers/templates/chantiers/system_detail.html:58
+msgid "En vigueur"
+msgstr "سارية"
+
+#: chantiers/templates/chantiers/system_list.html:12
+msgid "Rechercher (fabricant, produit, variante, ETA)..."
+msgstr "بحث (الشركة المصنعة، المنتج، المتغير، ETA)..."
+
+#: chantiers/templates/chantiers/system_list.html:16
+msgid "Toutes les catégories"
+msgstr "جميع الفئات"
+
+#: chantiers/templates/chantiers/system_list.html:22
+#: inventory/templates/inventory/_archived_filter.html:5
+msgid "Archivés"
+msgstr "المؤرشفة"
+
+#: chantiers/templates/chantiers/system_list.html:27 chantiers/views.py:226
+msgid "Nouveau système"
+msgstr "نظام جديد"
+
+#: chantiers/templates/chantiers/system_list.html:52
+msgid "Aucun système trouvé."
+msgstr "لم يتم العثور على أي نظام."
+
+#: chantiers/views.py:31
+msgid "Chantier en cours."
+msgstr "الورشة قيد التنفيذ."
+
+#: chantiers/views.py:32
+msgid "Travaux terminés."
+msgstr "انتهت الأشغال."
+
+#: chantiers/views.py:33
+msgid "Chantier remis en cours."
+msgstr "أُعيدت الورشة إلى قيد التنفيذ."
+
+#: chantiers/views.py:76 inventory/models.py:54
+#: inventory/templates/inventory/building_detail.html:49
+#: maintenance/templates/maintenance/ticket_form.html:74
+msgid "Adresse du lieu"
+msgstr "عنوان الموقع"
+
+#: chantiers/views.py:97
+#, python-format
+msgid "Chantier %(reference)s créé."
+msgstr "تم إنشاء الورشة %(reference)s."
+
+#: chantiers/views.py:107 chantiers/views.py:178 chantiers/views.py:293
+msgid "Chantier réceptionné : il ne peut plus être modifié."
+msgstr "تم استلام الورشة: لم يعد من الممكن تعديلها."
+
+#: chantiers/views.py:112
+msgid "Chantier mis à jour."
+msgstr "تم تحديث الورشة."
+
+#: chantiers/views.py:115
+#, python-format
+msgid "Modifier le chantier %(reference)s"
+msgstr "تعديل الورشة %(reference)s"
+
+#: chantiers/views.py:165
+msgid "Ce changement de statut n'est pas possible."
+msgstr "هذا التغيير في الحالة غير ممكن."
+
+#: chantiers/views.py:186 chantiers/views.py:276
+msgid "Document ajouté."
+msgstr "تمت إضافة الوثيقة."
+
+#: chantiers/views.py:221
+msgid "Système enregistré."
+msgstr "تم حفظ النظام."
+
+#: chantiers/views.py:226
+msgid "Modifier le système"
+msgstr "تعديل النظام"
+
+#: chantiers/views.py:261
+msgid "Système remis au catalogue."
+msgstr "أُعيد النظام إلى الكتالوج."
+
+#: chantiers/views.py:261
+msgid "Système archivé."
+msgstr "تمت أرشفة النظام."
+
+#: chantiers/views.py:317
+#, python-format
+msgid "Zone %(code)s ajoutée."
+msgstr "تمت إضافة المنطقة %(code)s."
+
+#: chantiers/views.py:333
+msgid "Zone mise à jour."
+msgstr "تم تحديث المنطقة."
+
+#: chantiers/views.py:336
+#, python-format
+msgid "Zone %(code)s"
+msgstr "المنطقة %(code)s"
+
+#: chantiers/views.py:349
+msgid "Seule une zone vide d'un chantier en préparation peut être supprimée."
+msgstr "لا يمكن حذف سوى منطقة فارغة في ورشة قيد التحضير."
+
+#: chantiers/views.py:352
+msgid "Zone supprimée."
+msgstr "تم حذف المنطقة."
+
+#: chantiers/views.py:367
+#, python-format
+msgid "Position %(code)s ajoutée."
+msgstr "تمت إضافة الموضع %(code)s."
+
+#: chantiers/views.py:383
+#, python-format
+msgid "Position %(code)s mise à jour."
+msgstr "تم تحديث الموضع %(code)s."
+
+#: chantiers/views.py:386
+#, python-format
+msgid "Position %(code)s"
+msgstr "الموضع %(code)s"
+
+#: chantiers/views.py:400
+msgid ""
+"Une position ne peut être supprimée que tant que le chantier est en "
+"préparation."
+msgstr "لا يمكن حذف موضع إلا ما دامت الورشة قيد التحضير."
+
+#: chantiers/views.py:404
+#, python-format
+msgid "Position %(code)s supprimée."
+msgstr "تم حذف الموضع %(code)s."
+
+#: chantiers/views.py:416
+msgid "Texte type ajouté."
+msgstr "تمت إضافة النص النموذجي."
+
+#: inventory/addresses.py:27
+msgid "Belgique"
+msgstr "بلجيكا"
+
+#: inventory/addresses.py:28
+msgid "France"
+msgstr "فرنسا"
+
+#: inventory/addresses.py:29
+msgid "Pays-Bas"
+msgstr "هولندا"
+
+#: inventory/addresses.py:30
+msgid "Luxembourg"
+msgstr "لوكسمبورغ"
+
+#: inventory/addresses.py:31
+msgid "Allemagne"
+msgstr "ألمانيا"
+
+#: inventory/forms.py:41
+msgid "Rue de la Loi"
+msgstr "Rue de la Loi"
+
+#: inventory/forms.py:45
+msgid "Bruxelles"
+msgstr "بروكسل"
+
+#: inventory/forms.py:48
+msgid "Ex. : 2e étage, code porte 1234, entrée par le quai de livraison"
+msgstr "مثال: الطابق الثاني، رمز الباب 1234، الدخول من رصيف التسليم"
+
+#: inventory/forms.py:60
+msgid "Code postal invalide (4 ou 5 chiffres)."
+msgstr "الرمز البريدي غير صالح (4 أو 5 أرقام)."
+
+#: inventory/forms.py:129
+msgid "Ce champ est requis pour ce type d'équipement."
+msgstr "هذا الحقل مطلوب لهذا النوع من المعدات."
+
+#: inventory/models.py:19 inventory/templates/inventory/client_list.html:46
+msgid "Nom du Client"
+msgstr "اسم العميل"
+
+#: inventory/models.py:20 inventory/templates/inventory/building_list.html:69
+#: inventory/templates/inventory/client_detail.html:104
+msgid "Adresse"
+msgstr "العنوان"
+
+#: inventory/models.py:21
+#: maintenance/templates/maintenance/ticket_form.html:76
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#: inventory/models.py:22
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: inventory/models.py:23 inventory/templates/inventory/client_detail.html:69
+#: inventory/templates/inventory/client_list.html:59
+#: maintenance/templates/maintenance/ticket_form.html:75
+#: system/templates/system/config_detail.html:85
+msgid "Téléphone"
+msgstr "الهاتف"
+
+#: inventory/models.py:24 inventory/templates/inventory/client_detail.html:80
+#: system/templates/system/config_detail.html:103
+msgid "Numéro de TVA"
+msgstr "الرقم الضريبي"
+
+#: inventory/models.py:25
+msgid "Est Actif"
+msgstr "نشط"
+
+#: inventory/models.py:26 maintenance/models.py:111
+msgid "Date de création"
+msgstr "تاريخ الإنشاء"
+
+#: inventory/models.py:30 system/templates/base.html:134
+#: system/templates/system/dashboard.html:68
+msgid "Clients"
+msgstr "العملاء"
+
+#: inventory/models.py:40 inventory/templates/inventory/building_list.html:43
+#: inventory/templates/inventory/client_detail.html:103
+msgid "Nom du lieu"
+msgstr "اسم الموقع"
+
+#: inventory/models.py:42
+msgid "Rue"
+msgstr "الشارع"
+
+#: inventory/models.py:44
+msgid "Boîte"
+msgstr "رقم الصندوق"
+
+#: inventory/models.py:45
+msgid "Code postal"
+msgstr "الرمز البريدي"
+
+#: inventory/models.py:46
+msgid "Ville"
+msgstr "المدينة"
+
+#: inventory/models.py:47
+msgid "Pays"
+msgstr "البلد"
+
+#: inventory/models.py:50
+#: inventory/templates/inventory/building_detail.html:56
+#: maintenance/templates/maintenance/ticket_form.html:85
+msgid "Accès / complément"
+msgstr "الوصول / معلومات إضافية"
+
+#: inventory/models.py:51
+msgid "Étage, code de porte, entrée, consignes d'accès."
+msgstr "الطابق، رمز الباب، المدخل، تعليمات الوصول."
+
+#: inventory/models.py:58 inventory/templates/inventory/client_detail.html:42
+#: system/templates/base.html:139 system/templates/system/dashboard.html:57
+msgid "Lieux"
+msgstr "المواقع"
+
+#: inventory/models.py:84
+#: inventory/templates/inventory/equipment_type_list.html:25
+msgid "Nom du type"
+msgstr "اسم النوع"
+
+#: inventory/models.py:87
+#: technician/templates/technician/ticket_detail.html:174
+msgid "Type d'équipement"
+msgstr "نوع المعدات"
+
+#: inventory/models.py:88
+#: inventory/templates/inventory/equipment_type_list.html:4
+#: inventory/templates/inventory/equipment_type_list.html:5
+#: system/templates/base.html:159
+msgid "Types d'équipement"
+msgstr "أنواع المعدات"
+
+#: inventory/models.py:99
+msgid "Nombre"
+msgstr "رقم"
+
+#: inventory/models.py:100 maintenance/models.py:285
+#: maintenance/templates/maintenance/ticket_list.html:45
+msgid "Date"
+msgstr "التاريخ"
+
+#: inventory/models.py:102 inventory/models.py:124
+#: inventory/templates/inventory/equipment_detail.html:106
+#: maintenance/templates/maintenance/_planning_legend.html:8
+#: maintenance/templates/maintenance/_ticket_table.html:10
+#: maintenance/templates/maintenance/ticket_detail.html:134
+#: maintenance/templates/maintenance/ticket_form.html:106
+#: maintenance/templates/maintenance/ticket_form.html:185
+#: technician/templates/technician/ticket_detail.html:112
+msgid "Type"
+msgstr "النوع"
+
+#: inventory/models.py:103
+msgid "Nom du champ"
+msgstr "اسم الحقل"
+
+#: inventory/models.py:104
+msgid "Type de champ"
+msgstr "نوع الحقل"
+
+#: inventory/models.py:105
+#: inventory/templates/inventory/equipment_type_detail.html:26
+msgid "Requis"
+msgstr "مطلوب"
+
+#: inventory/models.py:108
+msgid "Champ personnalisé"
+msgstr "حقل مخصص"
+
+#: inventory/models.py:109 inventory/models.py:129
+msgid "Champs personnalisés"
+msgstr "حقول مخصصة"
+
+#: inventory/models.py:123
+#: maintenance/templates/maintenance/ticket_form.html:105
+msgid "Nom de l'équipement"
+msgstr "اسم الجهاز"
+
+#: inventory/models.py:125
+#: inventory/templates/inventory/equipment_list.html:57
+#: maintenance/templates/maintenance/ticket_form.html:107
+msgid "Numéro de série"
+msgstr "الرقم التسلسلي"
+
+#: inventory/models.py:126
+#: inventory/templates/inventory/equipment_detail.html:65
+#: licensing/templates/licensing/plugin_list.html:71
+#: maintenance/templates/maintenance/ticket_form.html:108
+#: technician/templates/technician/ticket_detail.html:178
+msgid "Date d'installation"
+msgstr "تاريخ التركيب"
+
+#: inventory/models.py:146
+msgid "Les champs personnalisés doivent être un objet JSON valide."
+msgstr "يجب أن تكون الحقول المخصصة كائن JSON صالحًا."
+
+#: inventory/models.py:157
+#, python-format
+msgid "Le champ personnalisé '%(name)s' est requis pour ce type d'équipement."
+msgstr "الحقل المخصص '%(name)s' مطلوب لهذا النوع من المعدات."
+
+#: inventory/models.py:165
+#, python-format
+msgid "Le champ '%(name)s' doit être numérique."
+msgstr "يجب أن يكون الحقل '%(name)s' رقميًا."
+
+#: inventory/models.py:172 inventory/models.py:174
+#, python-format
+msgid "Le champ '%(name)s' doit être une date valide au format AAAA-MM-JJ."
+msgstr "يجب أن يكون الحقل '%(name)s' تاريخًا صالحًا بالصيغة YYYY-MM-DD."
+
+#: inventory/models.py:180 maintenance/models.py:85
+#: system/templates/system/dashboard.html:92
+#: technician/templates/technician/ticket_detail.html:170
+msgid "Équipement"
+msgstr "جهاز"
+
+#: inventory/models.py:181 system/templates/base.html:144
+#: system/templates/system/dashboard.html:46
+msgid "Équipements"
+msgstr "المعدات"
+
+#: inventory/services.py:50
+#, python-format
+msgid ""
+"Archivage impossible : %(count)s intervention est encore en attente, "
+"planifiée ou en cours. Terminez-la ou annulez-la d'abord."
+msgid_plural ""
+"Archivage impossible : %(count)s interventions sont encore en attente, "
+"planifiées ou en cours. Terminez-les ou annulez-les d'abord."
+msgstr[0] "لا توجد تدخلات تمنع الأرشفة."
+msgstr[1] ""
+"تعذرت الأرشفة: لا يزال هناك تدخل واحد قيد الانتظار أو مخطط أو جارٍ. أنهِه أو"
+" ألغِه أولًا."
+msgstr[2] ""
+"تعذرت الأرشفة: لا يزال هناك تدخلان قيد الانتظار أو مخططان أو جاريان. أنهِهما"
+" أو ألغِهما أولًا."
+msgstr[3] ""
+"تعذرت الأرشفة: لا تزال هناك %(count)s تدخلات قيد الانتظار أو مخططة أو جارية."
+" أنهِها أو ألغِها أولًا."
+msgstr[4] ""
+"تعذرت الأرشفة: لا يزال هناك %(count)s تدخلًا قيد الانتظار أو مخططًا أو "
+"جاريًا. أنهِها أو ألغِها أولًا."
+msgstr[5] ""
+"تعذرت الأرشفة: لا يزال هناك %(count)s تدخل قيد الانتظار أو مخطط أو جارٍ. "
+"أنهِها أو ألغِها أولًا."
+
+#: inventory/services.py:70
+msgid "Réactivez d'abord le client de ce lieu."
+msgstr "أعد أولًا تفعيل عميل هذا الموقع."
+
+#: inventory/services.py:72
+msgid "Réactivez d'abord le lieu de cet appareil."
+msgstr "أعد أولًا تفعيل موقع هذا الجهاز."
+
+#: inventory/templates/inventory/_archived_filter.html:4
+msgid "Actifs"
+msgstr "النشطة"
+
+#: inventory/templates/inventory/_archived_filter.html:6
+#: maintenance/templates/maintenance/ticket_list.html:37
+#: maintenance/templates/maintenance/ticket_list.html:51
+#: maintenance/templates/maintenance/ticket_list.html:60
+#: maintenance/templates/maintenance/ticket_list.html:69
+msgid "Tous"
+msgstr "الكل"
+
+#: inventory/templates/inventory/building_detail.html:4
+#: inventory/templates/inventory/building_detail.html:5
+#: inventory/templates/inventory/equipment_detail.html:40
+msgid "Fiche du lieu"
+msgstr "بطاقة الموقع"
+
+#: inventory/templates/inventory/building_detail.html:13
+msgid "Lieu d'intervention"
+msgstr "موقع التدخل"
+
+#: inventory/templates/inventory/building_detail.html:16
+#: inventory/templates/inventory/building_list.html:57
+msgid "Client propriétaire"
+msgstr "العميل المالك"
+
+#: inventory/templates/inventory/building_detail.html:24
+msgid "Planche QR Codes du lieu"
+msgstr "ورقة رموز QR للموقع"
+
+#: inventory/templates/inventory/building_detail.html:27
+#: inventory/templates/inventory/client_detail.html:4
+#: inventory/templates/inventory/client_detail.html:5
+msgid "Fiche Client"
+msgstr "بطاقة العميل"
+
+#: inventory/templates/inventory/building_detail.html:32
+msgid ""
+"Archiver ce lieu et tous ses appareils ? Leur historique reste consultable."
+msgstr "أرشفة هذا الموقع وجميع أجهزته؟ يبقى سجلها متاحًا للاطلاع."
+
+#: inventory/templates/inventory/building_detail.html:45
+#: inventory/templates/inventory/equipment_detail.html:21
+#: technician/templates/technician/ticket_detail.html:206
+msgid "Localisation"
+msgstr "الموقع الجغرافي"
+
+#: inventory/templates/inventory/building_detail.html:51
+#: inventory/templates/inventory/building_list.html:86
+#: inventory/templates/inventory/client_detail.html:117
+msgid "Adresse à compléter"
+msgstr "عنوان يجب استكماله"
+
+#: inventory/templates/inventory/building_detail.html:64
+#: maintenance/templates/maintenance/ticket_form.html:79
+msgid "Itinéraire"
+msgstr "الاتجاهات"
+
+#: inventory/templates/inventory/building_detail.html:75
+msgid "Appareils installés"
+msgstr "الأجهزة المركبة"
+
+#: inventory/templates/inventory/building_detail.html:78
+msgid "Nouvel Appareil"
+msgstr "جهاز جديد"
+
+#: inventory/templates/inventory/building_detail.html:86
+#: inventory/templates/inventory/equipment_list.html:43
+msgid "Nom de l'appareil"
+msgstr "اسم الجهاز"
+
+#: inventory/templates/inventory/building_detail.html:88
+msgid "N° de Série"
+msgstr "الرقم التسلسلي"
+
+#: inventory/templates/inventory/building_detail.html:115
+msgid "Aucun appareil répertorié sur ce lieu."
+msgstr "لا توجد أجهزة مسجلة في هذا الموقع."
+
+#: inventory/templates/inventory/building_form.html:17
+#, python-format
+msgid "Adresse à compléter. Ancienne adresse : « %(address)s »"
+msgstr "عنوان يجب استكماله. العنوان القديم: « %(address)s »"
+
+#: inventory/templates/inventory/building_form.html:24
+msgid "Adresse d'intervention"
+msgstr "عنوان التدخل"
+
+#: inventory/templates/inventory/building_list.html:4
+#: inventory/templates/inventory/building_list.html:5
+msgid "Gestion des lieux"
+msgstr "إدارة المواقع"
+
+#: inventory/templates/inventory/building_list.html:19
+msgid "Rechercher un lieu (nom, adresse, client)..."
+msgstr "البحث عن موقع (الاسم، العنوان، العميل)..."
+
+#: inventory/templates/inventory/building_list.html:89
+#: inventory/templates/inventory/client_list.html:90
+#: inventory/templates/inventory/equipment_list.html:136
+msgid "Détails"
+msgstr "التفاصيل"
+
+#: inventory/templates/inventory/building_list.html:99
+msgid "Aucun lieu trouvé."
+msgstr "لم يتم العثور على أي موقع."
+
+#: inventory/templates/inventory/building_list.html:116
+#: inventory/templates/inventory/client_list.html:117
+#: inventory/templates/inventory/equipment_list.html:160
+msgid "Première page"
+msgstr "الصفحة الأولى"
+
+#: inventory/templates/inventory/building_list.html:140
+#: inventory/templates/inventory/client_list.html:141
+#: inventory/templates/inventory/equipment_list.html:184
+msgid "Dernière page"
+msgstr "الصفحة الأخيرة"
+
+#: inventory/templates/inventory/client_detail.html:21
+#, python-format
+msgid "Créé le %(day)s"
+msgstr "أُنشئ بتاريخ %(day)s"
+
+#: inventory/templates/inventory/client_detail.html:30
+msgid ""
+"Archiver ce client, tous ses lieux et tous ses appareils ? Leur historique "
+"reste consultable."
+msgstr "أرشفة هذا العميل وجميع مواقعه وأجهزته؟ يبقى سجلها متاحًا للاطلاع."
+
+#: inventory/templates/inventory/client_detail.html:39
+msgid "Informations Générales"
+msgstr "معلومات عامة"
+
+#: inventory/templates/inventory/client_detail.html:53
+msgid "Fiche de Contact"
+msgstr "بطاقة الاتصال"
+
+#: inventory/templates/inventory/client_detail.html:59
+msgid "Responsable de contact"
+msgstr "مسؤول الاتصال"
+
+#: inventory/templates/inventory/client_detail.html:63
+msgid "Adresse E-mail"
+msgstr "عنوان البريد الإلكتروني"
+
+#: inventory/templates/inventory/client_detail.html:70
+#: inventory/templates/inventory/client_detail.html:81
+msgid "Non renseigné"
+msgstr "غير محدد"
+
+#: inventory/templates/inventory/client_detail.html:76
+msgid "Adresse Principale"
+msgstr "العنوان الرئيسي"
+
+#: inventory/templates/inventory/client_detail.html:92
+msgid "Lieux associés"
+msgstr "المواقع المرتبطة"
+
+#: inventory/templates/inventory/client_detail.html:95 inventory/views.py:223
+msgid "Nouveau lieu"
+msgstr "موقع جديد"
+
+#: inventory/templates/inventory/client_detail.html:105
+msgid "Appareils"
+msgstr "الأجهزة"
+
+#: inventory/templates/inventory/client_detail.html:121
+msgid "Voir appareils"
+msgstr "عرض الأجهزة"
+
+#: inventory/templates/inventory/client_detail.html:131
+msgid "Aucun lieu enregistré pour ce client."
+msgstr "لا توجد مواقع مسجلة لهذا العميل."
+
+#: inventory/templates/inventory/client_list.html:4
+#: inventory/templates/inventory/client_list.html:5
+msgid "Gestion des Clients"
+msgstr "إدارة العملاء"
+
+#: inventory/templates/inventory/client_list.html:19
+msgid "Rechercher un client (nom, email, tel, tva)..."
+msgstr "البحث عن عميل (الاسم، البريد، الهاتف، الرقم الضريبي)..."
+
+#: inventory/templates/inventory/client_list.html:35 inventory/views.py:130
+msgid "Nouveau Client"
+msgstr "عميل جديد"
+
+#: inventory/templates/inventory/client_list.html:62
+msgid "Date d'Ajout"
+msgstr "تاريخ الإضافة"
+
+#: inventory/templates/inventory/client_list.html:100
+msgid "Aucun client trouvé."
+msgstr "لم يتم العثور على أي عميل."
+
+#: inventory/templates/inventory/equipment_detail.html:4
+#: inventory/templates/inventory/equipment_detail.html:5
+msgid "Fiche Technique Appareil"
+msgstr "البطاقة التقنية للجهاز"
+
+#: inventory/templates/inventory/equipment_detail.html:34
+msgid "Imprimer Étiquette QR"
+msgstr "طباعة ملصق QR"
+
+#: inventory/templates/inventory/equipment_detail.html:37
+msgid "Certificat de Visite"
+msgstr "شهادة الزيارة"
+
+#: inventory/templates/inventory/equipment_detail.html:43
+msgid "Ajouter Appareil"
+msgstr "إضافة جهاز"
+
+#: inventory/templates/inventory/equipment_detail.html:45
+msgid "Archiver cet appareil ? Son historique reste consultable."
+msgstr "أرشفة هذا الجهاز؟ يبقى سجله متاحًا للاطلاع."
+
+#: inventory/templates/inventory/equipment_detail.html:59
+#: technician/templates/technician/ticket_detail.html:188
+msgid "Caractéristiques"
+msgstr "الخصائص"
+
+#: inventory/templates/inventory/equipment_detail.html:74
+#, python-format
+msgid "Attributs %(type)s"
+msgstr "خصائص %(type)s"
+
+#: inventory/templates/inventory/equipment_detail.html:84
+msgid "Aucun attribut spécifique renseigné pour cet appareil."
+msgstr "لا توجد خصائص محددة لهذا الجهاز."
+
+#: inventory/templates/inventory/equipment_detail.html:95
+msgid "Historique Interventions"
+msgstr "سجل التدخلات"
+
+#: inventory/templates/inventory/equipment_detail.html:98
+msgid "Trié par date de planification"
+msgstr "مرتب حسب تاريخ التخطيط"
+
+#: inventory/templates/inventory/equipment_detail.html:105
+msgid "ID Ticket"
+msgstr "رقم التذكرة"
+
+#: inventory/templates/inventory/equipment_detail.html:107
+msgid "Date prévue"
+msgstr "التاريخ المتوقع"
+
+#: inventory/templates/inventory/equipment_detail.html:120
+msgid "Préventive"
+msgstr "وقائية"
+
+#: inventory/templates/inventory/equipment_detail.html:122
+msgid "Dépannage"
+msgstr "إصلاح عطل"
+
+#: inventory/templates/inventory/equipment_detail.html:124
+#: maintenance/models.py:77
+#: maintenance/templates/maintenance/_planning_legend.html:11
+msgid "Urgence"
+msgstr "طارئ"
+
+#: inventory/templates/inventory/equipment_detail.html:130
+#: maintenance/models.py:70
+#: maintenance/templates/maintenance/_planning_legend.html:17
+msgid "Terminé"
+msgstr "منتهٍ"
+
+#: inventory/templates/inventory/equipment_detail.html:138
+#: maintenance/templates/maintenance/_ticket_table.html:53
+#: maintenance/templates/maintenance/ticket_detail.html:194
+#: maintenance/templates/maintenance/ticket_list.html:38
+#: system/templates/system/dashboard.html:106
+msgid "Non assigné"
+msgstr "غير مُسند"
+
+#: inventory/templates/inventory/equipment_detail.html:144
+#: maintenance/templates/maintenance/ticket_form.html:111
+msgid "Aucune intervention enregistrée pour cet appareil."
+msgstr "لا توجد تدخلات مسجلة لهذا الجهاز."
+
+#: inventory/templates/inventory/equipment_form.html:25
+msgid "Attributs du type"
+msgstr "خصائص النوع"
+
+#: inventory/templates/inventory/equipment_list.html:4
+#: inventory/templates/inventory/equipment_list.html:5
+msgid "Gestion des Équipements"
+msgstr "إدارة المعدات"
+
+#: inventory/templates/inventory/equipment_list.html:19
+msgid "Rechercher un appareil (nom, S/N, type, lieu, client)..."
+msgstr "البحث عن جهاز (الاسم، الرقم التسلسلي، النوع، الموقع، العميل)..."
+
+#: inventory/templates/inventory/equipment_list.html:71
+msgid "Type / Catégorie"
+msgstr "النوع / الفئة"
+
+#: inventory/templates/inventory/equipment_list.html:83
+msgid "Lieu & Client"
+msgstr "الموقع والعميل"
+
+#: inventory/templates/inventory/equipment_list.html:86
+msgid "Installation"
+msgstr "التركيب"
+
+#: inventory/templates/inventory/equipment_list.html:143
+msgid "Aucun appareil trouvé."
+msgstr "لم يتم العثور على أي جهاز."
+
+#: inventory/templates/inventory/equipment_type_detail.html:4
+#: inventory/templates/inventory/equipment_type_detail.html:5
+#, python-format
+msgid "Champs : %(name)s"
+msgstr "الحقول: %(name)s"
+
+#: inventory/templates/inventory/equipment_type_detail.html:10
+msgid "Ajouter un champ personnalisé"
+msgstr "إضافة حقل مخصص"
+
+#: inventory/templates/inventory/equipment_type_detail.html:15
+msgid "Ajouter Champ"
+msgstr "إضافة حقل"
+
+#: inventory/templates/inventory/equipment_type_detail.html:21
+msgid "Champs actuels"
+msgstr "الحقول الحالية"
+
+#: inventory/templates/inventory/equipment_type_list.html:15
+msgid "Créer Type"
+msgstr "إنشاء نوع"
+
+#: inventory/templates/inventory/equipment_type_list.html:34
+msgid "Gérer Champs"
+msgstr "إدارة الحقول"
+
+#: inventory/views.py:42
+#, python-format
+msgid "%(name)s archivé. Son historique reste consultable."
+msgstr "تمت أرشفة %(name)s. يبقى سجله متاحًا للاطلاع."
+
+#: inventory/views.py:45
+#, python-format
+msgid "%(name)s réactivé."
+msgstr "أُعيد تفعيل %(name)s."
+
+#: inventory/views.py:126
+msgid "Client créé avec succès."
+msgstr "تم إنشاء العميل بنجاح."
+
+#: inventory/views.py:141
+msgid "Informations mises à jour."
+msgstr "تم تحديث المعلومات."
+
+#: inventory/views.py:145
+msgid "Modifier Client"
+msgstr "تعديل العميل"
+
+#: inventory/views.py:210
+msgid "Un lieu se crée depuis la fiche de son client."
+msgstr "يُنشأ الموقع من بطاقة عميله."
+
+#: inventory/views.py:213
+msgid "Ce client est archivé : réactivez-le avant d'y ajouter un lieu."
+msgstr "هذا العميل مؤرشف: أعد تفعيله قبل إضافة موقع إليه."
+
+#: inventory/views.py:220
+msgid "Lieu créé avec succès."
+msgstr "تم إنشاء الموقع بنجاح."
+
+#: inventory/views.py:236
+msgid "Informations du lieu mises à jour."
+msgstr "تم تحديث معلومات الموقع."
+
+#: inventory/views.py:241
+msgid "Modifier le lieu"
+msgstr "تعديل الموقع"
+
+#: inventory/views.py:299
+msgid "Un équipement se crée depuis la fiche de son lieu."
+msgstr "يُنشأ الجهاز من بطاقة موقعه."
+
+#: inventory/views.py:302
+msgid "Ce lieu est archivé : réactivez-le avant d'y ajouter un appareil."
+msgstr "هذا الموقع مؤرشف: أعد تفعيله قبل إضافة جهاز إليه."
+
+#: inventory/views.py:309
+msgid "Équipement créé avec succès."
+msgstr "تم إنشاء الجهاز بنجاح."
+
+#: inventory/views.py:312
+msgid "Nouvel Équipement"
+msgstr "جهاز جديد"
+
+#: inventory/views.py:343
+msgid "Champ ajouté."
+msgstr "تمت إضافة الحقل."
+
+#: licensing/services.py:82
+msgid "La Marketplace est injoignable."
+msgstr "تعذر الوصول إلى المتجر."
+
+#: licensing/services.py:148
+msgid "Installation non reconnue par le Portail. Contactez le support."
+msgstr "لم تتعرف البوابة على هذا التثبيت. اتصل بالدعم."
+
+#: licensing/services.py:150
+msgid "Trop de synchronisations : réessayez dans quelques minutes."
+msgstr "عدد كبير جدًا من عمليات المزامنة: أعد المحاولة بعد بضع دقائق."
+
+#: licensing/services.py:152
+#, python-format
+msgid "Erreur Portail (%(status)s)"
+msgstr "خطأ في البوابة (%(status)s)"
+
+#: licensing/services.py:154
+msgid "Le Portail est injoignable."
+msgstr "تعذر الوصول إلى البوابة."
+
+#: licensing/services.py:172
+#, python-format
+msgid "Le module '%(slug)s' est déjà installé et actif."
+msgstr "الوحدة '%(slug)s' مثبتة ونشطة بالفعل."
+
+#: licensing/services.py:198
+#, python-format
+msgid ""
+"Module '%(name)s' activé et installé. Rechargement de l'application en "
+"cours…"
+msgstr "تم تفعيل الوحدة '%(name)s' وتثبيتها. جارٍ إعادة تحميل التطبيق…"
+
+#: licensing/templates/licensing/plugin_list.html:4
+#: system/templates/base.html:183
+msgid "Modules premium"
+msgstr "الوحدات المميزة"
+
+#: licensing/templates/licensing/plugin_list.html:5
+msgid "Gestion des Modules Premium"
+msgstr "إدارة الوحدات المميزة"
+
+#: licensing/templates/licensing/plugin_list.html:18
+msgid "Activer un nouveau module"
+msgstr "تفعيل وحدة جديدة"
+
+#: licensing/templates/licensing/plugin_list.html:19
+msgid ""
+"Collez votre clé de licence récupérée sur la Marketplace SMARTOPS pour "
+"installer l'extension."
+msgstr "ألصق مفتاح الترخيص الذي حصلت عليه من متجر SMARTOPS لتثبيت الإضافة."
+
+#: licensing/templates/licensing/plugin_list.html:29
+msgid "Activer & Installer"
+msgstr "تفعيل وتثبيت"
+
+#: licensing/templates/licensing/plugin_list.html:42
+msgid "Terminal système"
+msgstr "طرفية النظام"
+
+#: licensing/templates/licensing/plugin_list.html:48
+msgid "Fermer & Actualiser"
+msgstr "إغلاق وتحديث"
+
+#: licensing/templates/licensing/plugin_list.html:60
+msgid "Modules Installés"
+msgstr "الوحدات المثبتة"
+
+#: licensing/templates/licensing/plugin_list.html:62
+#, python-format
+msgid "%(counter)s module"
+msgid_plural "%(counter)s modules"
+msgstr[0] "لا وحدات"
+msgstr[1] "وحدة واحدة"
+msgstr[2] "وحدتان"
+msgstr[3] "%(counter)s وحدات"
+msgstr[4] "%(counter)s وحدة"
+msgstr[5] "%(counter)s وحدة"
+
+#: licensing/templates/licensing/plugin_list.html:69
+msgid "Module"
+msgstr "الوحدة"
+
+#: licensing/templates/licensing/plugin_list.html:70
+msgid "Version"
+msgstr "الإصدار"
+
+#: licensing/templates/licensing/plugin_list.html:104
+msgid "Désactiver et Supprimer"
+msgstr "تعطيل وحذف"
+
+#: licensing/templates/licensing/plugin_list.html:108
+#: maintenance/templates/maintenance/technician_detail.html:27
+#: maintenance/templates/maintenance/technician_detail.html:157
+#: maintenance/templates/maintenance/technician_list.html:77
+#: technician/templates/technician/profile.html:15
+msgid "Inactif"
+msgstr "غير نشط"
+
+#: licensing/templates/licensing/plugin_list.html:119
+msgid "Aucun module premium activé sur cette instance."
+msgstr "لا توجد وحدات مميزة مفعّلة على هذا التثبيت."
+
+#: licensing/templates/licensing/plugin_list.html:120
+msgid ""
+"Achetez vos modules sur la Marketplace pour étendre les capacités de "
+"SMARTOPS."
+msgstr "اشترِ وحداتك من المتجر لتوسيع إمكانات SMARTOPS."
+
+#: licensing/templates/licensing/plugin_list.html:140
+msgid "Lancement du processus..."
+msgstr "جارٍ بدء العملية..."
+
+#: licensing/templates/licensing/plugin_list.html:156
+msgid "ERREUR CRITIQUE"
+msgstr "خطأ فادح"
+
+#: licensing/templates/licensing/plugin_list.html:173
+msgid "Êtes-vous sûr de vouloir désinstaller le module"
+msgstr "هل أنت متأكد من إلغاء تثبيت الوحدة"
+
+#: licensing/templates/licensing/plugin_list.html:173
+msgid "Cette action supprimera le package Python."
+msgstr "سيؤدي هذا الإجراء إلى حذف حزمة Python."
+
+#: licensing/views.py:82
+msgid "Une erreur est survenue lors de l'activation."
+msgstr "حدث خطأ أثناء التفعيل."
+
+#: licensing/views.py:84
+msgid "Veuillez saisir une clé de licence."
+msgstr "يرجى إدخال مفتاح الترخيص."
+
+#: licensing/views.py:279
+#, python-format
+msgid "Synchronisation réussie. %(count)s mise(s) à jour disponible(s) !"
+msgstr "نجحت المزامنة. التحديثات المتاحة: %(count)s"
+
+#: licensing/views.py:281
+msgid "Votre système est à jour."
+msgstr "نظامك محدّث."
+
+#: licensing/views.py:283
+#, python-format
+msgid "Échec de la synchronisation : %(error)s"
+msgstr "فشلت المزامنة: %(error)s"
+
+#: maintenance/forms.py:47
+msgid "Filtrer par Client"
+msgstr "تصفية حسب العميل"
+
+#: maintenance/forms.py:53
+msgid "Filtrer par lieu"
+msgstr "تصفية حسب الموقع"
+
+#: maintenance/forms.py:59
+msgid "1 heure"
+msgstr "ساعة واحدة"
+
+#: maintenance/forms.py:61
+msgid "2 heures"
+msgstr "ساعتان"
+
+#: maintenance/forms.py:62
+msgid "3 heures"
+msgstr "3 ساعات"
+
+#: maintenance/forms.py:63
+msgid "4 heures"
+msgstr "4 ساعات"
+
+#: maintenance/forms.py:64
+msgid "5 heures"
+msgstr "5 ساعات"
+
+#: maintenance/forms.py:65
+msgid "6 heures"
+msgstr "6 ساعات"
+
+#: maintenance/forms.py:66
+msgid "7 heures"
+msgstr "7 ساعات"
+
+#: maintenance/forms.py:67
+msgid "8 heures"
+msgstr "8 ساعات"
+
+#: maintenance/forms.py:68
+msgid "9 heures"
+msgstr "9 ساعات"
+
+#: maintenance/forms.py:69
+msgid "10 heures"
+msgstr "10 ساعات"
+
+#: maintenance/forms.py:73
+#: maintenance/templates/maintenance/ticket_form.html:132
+msgid "Date de l'intervention"
+msgstr "تاريخ التدخل"
+
+#: maintenance/forms.py:80
+#: maintenance/templates/maintenance/ticket_form.html:137
+msgid "Heure de début"
+msgstr "وقت البدء"
+
+#: maintenance/forms.py:85
+msgid "Durée estimée"
+msgstr "المدة المقدرة"
+
+#: maintenance/forms.py:96 maintenance/models.py:82
+#: maintenance/templates/maintenance/_team_sessions.html:5
+#: maintenance/templates/maintenance/ticket_form.html:157
+#: technician/templates/technician/ticket_detail.html:130
+msgid "Équipe"
+msgstr "الفريق"
+
+#: maintenance/forms.py:154
+#: maintenance/templates/maintenance/ticket_form.html:302
+msgid "--- Choisir un équipement ---"
+msgstr "--- اختر جهازًا ---"
+
+#: maintenance/forms.py:249
+#, python-format
+msgid ""
+"Urgence placée en chevauchement : %(conflict)s Les créneaux prévus ne "
+"bougent pas ; le décalage réel se lira dans les heures réelles."
+msgstr ""
+"وُضع التدخل الطارئ بشكل متداخل: %(conflict)s لا تتغير الفترات المخططة؛ ويظهر"
+" التأخير الفعلي في الأوقات الفعلية."
+
+#: maintenance/forms.py:259
+msgid "Conflit de planning"
+msgstr "تعارض في الجدول"
+
+#: maintenance/forms.py:283
+msgid "Spécialités (séparées par des virgules)"
+msgstr "التخصصات (مفصولة بفواصل)"
+
+#: maintenance/forms.py:285
+msgid "Ex: Electrique, Hydraulique, Froid"
+msgstr "مثال: كهرباء، هيدروليك، تبريد"
+
+#: maintenance/models.py:40
+msgid "Liste des compétences (ex: Electrique, Hydraulique)"
+msgstr "قائمة المهارات (مثال: كهرباء، هيدروليك)"
+
+#: maintenance/models.py:40
+#: maintenance/templates/maintenance/technician_list.html:36
+#: technician/templates/technician/profile.html:35
+msgid "Spécialités"
+msgstr "التخصصات"
+
+#: maintenance/models.py:48 system/templates/base.html:96
+msgid "Techniciens"
+msgstr "التقنيون"
+
+#: maintenance/models.py:66
+#: maintenance/templates/maintenance/ticket_form.html:191
+msgid "En attente"
+msgstr "قيد الانتظار"
+
+#: maintenance/models.py:67
+#: maintenance/templates/maintenance/_planning_legend.html:15
+msgid "Planifié"
+msgstr "مخطط"
+
+#: maintenance/models.py:69
+#: maintenance/templates/maintenance/_planning_legend.html:18
+msgid "À replanifier"
+msgstr "بحاجة إلى إعادة جدولة"
+
+#: maintenance/models.py:71
+msgid "Annulé"
+msgstr "ملغى"
+
+#: maintenance/models.py:75
+msgid "Maintenance Préventive"
+msgstr "صيانة وقائية"
+
+#: maintenance/models.py:76
+#: maintenance/templates/maintenance/_planning_legend.html:10
+msgid "Dépannage / Réparation"
+msgstr "إصلاح عطل"
+
+#: maintenance/models.py:81
+msgid "Individuelle"
+msgstr "فردي"
+
+#: maintenance/models.py:88
+msgid "Type de ticket"
+msgstr "نوع التذكرة"
+
+#: maintenance/models.py:90
+msgid "Type d'intervention"
+msgstr "نوع التدخل"
+
+#: maintenance/models.py:97
+#: technician/templates/technician/ticket_detail.html:265
+msgid "Début réel"
+msgstr "البداية الفعلية"
+
+#: maintenance/models.py:98
+#: technician/templates/technician/ticket_detail.html:271
+msgid "Fin réelle"
+msgstr "النهاية الفعلية"
+
+#: maintenance/models.py:101 maintenance/models.py:255
+msgid "Latitude de début"
+msgstr "خط عرض البداية"
+
+#: maintenance/models.py:102 maintenance/models.py:256
+msgid "Longitude de début"
+msgstr "خط طول البداية"
+
+#: maintenance/models.py:105
+msgid "Description du problème / travail"
+msgstr "وصف المشكلة / العمل"
+
+#: maintenance/models.py:106
+#: maintenance/templates/maintenance/_team_sessions.html:57
+#: maintenance/templates/maintenance/ticket_detail.html:266
+#: technician/templates/technician/ticket_detail.html:392
+msgid "Rapport d'intervention"
+msgstr "تقرير التدخل"
+
+#: maintenance/models.py:109
+msgid "Événement calendrier"
+msgstr "حدث في التقويم"
+
+#: maintenance/models.py:112
+msgid "Date de mise à jour"
+msgstr "تاريخ التحديث"
+
+#: maintenance/models.py:120
+msgid "La date de fin prévue doit être postérieure à la date de début prévue."
+msgstr "يجب أن يكون تاريخ النهاية المتوقع بعد تاريخ البداية المتوقع."
+
+#: maintenance/models.py:124
+msgid "La date de fin réelle doit être postérieure à la date de début réelle."
+msgstr "يجب أن يكون تاريخ النهاية الفعلي بعد تاريخ البداية الفعلي."
+
+#: maintenance/models.py:167
+msgid "Ticket de Maintenance"
+msgstr "تذكرة صيانة"
+
+#: maintenance/models.py:168
+msgid "Tickets de Maintenance"
+msgstr "تذاكر الصيانة"
+
+#: maintenance/models.py:191
+#: maintenance/templates/maintenance/ticket_detail.html:346
+msgid "Avant intervention"
+msgstr "قبل التدخل"
+
+#: maintenance/models.py:192
+#: maintenance/templates/maintenance/ticket_detail.html:347
+msgid "Pendant intervention"
+msgstr "أثناء التدخل"
+
+#: maintenance/models.py:193
+#: maintenance/templates/maintenance/ticket_detail.html:348
+msgid "Après intervention"
+msgstr "بعد التدخل"
+
+#: maintenance/models.py:200 maintenance/models.py:229
+#: maintenance/models.py:279
+#: maintenance/templates/maintenance/ticket_detail.html:4
+#: maintenance/templates/maintenance/ticket_detail.html:5
+#: maintenance/templates/maintenance/ticket_detail.html:152
+msgid "Intervention"
+msgstr "تدخل"
+
+#: maintenance/models.py:202
+msgid "Photo"
+msgstr "صورة"
+
+#: maintenance/models.py:203
+#: maintenance/templates/maintenance/ticket_detail.html:352
+msgid "Légende"
+msgstr "التعليق التوضيحي"
+
+#: maintenance/models.py:204
+#: maintenance/templates/maintenance/ticket_detail.html:344
+msgid "Moment"
+msgstr "المرحلة"
+
+#: maintenance/models.py:210
+msgid "Ajoutée par"
+msgstr "أضافها"
+
+#: maintenance/models.py:212
+msgid "Date d'ajout"
+msgstr "تاريخ الإضافة"
+
+#: maintenance/models.py:218
+msgid "Photo d'intervention"
+msgstr "صورة التدخل"
+
+#: maintenance/models.py:219
+msgid "Photos d'intervention"
+msgstr "صور التدخل"
+
+#: maintenance/models.py:231
+msgid "Arrêt de la session"
+msgstr "إيقاف الجلسة"
+
+#: maintenance/models.py:237
+msgid "Membre de l'équipe"
+msgstr "عضو في الفريق"
+
+#: maintenance/models.py:238
+msgid "Membres de l'équipe"
+msgstr "أعضاء الفريق"
+
+#: maintenance/models.py:250
+msgid "Membre"
+msgstr "عضو"
+
+#: maintenance/models.py:251
+msgid "Début"
+msgstr "البداية"
+
+#: maintenance/models.py:252
+msgid "Fin"
+msgstr "النهاية"
+
+#: maintenance/models.py:253
+msgid "Début déclaré"
+msgstr "بداية مصرّح بها"
+
+#: maintenance/models.py:254
+msgid "Fin déclarée"
+msgstr "نهاية مصرّح بها"
+
+#: maintenance/models.py:258
+msgid "Début enregistré le"
+msgstr "تاريخ تسجيل البداية"
+
+#: maintenance/models.py:259
+msgid "Fin enregistrée le"
+msgstr "تاريخ تسجيل النهاية"
+
+#: maintenance/models.py:262
+msgid "Fin saisie par"
+msgstr "أدخل النهاية"
+
+#: maintenance/models.py:266
+msgid "Période de travail"
+msgstr "فترة عمل"
+
+#: maintenance/models.py:267
+msgid "Périodes de travail"
+msgstr "فترات العمل"
+
+#: maintenance/models.py:282
+msgid "Auteur"
+msgstr "الكاتب"
+
+#: maintenance/models.py:284
+msgid "Commentaire"
+msgstr "تعليق"
+
+#: maintenance/models.py:288
+msgid "Commentaire d'intervention"
+msgstr "تعليق على التدخل"
+
+#: maintenance/models.py:289
+msgid "Commentaires d'intervention"
+msgstr "تعليقات على التدخل"
+
+#: maintenance/services.py:226
+#, python-format
+msgid "le %(day)s de %(start)s à %(end)s"
+msgstr "يوم %(day)s من %(start)s إلى %(end)s"
+
+#: maintenance/services.py:229
+#, python-format
+msgid "du %(start)s au %(end)s"
+msgstr "من %(start)s إلى %(end)s"
+
+#: maintenance/services.py:231
+#, python-format
+msgid ""
+"%(technician)s est déjà affecté à l'intervention #%(id)s (%(place)s) "
+"%(when)s."
+msgstr "%(technician)s مكلّف بالفعل بالتدخل #%(id)s (%(place)s) %(when)s."
+
+#: maintenance/team.py:91
+msgid "L'heure indiquée est dans le futur."
+msgstr "الوقت المحدد يقع في المستقبل."
+
+#: maintenance/team.py:93
+msgid "L'heure indiquée date de plus de 7 jours."
+msgstr "مضى على الوقت المحدد أكثر من 7 أيام."
+
+#: maintenance/team.py:95 maintenance/team.py:261
+#, python-format
+msgid "L'heure indiquée doit être après %(time)s."
+msgstr "يجب أن يكون الوقت المحدد بعد %(time)s."
+
+#: maintenance/team.py:133
+msgid "Vous ne faites pas partie de l'équipe de cette intervention."
+msgstr "لست ضمن فريق هذا التدخل."
+
+#: maintenance/team.py:135 technician/views.py:300
+msgid "Cette intervention ne peut pas être démarrée."
+msgstr "لا يمكن بدء هذا التدخل."
+
+#: maintenance/team.py:138
+msgid "Votre session est déjà démarrée."
+msgstr "جلستك بدأت بالفعل."
+
+#: maintenance/team.py:141
+#, python-format
+msgid ""
+"Votre session de l'intervention #%(id)s est encore en cours : mettez-la en "
+"pause ou arrêtez-la d'abord."
+msgstr "لا تزال جلستك في التدخل #%(id)s جارية: أوقفها مؤقتًا أو أنهِها أولًا."
+
+#: maintenance/team.py:187 maintenance/team.py:203 technician/views.py:397
+msgid "Votre session n'est pas en cours."
+msgstr "جلستك ليست جارية."
+
+#: maintenance/team.py:222
+msgid "Résultat de clôture inconnu."
+msgstr "نتيجة الإغلاق غير معروفة."
+
+#: maintenance/team.py:225 technician/views.py:335 technician/views.py:409
+msgid "Le rapport d'intervention est obligatoire pour clôturer."
+msgstr "تقرير التدخل إلزامي للإغلاق."
+
+#: maintenance/team.py:229 technician/views.py:323
+msgid "Cette intervention n'est pas en cours."
+msgstr "هذا التدخل ليس قيد التنفيذ."
+
+#: maintenance/team.py:232
+#, python-format
+msgid "Clôture impossible : %(names)s n'a pas encore arrêté sa session."
+msgstr "تعذر الإغلاق: لم يوقف %(names)s الجلسة بعد."
+
+#: maintenance/team.py:251
+msgid "Indiquez l'heure de départ."
+msgstr "حدد وقت المغادرة."
+
+#: maintenance/team.py:256
+msgid "Ce technicien n'a pas de session en cours."
+msgstr "ليس لدى هذا التقني جلسة جارية."
+
+#: maintenance/templates/maintenance/_planning_legend.html:9
+msgid "Maintenance préventive"
+msgstr "صيانة وقائية"
+
+#: maintenance/templates/maintenance/_team_sessions.html:15
+#, python-format
+msgid "Retard %(minutes)s min"
+msgstr "تأخير %(minutes)s د"
+
+#: maintenance/templates/maintenance/_team_sessions.html:26
+#: maintenance/templates/maintenance/_team_sessions.html:28
+#, python-format
+msgid "Saisi le %(at)s"
+msgstr "أُدخل في %(at)s"
+
+#: maintenance/templates/maintenance/_team_sessions.html:26
+#: maintenance/templates/maintenance/_team_sessions.html:28
+#: technician/templates/technician/ticket_detail.html:144
+#: technician/templates/technician/ticket_detail.html:145
+msgid "déclaré"
+msgstr "مصرّح به"
+
+#: maintenance/templates/maintenance/_team_sessions.html:28
+msgid "en cours"
+msgstr "جارٍ"
+
+#: maintenance/templates/maintenance/_team_sessions.html:34
+msgid "Oubli d'arrêt : déclarer son heure de départ"
+msgstr "نسيان الإيقاف: التصريح بوقت المغادرة"
+
+#: maintenance/templates/maintenance/_team_sessions.html:40
+msgid "Déclarer"
+msgstr "تصريح"
+
+#: maintenance/templates/maintenance/_team_sessions.html:48
+msgid ""
+"Aucun technicien dans l'équipe : choisissez l'équipe dans « Modifier la "
+"planification »."
+msgstr "لا يوجد تقنيون في الفريق: اختر الفريق من « تعديل التخطيط »."
+
+#: maintenance/templates/maintenance/_team_sessions.html:56
+msgid "Toute l'équipe a arrêté sa session : l'intervention attend sa clôture."
+msgstr "أوقف جميع أعضاء الفريق جلساتهم: التدخل في انتظار الإغلاق."
+
+#: maintenance/templates/maintenance/_team_sessions.html:59
+#: technician/templates/technician/intervention_report.html:49
+#: technician/templates/technician/team_stop.html:69
+msgid "Intervention terminée"
+msgstr "انتهى التدخل"
+
+#: maintenance/templates/maintenance/_team_sessions.html:60
+#: technician/templates/technician/intervention_report.html:54
+#: technician/templates/technician/team_stop.html:74
+msgid "À replanifier (travaux incomplets)"
+msgstr "بحاجة إلى إعادة جدولة (أشغال غير مكتملة)"
+
+#: maintenance/templates/maintenance/_team_sessions.html:61
+msgid "Clôturer"
+msgstr "إغلاق"
+
+#: maintenance/templates/maintenance/_team_sessions.html:67
+msgid "Commentaires"
+msgstr "التعليقات"
+
+#: maintenance/templates/maintenance/_ticket_table.html:8
+msgid "Équipement / Client"
+msgstr "الجهاز / العميل"
+
+#: maintenance/templates/maintenance/_ticket_table.html:12
+msgid "Date Prévue"
+msgstr "التاريخ المتوقع"
+
+#: maintenance/templates/maintenance/_ticket_table.html:14
+msgid "Motif"
+msgstr "السبب"
+
+#: maintenance/templates/maintenance/_ticket_table.html:41
+msgid "Équipe à choisir"
+msgstr "يجب اختيار الفريق"
+
+#: maintenance/templates/maintenance/_ticket_table.html:71
+msgid "EN DIRECT depuis"
+msgstr "مباشر منذ"
+
+#: maintenance/templates/maintenance/_ticket_table.html:72
+#: maintenance/templates/maintenance/_ticket_table.html:77
+msgid "Prévu"
+msgstr "المتوقع"
+
+#: maintenance/templates/maintenance/_ticket_table.html:75
+msgid "Réalisé le"
+msgstr "أُنجز في"
+
+#: maintenance/templates/maintenance/_ticket_table.html:93
+msgid "Suite de l'intervention"
+msgstr "تكملة للتدخل"
+
+#: maintenance/templates/maintenance/_ticket_table.html:95
+msgid "Non attribué"
+msgstr "غير مُسند"
+
+#: maintenance/templates/maintenance/_ticket_table.html:97
+msgid "Créneau dépassé, non démarrée"
+msgstr "انقضى الموعد ولم يبدأ"
+
+#: maintenance/templates/maintenance/_ticket_table.html:112
+msgid "Aucun ticket trouvé"
+msgstr "لم يتم العثور على أي تذكرة"
+
+#: maintenance/templates/maintenance/calendar.html:4
+#: maintenance/templates/maintenance/calendar.html:5
+msgid "Calendrier des Interventions"
+msgstr "تقويم التدخلات"
+
+#: maintenance/templates/maintenance/calendar.html:13
+#: maintenance/templates/maintenance/technician_detail.html:35
+#: system/templates/base.html:81
+#: technician/templates/technician/base_technician.html:58
+msgid "Planning"
+msgstr "الجدول"
+
+#: maintenance/templates/maintenance/calendar.html:23
+#: maintenance/templates/maintenance/ticket_list.html:25
+msgid "Nouveau Ticket"
+msgstr "تذكرة جديدة"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Nouvelle intervention"
+msgstr "تدخل جديد"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Par technicien"
+msgstr "حسب التقني"
+
+#: maintenance/templates/maintenance/calendar.html
+msgid "Tous les techniciens"
+msgstr "جميع التقنيين"
+
+#: maintenance/templates/maintenance/calendar.html:32
+msgid "Aucun technicien enregistré."
+msgstr "لا يوجد تقنيون مسجلون."
+
+#: maintenance/templates/maintenance/technician_detail.html:23
+msgid "Dernier login"
+msgstr "آخر تسجيل دخول"
+
+#: maintenance/templates/maintenance/technician_detail.html:38
+#: system/templates/base.html:86 system/templates/system/dashboard.html:35
+msgid "Interventions"
+msgstr "التدخلات"
+
+#: maintenance/templates/maintenance/technician_detail.html:41
+msgid "Statistiques"
+msgstr "الإحصائيات"
+
+#: maintenance/templates/maintenance/technician_detail.html:44
+msgid "Profil"
+msgstr "الملف الشخصي"
+
+#: maintenance/templates/maintenance/technician_detail.html:51
+msgid "Ouvrir dans le planning"
+msgstr "فتح في الجدول"
+
+#: maintenance/templates/maintenance/technician_detail.html:59
+msgid "Aucune intervention enregistrée pour ce technicien"
+msgstr "لا توجد تدخلات مسجلة لهذا التقني"
+
+#: maintenance/templates/maintenance/technician_detail.html:62
+msgid "Page"
+msgstr "صفحة"
+
+#: maintenance/templates/maintenance/technician_detail.html:75
+msgid "Performance"
+msgstr "الأداء"
+
+#: maintenance/templates/maintenance/technician_detail.html:82
+msgid "Taux de succès"
+msgstr "معدل النجاح"
+
+#: maintenance/templates/maintenance/technician_detail.html:93
+msgid "Efficacité"
+msgstr "الكفاءة"
+
+#: maintenance/templates/maintenance/technician_detail.html:98
+msgid "Durée moyenne / intervention"
+msgstr "متوسط المدة / تدخل"
+
+#: maintenance/templates/maintenance/technician_detail.html:104
+msgid "Charge de travail"
+msgstr "عبء العمل"
+
+#: maintenance/templates/maintenance/technician_detail.html:110
+msgid "À réaliser"
+msgstr "للإنجاز"
+
+#: maintenance/templates/maintenance/technician_detail.html:115
+msgid "Total"
+msgstr "المجموع"
+
+#: maintenance/templates/maintenance/technician_detail.html:130
+msgid "Paramètres du Profil"
+msgstr "إعدادات الملف الشخصي"
+
+#: maintenance/templates/maintenance/technician_detail.html:136
+msgid "Spécialités Techniques"
+msgstr "التخصصات التقنية"
+
+#: maintenance/templates/maintenance/technician_detail.html:138
+msgid ""
+"Entrez les compétences séparées par des virgules (ex: HVAC, Gaz, "
+"Électricité)"
+msgstr "أدخل المهارات مفصولة بفواصل (مثال: تكييف، غاز، كهرباء)"
+
+#: maintenance/templates/maintenance/technician_detail.html:153
+msgid "Disponibilité du Technicien"
+msgstr "توفر التقني"
+
+#: maintenance/templates/maintenance/technician_detail.html:154
+msgid "Si inactif, il n'apparaîtra plus dans les choix de planification."
+msgstr "إذا كان غير نشط، فلن يظهر في خيارات التخطيط."
+
+#: maintenance/templates/maintenance/technician_detail.html:169
+#: maintenance/templates/maintenance/ticket_form.html:203
+#: system/templates/system/config_detail.html:128
+msgid "Enregistrer les modifications"
+msgstr "حفظ التعديلات"
+
+#: maintenance/templates/maintenance/technician_list.html:4
+#: maintenance/templates/maintenance/technician_list.html:5
+msgid "Équipe technique"
+msgstr "الفريق التقني"
+
+#: maintenance/templates/maintenance/technician_list.html:15
+#, python-format
+msgid "%(counter)s Actif"
+msgid_plural "%(counter)s Actifs"
+msgstr[0] "لا نشطين"
+msgstr[1] "نشط واحد"
+msgstr[2] "نشطان"
+msgstr[3] "%(counter)s نشطين"
+msgstr[4] "%(counter)s نشطًا"
+msgstr[5] "%(counter)s نشط"
+
+#: maintenance/templates/maintenance/technician_list.html:19
+#, python-format
+msgid "%(counter)s Inactif"
+msgid_plural "%(counter)s Inactifs"
+msgstr[0] "لا غير نشطين"
+msgstr[1] "واحد غير نشط"
+msgstr[2] "اثنان غير نشطين"
+msgstr[3] "%(counter)s غير نشطين"
+msgstr[4] "%(counter)s غير نشط"
+msgstr[5] "%(counter)s غير نشط"
+
+#: maintenance/templates/maintenance/technician_list.html:39
+msgid "Tickets"
+msgstr "التذاكر"
+
+#: maintenance/templates/maintenance/technician_list.html:66
+msgid "Aucune"
+msgstr "لا شيء"
+
+#: maintenance/templates/maintenance/ticket_cancel.html:22
+msgid ""
+"Une maintenance préventive est en principe obligatoire : ne l'annulez qu'à "
+"titre exceptionnel."
+msgstr ""
+"الصيانة الوقائية إلزامية من حيث المبدأ: لا تلغها إلا في حالات استثنائية."
+
+#: maintenance/templates/maintenance/ticket_cancel.html:29
+msgid "Motif de l'annulation (rapport)"
+msgstr "سبب الإلغاء (التقرير)"
+
+#: maintenance/templates/maintenance/ticket_cancel.html:31
+msgid "Ex. : le client a rappelé, la panne est résolue."
+msgstr "مثال: عاود العميل الاتصال، وتم حل العطل."
+
+#: maintenance/templates/maintenance/ticket_cancel.html:33
+msgid ""
+"Ce texte devient le rapport du ticket. L'intervention quitte le planning du "
+"technicien."
+msgstr "يصبح هذا النص تقرير التذكرة. يُزال التدخل من جدول التقني."
+
+#: maintenance/templates/maintenance/ticket_cancel.html:37
+#: maintenance/templates/maintenance/ticket_detail.html:42
+msgid "Annuler le ticket"
+msgstr "إلغاء التذكرة"
+
+#: maintenance/templates/maintenance/ticket_detail.html:24
+msgid ""
+"Êtes-vous sûr de vouloir supprimer définitivement cette intervention ? Cette"
+" action est irréversible."
+msgstr ""
+"هل أنت متأكد من حذف هذا التدخل نهائيًا؟ لا يمكن التراجع عن هذا الإجراء."
+
+#: maintenance/templates/maintenance/ticket_detail.html:36
+msgid "Modifier la description"
+msgstr "تعديل الوصف"
+
+#: maintenance/templates/maintenance/ticket_detail.html:36
+msgid "Modifier la planification"
+msgstr "تعديل التخطيط"
+
+#: maintenance/templates/maintenance/ticket_detail.html:48
+#: maintenance/templates/maintenance/ticket_form.html:203
+msgid "Réassigner"
+msgstr "إعادة الإسناد"
+
+#: maintenance/templates/maintenance/ticket_detail.html:51
+msgid "Ouvre la boîte d'impression : choisissez « Enregistrer au format PDF »"
+msgstr "يفتح نافذة الطباعة: اختر « حفظ بتنسيق PDF »"
+
+#: maintenance/templates/maintenance/ticket_detail.html:53
+msgid "Exporter PDF"
+msgstr "تصدير PDF"
+
+#: maintenance/templates/maintenance/ticket_detail.html:73
+#: maintenance/templates/maintenance/ticket_form.html:18
+msgid "Début Réel (Terrain)"
+msgstr "البداية الفعلية (الميدان)"
+
+#: maintenance/templates/maintenance/ticket_detail.html:78
+#: maintenance/templates/maintenance/ticket_form.html:23
+msgid "Fin Réelle (Terrain)"
+msgstr "النهاية الفعلية (الميدان)"
+
+#: maintenance/templates/maintenance/ticket_detail.html:79
+#: maintenance/templates/maintenance/ticket_form.html:24
+msgid "En cours..."
+msgstr "جارٍ..."
+
+#: maintenance/templates/maintenance/ticket_detail.html:86
+msgid "Clôturée : travail non effectué, à replanifier"
+msgstr "مغلق: لم يُنجز العمل، بحاجة إلى إعادة جدولة"
+
+#: maintenance/templates/maintenance/ticket_detail.html:86
+msgid "Travail en cours"
+msgstr "العمل جارٍ"
+
+#: maintenance/templates/maintenance/ticket_detail.html:86
+msgid "Intervention Clôturée"
+msgstr "تدخل مغلق"
+
+#: maintenance/templates/maintenance/ticket_detail.html:89
+msgid "Ticket de suite"
+msgstr "تذكرة التكملة"
+
+#: maintenance/templates/maintenance/ticket_detail.html:103
+msgid "Informations Client & Lieu"
+msgstr "معلومات العميل والموقع"
+
+#: maintenance/templates/maintenance/ticket_detail.html:121
+msgid "Détails Équipement"
+msgstr "تفاصيل الجهاز"
+
+#: maintenance/templates/maintenance/ticket_detail.html:125
+msgid "Modèle / Nom"
+msgstr "الطراز / الاسم"
+
+#: maintenance/templates/maintenance/ticket_detail.html:139
+#: maintenance/templates/maintenance/ticket_form.html:114
+msgid "Voir la fiche de l'équipement"
+msgstr "عرض بطاقة الجهاز"
+
+#: maintenance/templates/maintenance/ticket_detail.html:156
+msgid "Rapport"
+msgstr "التقرير"
+
+#: maintenance/templates/maintenance/ticket_detail.html:160
+#: technician/templates/technician/ticket_detail.html:294
+msgid "Photos"
+msgstr "الصور"
+
+#: maintenance/templates/maintenance/ticket_detail.html:164
+#: technician/templates/technician/base_technician.html:61
+#: technician/templates/technician/history.html:6 technician/views.py:147
+msgid "Historique"
+msgstr "السجل"
+
+#: maintenance/templates/maintenance/ticket_detail.html:173
+msgid "Détails de la Planification"
+msgstr "تفاصيل التخطيط"
+
+#: maintenance/templates/maintenance/ticket_detail.html:180
+#: technician/templates/technician/team_stop.html:13
+msgid "Intervention d'équipe"
+msgstr "تدخل جماعي"
+
+#: maintenance/templates/maintenance/ticket_detail.html:181
+#, python-format
+msgid "%(counter)s technicien"
+msgid_plural "%(counter)s techniciens"
+msgstr[0] "لا تقنيين"
+msgstr[1] "تقني واحد"
+msgstr[2] "تقنيان"
+msgstr[3] "%(counter)s تقنيين"
+msgstr[4] "%(counter)s تقنيًا"
+msgstr[5] "%(counter)s تقني"
+
+#: maintenance/templates/maintenance/ticket_detail.html:185
+#: maintenance/templates/maintenance/ticket_form.html:153
+msgid "Technicien assigné"
+msgstr "التقني المكلّف"
+
+#: maintenance/templates/maintenance/ticket_detail.html:200
+#: technician/templates/technician/ticket_detail.html:82
+msgid "Statut actuel"
+msgstr "الحالة الحالية"
+
+#: maintenance/templates/maintenance/ticket_detail.html:208
+#: technician/templates/technician/ticket_detail.html:108
+msgid "Horaire prévu"
+msgstr "الوقت المتوقع"
+
+#: maintenance/templates/maintenance/ticket_detail.html:221
+msgid "Consignes & Description"
+msgstr "التعليمات والوصف"
+
+#: maintenance/templates/maintenance/ticket_detail.html:226
+msgid "Aucune consigne spécifique n'a été renseignée pour cette intervention."
+msgstr "لم تُحدد أي تعليمات خاصة لهذا التدخل."
+
+#: maintenance/templates/maintenance/ticket_detail.html:240
+msgid "Durée planifiée"
+msgstr "المدة المخططة"
+
+#: maintenance/templates/maintenance/ticket_detail.html:244
+msgid "Durée réelle"
+msgstr "المدة الفعلية"
+
+#: maintenance/templates/maintenance/ticket_detail.html:246
+msgid "En cours…"
+msgstr "جارٍ…"
+
+#: maintenance/templates/maintenance/ticket_detail.html:253
+msgid "Écart / planning"
+msgstr "الفارق / الجدول"
+
+#: maintenance/templates/maintenance/ticket_detail.html:276
+msgid "Aucun rapport n'a été saisi lors de la clôture de cette intervention."
+msgstr "لم يُدخل أي تقرير عند إغلاق هذا التدخل."
+
+#: maintenance/templates/maintenance/ticket_detail.html:278
+msgid ""
+"Le rapport sera renseigné par le technicien à la clôture de l'intervention."
+msgstr "سيملأ التقني التقرير عند إغلاق التدخل."
+
+#: maintenance/templates/maintenance/ticket_detail.html:286
+#: technician/templates/technician/ticket_detail.html:396
+#, python-format
+msgid "Clôturé le %(day)s à %(time)s"
+msgstr "أُغلق يوم %(day)s على الساعة %(time)s"
+
+#: maintenance/templates/maintenance/ticket_detail.html:299
+msgid "Photos de l'intervention"
+msgstr "صور التدخل"
+
+#: maintenance/templates/maintenance/ticket_detail.html:312
+#: technician/templates/technician/ticket_detail.html:304
+msgid "Supprimer cette photo ?"
+msgstr "حذف هذه الصورة؟"
+
+#: maintenance/templates/maintenance/ticket_detail.html:330
+msgid "Aucune photo n'a encore été ajoutée à cette intervention."
+msgstr "لم تُضف أي صورة إلى هذا التدخل بعد."
+
+#: maintenance/templates/maintenance/ticket_detail.html:353
+msgid "Optionnel"
+msgstr "اختياري"
+
+#: maintenance/templates/maintenance/ticket_detail.html:358
+msgid "Ajouter la photo"
+msgstr "إضافة الصورة"
+
+#: maintenance/templates/maintenance/ticket_detail.html:369
+msgid "Chronologie de l'intervention"
+msgstr "التسلسل الزمني للتدخل"
+
+#: maintenance/templates/maintenance/ticket_detail.html:392
+msgid "Aucun évènement enregistré."
+msgstr "لا توجد أحداث مسجلة."
+
+#: maintenance/templates/maintenance/ticket_detail.html:397
+msgid "Chronologie reconstituée à partir des horodatages de l'intervention."
+msgstr "تسلسل زمني مُعاد بناؤه من الطوابع الزمنية للتدخل."
+
+#: maintenance/templates/maintenance/ticket_detail.html:411
+msgid "Cliquer n'importe où pour fermer"
+msgstr "انقر في أي مكان للإغلاق"
+
+#: maintenance/templates/maintenance/ticket_form.html:31
+msgid "Validé"
+msgstr "معتمد"
+
+#: maintenance/templates/maintenance/ticket_form.html:31
+msgid "En direct"
+msgstr "مباشر"
+
+#: maintenance/templates/maintenance/ticket_form.html:50
+msgid "Sélection Rapide"
+msgstr "اختيار سريع"
+
+#: maintenance/templates/maintenance/ticket_form.html:56
+msgid "1. Choisir le Client"
+msgstr "1. اختر العميل"
+
+#: maintenance/templates/maintenance/ticket_form.html:60
+msgid "2. Choisir le lieu"
+msgstr "2. اختر الموقع"
+
+#: maintenance/templates/maintenance/ticket_form.html:65
+msgid "Client & Lieu"
+msgstr "العميل والموقع"
+
+#: maintenance/templates/maintenance/ticket_form.html:93
+msgid "Identification"
+msgstr "التعريف"
+
+#: maintenance/templates/maintenance/ticket_form.html:98
+msgid "Équipement sélectionné"
+msgstr "الجهاز المحدد"
+
+#: maintenance/templates/maintenance/ticket_form.html:110
+msgid "Dernière intervention"
+msgstr "آخر تدخل"
+
+#: maintenance/templates/maintenance/ticket_form.html:126
+msgid "Planification"
+msgstr "التخطيط"
+
+#: maintenance/templates/maintenance/ticket_form.html:141
+msgid "Durée prévue"
+msgstr "المدة المتوقعة"
+
+#: maintenance/templates/maintenance/ticket_form.html:164
+msgid "Aucun technicien choisi."
+msgstr "لم يتم اختيار أي تقني."
+
+#: maintenance/templates/maintenance/ticket_form.html:165
+msgid ""
+"Choisissez la date et l'heure, puis cochez l'équipe dans le planning du "
+"jour."
+msgstr "اختر التاريخ والوقت، ثم حدد الفريق في جدول اليوم."
+
+#: maintenance/templates/maintenance/ticket_form.html:173
+msgid ""
+"La validation créera automatiquement un événement dans le calendrier partagé"
+" des techniciens."
+msgstr "سيؤدي التأكيد إلى إنشاء حدث تلقائيًا في التقويم المشترك للتقنيين."
+
+#: maintenance/templates/maintenance/ticket_form.html:181
+msgid "Travail à effectuer"
+msgstr "العمل المطلوب"
+
+#: maintenance/templates/maintenance/ticket_form.html:189
+msgid "Statut de l'intervention"
+msgstr "حالة التدخل"
+
+#: maintenance/templates/maintenance/ticket_form.html:191
+msgid "Planifié dès qu'un technicien est assigné."
+msgstr "يصبح مخططًا بمجرد إسناده إلى تقني."
+
+#: maintenance/templates/maintenance/ticket_form.html:203
+msgid "Ajouter le ticket"
+msgstr "إضافة التذكرة"
+
+#: maintenance/templates/maintenance/ticket_form.html:213
+msgid "INTERVENTION ARCHIVÉE"
+msgstr "تدخل مؤرشف"
+
+#: maintenance/templates/maintenance/ticket_form.html:216
+msgid "Retour à la liste"
+msgstr "العودة إلى القائمة"
+
+#: maintenance/templates/maintenance/ticket_form.html:227
+msgid "Créneau libre chez ce technicien."
+msgstr "الفترة متاحة لدى هذا التقني."
+
+#: maintenance/templates/maintenance/ticket_form.html:228
+msgid "Ce créneau chevauche une autre intervention de ce technicien."
+msgstr "تتداخل هذه الفترة مع تدخل آخر لهذا التقني."
+
+#: maintenance/templates/maintenance/ticket_form.html:229
+msgid ""
+"Chevauchement autorisé pour une urgence : les deux interventions s’affichent"
+" côte à côte."
+msgstr "التداخل مسموح به في الحالات الطارئة: يظهر التدخلان جنبًا إلى جنب."
+
+#: maintenance/templates/maintenance/ticket_form.html:230
+msgid "Journée complète : choisissez un autre jour."
+msgstr "اليوم ممتلئ: اختر يومًا آخر."
+
+#: maintenance/templates/maintenance/ticket_form.html:233
+msgid "Planning de"
+msgstr "جدول"
+
+#: maintenance/templates/maintenance/ticket_form.html:238
+msgid "Placer en fin de journée"
+msgstr "وضع في نهاية اليوم"
+
+#: maintenance/templates/maintenance/ticket_form.html:242
+msgid ""
+"Le créneau du ticket apparaît en vert s'il est libre, en rouge s'il "
+"chevauche une autre intervention. Cliquez sur un créneau libre pour y placer"
+" le ticket."
+msgstr ""
+"تظهر فترة التذكرة بالأخضر إذا كانت متاحة، وبالأحمر إذا تداخلت مع تدخل آخر. "
+"انقر على فترة متاحة لوضع التذكرة فيها."
+
+#: maintenance/templates/maintenance/ticket_form.html:250
+msgid "Jour"
+msgstr "يوم"
+
+#: maintenance/templates/maintenance/ticket_form.html:250
+msgid "Semaine"
+msgstr "أسبوع"
+
+#: maintenance/templates/maintenance/ticket_form.html:251
+msgid "Libre"
+msgstr "متاح"
+
+#: maintenance/templates/maintenance/ticket_form.html:252
+msgid "Occupé"
+msgstr "مشغول"
+
+#: maintenance/templates/maintenance/ticket_form.html:252
+msgid "Chevauchement"
+msgstr "تداخل"
+
+#: maintenance/templates/maintenance/ticket_form.html:253
+msgid "Aucun technicien actif."
+msgstr "لا يوجد تقنيون نشطون."
+
+#: maintenance/templates/maintenance/ticket_form.html:256
+msgid "Planning de l'équipe"
+msgstr "جدول الفريق"
+
+#: maintenance/templates/maintenance/ticket_form.html:259
+msgid ""
+"Choisissez d'abord la date et l'heure de début : le planning de chaque "
+"technicien s'affiche alors pour ce jour-là."
+msgstr "اختر أولًا التاريخ ووقت البدء: يظهر عندئذ جدول كل تقني لذلك اليوم."
+
+#: maintenance/templates/maintenance/ticket_form.html:260
+msgid ""
+"Le créneau du ticket apparaît en vert sur chaque ligne. Libre ou Occupé : "
+"disponibilité du technicien sur ce créneau. Cochez les techniciens de "
+"l'équipe."
+msgstr ""
+"تظهر فترة التذكرة بالأخضر في كل سطر. متاح أو مشغول: توفر التقني في هذه "
+"الفترة. حدد تقنيي الفريق."
+
+#: maintenance/templates/maintenance/ticket_form.html:286
+msgid "--- Choisir un lieu ---"
+msgstr "--- اختر موقعًا ---"
+
+#: maintenance/templates/maintenance/ticket_list.html:4
+#: maintenance/templates/maintenance/ticket_list.html:5
+msgid "Liste des interventions"
+msgstr "قائمة التدخلات"
+
+#: maintenance/templates/maintenance/ticket_list.html:13
+msgid "À planifier"
+msgstr "للتخطيط"
+
+#: maintenance/templates/maintenance/ticket_list.html:21
+#: maintenance/templates/maintenance/ticket_list.html:105
+msgid "Toutes les interventions"
+msgstr "جميع التدخلات"
+
+#: maintenance/templates/maintenance/ticket_list.html:77
+msgid "Filtrer"
+msgstr "تصفية"
+
+#: maintenance/templates/maintenance/ticket_list.html:88
+msgid ""
+"Par défaut, le dernier ticket créé en premier. Cliquez sur l'en-tête ID, "
+"Créé le ou Date prévue pour changer le tri."
+msgstr ""
+"افتراضيًا، تظهر أحدث تذكرة أولًا. انقر على عنوان العمود: الرقم أو تاريخ "
+"الإنشاء أو التاريخ المتوقع لتغيير الترتيب."
+
+#: maintenance/templates/maintenance/ticket_list.html:93
+msgid ""
+"Tickets sans technicien (dont les suites d'interventions à replanifier) et "
+"interventions planifiées non démarrées dont le créneau est dépassé depuis "
+"moins de 7 jours."
+msgstr ""
+"تذاكر بدون تقني (بما فيها تكملات التدخلات التي تحتاج إلى إعادة جدولة) "
+"وتدخلات مخططة لم تبدأ وانقضى موعدها منذ أقل من 7 أيام."
+
+#: maintenance/templates/maintenance/ticket_list.html:94
+msgid ""
+"autre(s) intervention(s) planifiée(s) jamais démarrée(s), créneau dépassé "
+"depuis plus de 7 jours (voir l'onglet Toutes les interventions)."
+msgstr ""
+"تدخلات مخططة أخرى لم تبدأ قط وانقضى موعدها منذ أكثر من 7 أيام (انظر علامة "
+"التبويب جميع التدخلات)."
+
+#: maintenance/templates/maintenance/ticket_list.html:95
+msgid "Aucun ticket à planifier"
+msgstr "لا توجد تذاكر للتخطيط"
+
+#: maintenance/templates/maintenance/ticket_list.html:100
+msgid ""
+"Interventions démarrées par un technicien et pas encore clôturées, quelle "
+"que soit leur date : une session ouverte depuis la veille signale une "
+"clôture oubliée."
+msgstr ""
+"تدخلات بدأها تقني ولم تُغلق بعد، أيًا كان تاريخها: الجلسة المفتوحة منذ الأمس"
+" تدل على إغلاق منسي."
+
+#: maintenance/templates/maintenance/ticket_list.html:101
+msgid "Aucune intervention en cours"
+msgstr "لا توجد تدخلات جارية"
+
+#: maintenance/templates/maintenance/ticket_list.html:105
+msgid "Résultats"
+msgstr "النتائج"
+
+#: maintenance/templates/maintenance/ticket_list.html:113
+#, python-format
+msgid "Page %(number)s sur %(total)s — %(counter)s ticket"
+msgid_plural "Page %(number)s sur %(total)s — %(counter)s tickets"
+msgstr[0] "الصفحة %(number)s من %(total)s — لا تذاكر"
+msgstr[1] "الصفحة %(number)s من %(total)s — تذكرة واحدة"
+msgstr[2] "الصفحة %(number)s من %(total)s — تذكرتان"
+msgstr[3] "الصفحة %(number)s من %(total)s — %(counter)s تذاكر"
+msgstr[4] "الصفحة %(number)s من %(total)s — %(counter)s تذكرة"
+msgstr[5] "الصفحة %(number)s من %(total)s — %(counter)s تذكرة"
+
+#: maintenance/views.py:165
+msgid "Photo ajoutée à l'intervention."
+msgstr "تمت إضافة الصورة إلى التدخل."
+
+#: maintenance/views.py:167 technician/views.py:225
+msgid "Le fichier envoyé n'est pas une image valide."
+msgstr "الملف المُرسل ليس صورة صالحة."
+
+#: maintenance/views.py:173 technician/views.py:230
+msgid "Photo supprimée."
+msgstr "تم حذف الصورة."
+
+#: maintenance/views.py:203
+#, python-format
+msgid "Heure de départ de %(name)s déclarée."
+msgstr "تم التصريح بوقت مغادرة %(name)s."
+
+#: maintenance/views.py:209
+#, python-format
+msgid "Intervention clôturée, ticket de suite #%(id)s créé."
+msgstr "تم إغلاق التدخل، وإنشاء تذكرة التكملة #%(id)s."
+
+#: maintenance/views.py:211
+#, python-format
+msgid "Intervention #%(id)s clôturée."
+msgstr "تم إغلاق التدخل #%(id)s."
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Pas démarré"
+msgstr "لم يبدأ"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Au travail"
+msgstr "في العمل"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "En pause"
+msgstr "متوقف مؤقتًا"
+
+#: maintenance/views.py:220 technician/views.py:453
+msgid "Arrêté"
+msgstr "متوقف"
+
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Démarré"
+msgstr "بدأ"
+
+#: maintenance/views.py:247
+msgid "Ticket créé"
+msgstr "تم إنشاء التذكرة"
+
+#: maintenance/views.py:251
+msgid "Intervention planifiée"
+msgstr "تم تخطيط التدخل"
+
+#: maintenance/views.py:252
+msgid "Sans technicien assigné"
+msgstr "بدون تقني مكلّف"
+
+#: maintenance/views.py:256
+msgid "Démarrage terrain"
+msgstr "البدء الميداني"
+
+#: maintenance/views.py:256
+msgid "Pointage du technicien sur site"
+msgstr "تسجيل حضور التقني في الموقع"
+
+#: maintenance/views.py:260
+msgid "Photo ajoutée"
+msgstr "تمت إضافة صورة"
+
+#: maintenance/views.py:266
+msgid "Clôture terrain"
+msgstr "الإغلاق الميداني"
+
+#: maintenance/views.py:270
+msgid "Dernière modification de la fiche"
+msgstr "آخر تعديل للبطاقة"
+
+#: maintenance/views.py:330
+msgid ""
+"Cette intervention ne peut plus être modifiée car elle est déjà en cours ou "
+"clôturée."
+msgstr "لم يعد من الممكن تعديل هذا التدخل لأنه جارٍ أو مغلق بالفعل."
+
+#: maintenance/views.py:334
+#, python-format
+msgid "Planification #%(id)s"
+msgstr "تخطيط #%(id)s"
+
+#: maintenance/views.py:334
+#, python-format
+msgid "Intervention #%(id)s reprogrammée."
+msgstr "تمت إعادة جدولة التدخل #%(id)s."
+
+#: maintenance/views.py:347
+msgid "Seule une intervention pas encore démarrée peut être annulée."
+msgstr "لا يمكن إلغاء سوى تدخل لم يبدأ بعد."
+
+#: maintenance/views.py:357
+#, python-format
+msgid "Intervention #%(id)s annulée."
+msgstr "تم إلغاء التدخل #%(id)s."
+
+#: maintenance/views.py:359
+msgid "Le motif de l'annulation est obligatoire."
+msgstr "سبب الإلغاء إلزامي."
+
+#: maintenance/views.py:364
+#, python-format
+msgid "Annulation #%(id)s"
+msgstr "إلغاء #%(id)s"
+
+#: maintenance/views.py:377
+msgid "Seule une intervention planifiée peut être réassignée."
+msgstr "لا يمكن إعادة إسناد سوى تدخل مخطط."
+
+#: maintenance/views.py:379
+#, python-format
+msgid "Réassignation #%(id)s"
+msgstr "إعادة إسناد #%(id)s"
+
+#: maintenance/views.py:379
+#, python-format
+msgid "Intervention #%(id)s réassignée."
+msgstr "تمت إعادة إسناد التدخل #%(id)s."
+
+#: maintenance/views.py:414
+#, python-format
+msgid "Nouveau ticket #%(id)s créé avec succès."
+msgstr "تم إنشاء التذكرة الجديدة #%(id)s بنجاح."
+
+#: maintenance/views.py:422
+msgid "Nouveau ticket d'intervention"
+msgstr "تذكرة تدخل جديدة"
+
+#: maintenance/views.py:440
+#, python-format
+msgid "Intervention #%(id)s supprimée définitivement."
+msgstr "تم حذف التدخل #%(id)s نهائيًا."
+
+#: maintenance/views.py:491
+#, python-format
+msgid "Profil de %(name)s mis à jour."
+msgstr "تم تحديث الملف الشخصي لـ %(name)s."
+
+#: maintenance/views.py:510
+#, python-format
+msgid "Profil Technicien : %(name)s"
+msgstr "ملف التقني: %(name)s"
+
+#: system/forms.py:70
+msgid ""
+"Format attendu : 'www.exemple.com' ou 'https://exemple.com' (les tirets du "
+"bas '_' sont autorisés)"
+msgstr ""
+"الصيغة المطلوبة: 'www.exemple.com' أو 'https://exemple.com' (يُسمح بالشرطة "
+"السفلية '_')"
+
+#: system/templates/base.html:73 system/templates/base.html:226
+#: system/templates/system/dashboard.html:4
+msgid "Tableau de Bord"
+msgstr "لوحة التحكم"
+
+#: system/templates/base.html:77
+msgid "Opérations"
+msgstr "العمليات"
+
+#: system/templates/base.html:101
+msgid "Application Technicien"
+msgstr "تطبيق التقني"
+
+#: system/templates/base.html:109
+msgid "Extensions"
+msgstr "الإضافات"
+
+#: system/templates/base.html:127
+msgid "Référentiel"
+msgstr "البيانات المرجعية"
+
+#: system/templates/base.html:152
+msgid "Paramètres"
+msgstr "الإعدادات"
+
+#: system/templates/base.html:172
+msgid "Société & identité"
+msgstr "الشركة والهوية"
+
+#: system/templates/base.html:178
+msgid "Utilisateurs & rôles"
+msgstr "المستخدمون والأدوار"
+
+#: system/templates/base.html:188
+msgid "Mises à jour"
+msgstr "التحديثات"
+
+#: system/templates/base.html:200
+msgid "Dernière synchro"
+msgstr "آخر مزامنة"
+
+#: system/templates/base.html:202
+msgid "Connecté au Portail"
+msgstr "متصل بالبوابة"
+
+#: system/templates/base.html:207
+msgid "Pas de connexion portail"
+msgstr "غير متصل بالبوابة"
+
+#: system/templates/base.html:222
+msgid "Afficher ou masquer le menu"
+msgstr "إظهار القائمة أو إخفاؤها"
+
+#: system/templates/base.html:251
+#: technician/templates/technician/base_technician.html:72
+#: technician/templates/technician/profile.html:62
+msgid "Déconnexion"
+msgstr "تسجيل الخروج"
+
+#: system/templates/system/config_detail.html:4
+msgid "Paramètres Système"
+msgstr "إعدادات النظام"
+
+#: system/templates/system/config_detail.html:5
+msgid "Configuration de l'Instance"
+msgstr "إعداد التثبيت"
+
+#: system/templates/system/config_detail.html:19
+msgid "Identité Unique"
+msgstr "الهوية الفريدة"
+
+#: system/templates/system/config_detail.html:25
+msgid "ID d'Installation (UUID)"
+msgstr "معرّف التثبيت (UUID)"
+
+#: system/templates/system/config_detail.html:26
+msgid "Cliquer pour copier"
+msgstr "انقر للنسخ"
+
+#: system/templates/system/config_detail.html:32
+msgid "Date d'Installation"
+msgstr "تاريخ التثبيت"
+
+#: system/templates/system/config_detail.html:37
+msgid "Version du Noyau"
+msgstr "إصدار النواة"
+
+#: system/templates/system/config_detail.html:46
+msgid "Logo Entreprise"
+msgstr "شعار الشركة"
+
+#: system/templates/system/config_detail.html:52
+msgid "Aucun Logo"
+msgstr "لا يوجد شعار"
+
+#: system/templates/system/config_detail.html:64
+msgid "Informations de l'Entreprise"
+msgstr "معلومات الشركة"
+
+#: system/templates/system/config_detail.html:73
+msgid "Nom de la Société"
+msgstr "اسم الشركة"
+
+#: system/templates/system/config_detail.html:79
+msgid "Adresse du Siège"
+msgstr "عنوان المقر"
+
+#: system/templates/system/config_detail.html:91
+msgid "Email de Contact"
+msgstr "البريد الإلكتروني للاتصال"
+
+#: system/templates/system/config_detail.html:97
+msgid "Site Web"
+msgstr "الموقع الإلكتروني"
+
+#: system/templates/system/config_detail.html:109
+msgid "Mettre à jour le Logo"
+msgstr "تحديث الشعار"
+
+#: system/templates/system/config_detail.html:115
+msgid "Télécharger un fichier"
+msgstr "رفع ملف"
+
+#: system/templates/system/config_detail.html:119
+msgid "PNG, JPG jusqu'à 2Mo"
+msgstr "PNG أو JPG حتى 2 ميغابايت"
+
+#: system/templates/system/dashboard.html:5
+msgid "Tableau de Bord Principal"
+msgstr "لوحة التحكم الرئيسية"
+
+#: system/templates/system/dashboard.html:16
+#, python-format
+msgid "Bonjour, %(name)s"
+msgstr "مرحبًا، %(name)s"
+
+#: system/templates/system/dashboard.html:17
+msgid "Gérez votre activité de maintenance aujourd'hui."
+msgstr "أدر نشاط الصيانة لديك اليوم."
+
+#: system/templates/system/dashboard.html:82
+msgid "Dernières Interventions"
+msgstr "آخر التدخلات"
+
+#: system/templates/system/dashboard.html:84
+msgid "Voir tout"
+msgstr "عرض الكل"
+
+#: system/templates/system/dashboard.html:120
+msgid "Aucune intervention pour le moment."
+msgstr "لا توجد تدخلات حاليًا."
+
+#: system/templates/system/dashboard.html:136
+msgid "Votre Entreprise"
+msgstr "شركتك"
+
+#: plugins_system/templates/plugins_system/_droplet.html:9
+msgid "Ouvrir"
+msgstr "فتح"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Tableau de bord"
+msgstr "لوحة التحكم"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masquer le droplet du tableau de bord"
+msgstr "إخفاء البطاقة من لوحة التحكم"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Afficher le droplet sur le tableau de bord"
+msgstr "إظهار البطاقة في لوحة التحكم"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Affiché"
+msgstr "ظاهرة"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masqué"
+msgstr "مخفية"
+
+#: licensing/models.py
+msgid "Droplet sur le tableau de bord"
+msgstr "بطاقة في لوحة التحكم"
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet de « %(name)s » est affiché sur le tableau de bord."
+msgstr "تظهر بطاقة « %(name)s » في لوحة التحكم."
+
+#: licensing/views.py
+#, python-format
+msgid "Le droplet de « %(name)s » est masqué du tableau de bord."
+msgstr "أُخفيت بطاقة « %(name)s » من لوحة التحكم."
+
+#: licensing/views.py
+#, python-format
+msgid ""
+"Le droplet « %(title)s » de « %(name)s » est affiché sur le tableau de bord."
+msgstr "تظهر البطاقة « %(title)s » التابعة لـ « %(name)s » في لوحة التحكم."
+
+#: licensing/views.py
+#, python-format
+msgid ""
+"Le droplet « %(title)s » de « %(name)s » est masqué du tableau de bord."
+msgstr "أُخفيت البطاقة « %(title)s » التابعة لـ « %(name)s » من لوحة التحكم."
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Masquer ce droplet du tableau de bord"
+msgstr "إخفاء هذه البطاقة من لوحة التحكم"
+
+#: licensing/templates/licensing/plugin_list.html
+msgid "Afficher ce droplet sur le tableau de bord"
+msgstr "إظهار هذه البطاقة في لوحة التحكم"
+
+#: licensing/models.py
+msgid "Droplets affichés"
+msgstr "البطاقات الظاهرة"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "La disposition n'a pas pu être enregistrée."
+msgstr "تعذر حفظ التخطيط."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Le tableau de bord garde au moins une rangée."
+msgstr "تحتفظ لوحة التحكم بصف واحد على الأقل."
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Revenir à la disposition par défaut ?"
+msgstr "العودة إلى التخطيط الافتراضي؟"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Personnaliser"
+msgstr "تخصيص"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Ajouter une rangée"
+msgstr "إضافة صف"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Toute la largeur"
+msgstr "العرض الكامل"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "2 colonnes"
+msgstr "عمودان"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "3 colonnes"
+msgstr "3 أعمدة"
+
+#: plugins_system/templates/plugins_system/_dashboard.html
+msgid "Disposition par défaut"
+msgstr "التخطيط الافتراضي"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Colonnes"
+msgstr "الأعمدة"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Monter la rangée"
+msgstr "نقل الصف إلى أعلى"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Descendre la rangée"
+msgstr "نقل الصف إلى أسفل"
+
+#: plugins_system/templates/plugins_system/_dashboard_row_tools.html
+msgid "Supprimer la rangée (ses droplets passent dans une autre rangée)"
+msgstr "حذف الصف (تنتقل بطاقاته إلى صف آخر)"
+
+#: system/templates/system/dashboard.html:147
+msgid "Identité Validée"
+msgstr "هوية مؤكدة"
+
+#: system/templates/system/dashboard.html:162
+msgid "Éditer les informations"
+msgstr "تعديل المعلومات"
+
+#: system/templates/system/dashboard.html:187
+msgid "Mises à jour disponibles"
+msgstr "تحديثات متاحة"
+
+#: system/templates/system/dashboard.html:188
+msgid "module(s) peuvent être mis à jour."
+msgstr "وحدات يمكن تحديثها."
+
+#: system/templates/system/dashboard.html:192
+msgid "Mettre à jour maintenant"
+msgstr "التحديث الآن"
+
+#: system/views.py:30
+msgid ""
+"Bienvenue ! Veuillez personnaliser le nom de votre société pour "
+"déverrouiller le système."
+msgstr "مرحبًا بك! يرجى تخصيص اسم شركتك لفتح النظام."
+
+#: system/views.py:65
+msgid "Les paramètres système ont été mis à jour avec succès."
+msgstr "تم تحديث إعدادات النظام بنجاح."
+
+#: system/views.py:74
+#, python-format
+msgid "Une erreur est survenue lors de la mise à jour : %(error)s"
+msgstr "حدث خطأ أثناء التحديث: %(error)s"
+
+#: technician/templates/technician/base_technician.html:27
+msgid "Terrain"
+msgstr "الميدان"
+
+#: technician/templates/technician/base_technician.html:52
+msgid "Menu"
+msgstr "القائمة"
+
+#: technician/templates/technician/base_technician.html:69
+msgid "Connecté en tant que"
+msgstr "متصل باسم"
+
+#: technician/templates/technician/components/ticket_card.html:5
+msgid "Horaire réel"
+msgstr "الوقت الفعلي"
+
+#: technician/templates/technician/components/ticket_card.html:7
+msgid "réel"
+msgstr "فعلي"
+
+#: technician/templates/technician/dashboard.html:10
+msgid "AUJOURD'HUI"
+msgstr "اليوم"
+
+#: technician/templates/technician/dashboard.html:13
+msgid "CETTE SEMAINE"
+msgstr "هذا الأسبوع"
+
+#: technician/templates/technician/dashboard.html:16
+msgid "En retard"
+msgstr "متأخر"
+
+#: technician/templates/technician/dashboard.html:31
+msgid "Aucune intervention prévue"
+msgstr "لا توجد تدخلات متوقعة"
+
+#: technician/templates/technician/dashboard.html:32
+msgid "Profitez-en pour réviser votre stock !"
+msgstr "اغتنم الفرصة لمراجعة مخزونك!"
+
+#: technician/templates/technician/dashboard.html:53
+msgid "Planning vide pour la semaine"
+msgstr "الجدول فارغ لهذا الأسبوع"
+
+#: technician/templates/technician/dashboard.html:69
+msgid "Aucune intervention en retard"
+msgstr "لا توجد تدخلات متأخرة"
+
+#: technician/templates/technician/history.html:7
+msgid "Vos interventions terminées, à replanifier ou annulées."
+msgstr "تدخلاتك المنتهية أو التي تحتاج إلى إعادة جدولة أو الملغاة."
+
+#: technician/templates/technician/history.html:27
+msgid "Plus récentes"
+msgstr "الأحدث"
+
+#: technician/templates/technician/history.html:31
+msgid "Plus anciennes"
+msgstr "الأقدم"
+
+#: maintenance/templates/maintenance/ticket_detail.html
+msgid "Plus"
+msgstr "المزيد"
+
+#: notifications/apps.py notifications/templates/notifications/_bell.html
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: notifications/models.py
+msgid "Notification"
+msgstr "إشعار"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Tout marquer comme lu"
+msgstr "تحديد الكل كمقروء"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Aucune notification."
+msgstr "لا توجد إشعارات."
+
+#, python-format
+msgid "Nouvelle intervention #%(id)s"
+msgstr "تدخل جديد #%(id)s"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Son"
+msgstr "الصوت"
+
+#: notifications/templates/notifications/_bell.html
+msgid "Afficher aussi hors de l'onglet"
+msgstr "إظهار الإشعارات خارج علامة التبويب أيضًا"
+
+#: notifications/models.py
+msgid "Genre, ex. : commentaire."
+msgstr "النوع، مثال: تعليق."
+
+#: notifications/models.py
+msgid "Module qui l'a créée (vide : Core)."
+msgstr "الوحدة التي أنشأته (فارغ: Core)."
+
+#: notifications/models.py
+msgid "Lien"
+msgstr "رابط"
+
+#: technician/templates/technician/history.html:40
+msgid "Aucune intervention dans l'historique"
+msgstr "لا توجد تدخلات في السجل"
+
+#: technician/templates/technician/intervention_report.html:13
+msgid "Clôture"
+msgstr "الإغلاق"
+
+#: technician/templates/technician/intervention_report.html:14
+#: technician/templates/technician/team_stop.html:14
+msgid "RAPPORT D'INTERVENTION"
+msgstr "تقرير التدخل"
+
+#: technician/templates/technician/intervention_report.html:36
+#: technician/templates/technician/team_stop.html:56
+msgid "Compte rendu terrain"
+msgstr "محضر ميداني"
+
+#: technician/templates/technician/intervention_report.html:38
+#: technician/templates/technician/team_stop.html:58
+msgid "Travaux réalisés, pièces remplacées, observations, recommandations…"
+msgstr "الأشغال المنجزة، القطع المستبدلة، الملاحظات، التوصيات…"
+
+#: technician/templates/technician/intervention_report.html:44
+#: technician/templates/technician/team_stop.html:64
+msgid "Résultat"
+msgstr "النتيجة"
+
+#: technician/templates/technician/intervention_report.html:62
+#: technician/templates/technician/team_stop.html:88
+msgid "VALIDER ET CLÔTURER"
+msgstr "تأكيد وإغلاق"
+
+#: technician/templates/technician/login.html:11
+msgid "Zone Technicien"
+msgstr "فضاء التقني"
+
+#: technician/templates/technician/login.html:12
+msgid "Veuillez vous authentifier"
+msgstr "يرجى تسجيل الدخول"
+
+#: technician/templates/technician/login.html:21
+#: templates/registration/login.html:38
+msgid "Identifiant"
+msgstr "اسم المستخدم"
+
+#: technician/templates/technician/login.html:45
+msgid "SE CONNECTER"
+msgstr "تسجيل الدخول"
+
+#: technician/templates/technician/profile.html:22
+msgid "Terminées"
+msgstr "المنتهية"
+
+#: technician/templates/technician/profile.html:30
+msgid "À venir"
+msgstr "القادمة"
+
+#: technician/templates/technician/profile.html:43
+msgid "Aucune spécialité renseignée."
+msgstr "لم تُحدد أي تخصصات."
+
+#: technician/templates/technician/team_stop.html:14
+msgid "ARRÊT DE MA SESSION"
+msgstr "إيقاف جلستي"
+
+#: technician/templates/technician/team_stop.html:37
+msgid "Mon commentaire"
+msgstr "تعليقي"
+
+#: technician/templates/technician/team_stop.html:39
+msgid "Ce que j'ai fait, observations…"
+msgstr "ما أنجزته، الملاحظات…"
+
+#: technician/templates/technician/team_stop.html:44
+msgid "Je suis déjà parti : indiquer mon heure de départ"
+msgstr "لقد غادرت بالفعل: تحديد وقت مغادرتي"
+
+#: technician/templates/technician/team_stop.html:46
+#: technician/templates/technician/ticket_detail.html:159
+msgid "L'heure sera marquée « déclarée » sur la fiche."
+msgstr "سيُشار إلى الوقت بأنه « مصرّح به » في البطاقة."
+
+#: technician/templates/technician/team_stop.html:52
+msgid ""
+"Vous êtes le dernier de l'équipe sur place : vous clôturez l'intervention."
+msgstr "أنت آخر عضو من الفريق في الموقع: عليك إغلاق التدخل."
+
+#: technician/templates/technician/team_stop.html:80
+msgid "L'intervention reste en cours pour :"
+msgstr "يبقى التدخل جاريًا بالنسبة إلى:"
+
+#: technician/templates/technician/team_stop.html:88
+msgid "ARRÊTER MA SESSION"
+msgstr "إيقاف جلستي"
+
+#: technician/templates/technician/ticket_detail.html:12
+#: technician/templates/technician/ticket_detail.html:63
+msgid "CLÔTURER (RAPPORT)"
+msgstr "إغلاق (تقرير)"
+
+#: technician/templates/technician/ticket_detail.html:18
+msgid "PAUSE"
+msgstr "إيقاف مؤقت"
+
+#: technician/templates/technician/ticket_detail.html:22
+#: technician/templates/technician/ticket_detail.html:36
+msgid "ARRÊTER"
+msgstr "إيقاف"
+
+#: technician/templates/technician/ticket_detail.html:31
+msgid "DÉMARRER MA SESSION"
+msgstr "بدء جلستي"
+
+#: technician/templates/technician/ticket_detail.html:31
+msgid "REPRENDRE"
+msgstr "استئناف"
+
+#: technician/templates/technician/ticket_detail.html:52
+msgid "DÉMARRER L'INTERVENTION"
+msgstr "بدء التدخل"
+
+#: technician/templates/technician/ticket_detail.html:73
+msgid "Intervention liée, en lecture seule"
+msgstr "تدخل مرتبط، للقراءة فقط"
+
+#: technician/templates/technician/ticket_detail.html:121
+msgid ""
+"Intervention clôturée « à replanifier ». La suite est transmise au "
+"dispatching, qui la réattribuera."
+msgstr ""
+"أُغلق التدخل مع « بحاجة إلى إعادة جدولة ». أُحيلت التكملة إلى قسم التوزيع "
+"الذي سيعيد إسنادها."
+
+#: technician/templates/technician/ticket_detail.html:136
+msgid "vous"
+msgstr "أنت"
+
+#: technician/templates/technician/ticket_detail.html:153
+msgid "J'ai oublié de démarrer : indiquer mon heure d'arrivée"
+msgstr "نسيت البدء: تحديد وقت وصولي"
+
+#: technician/templates/technician/ticket_detail.html:157
+msgid "Valider"
+msgstr "تأكيد"
+
+#: technician/templates/technician/ticket_detail.html:216
+msgid "bte"
+msgstr "صندوق"
+
+#: technician/templates/technician/ticket_detail.html:229
+msgid "ITINÉRAIRE"
+msgstr "الاتجاهات"
+
+#: technician/templates/technician/ticket_detail.html:237
+msgid "Historique de l'appareil"
+msgstr "سجل الجهاز"
+
+#: technician/templates/technician/ticket_detail.html:254
+msgid "Première intervention sur cet appareil"
+msgstr "أول تدخل على هذا الجهاز"
+
+#: technician/templates/technician/ticket_detail.html:262
+msgid "Horodatage réel"
+msgstr "التوقيت الفعلي"
+
+#: technician/templates/technician/ticket_detail.html:282
+msgid "Consignes / Problème"
+msgstr "التعليمات / المشكلة"
+
+#: technician/templates/technician/ticket_detail.html:287
+msgid "Aucune consigne spécifique renseignée."
+msgstr "لم تُحدد أي تعليمات خاصة."
+
+#: technician/templates/technician/ticket_detail.html:323
+msgid "Avant"
+msgstr "قبل"
+
+#: technician/templates/technician/ticket_detail.html:324
+msgid "Pendant"
+msgstr "أثناء"
+
+#: technician/templates/technician/ticket_detail.html:325
+msgid "Après"
+msgstr "بعد"
+
+#: technician/templates/technician/ticket_detail.html:327
+msgid "Légende (option)"
+msgstr "تعليق توضيحي (اختياري)"
+
+#: technician/templates/technician/ticket_detail.html:331
+msgid "PRENDRE / CHOISIR UNE PHOTO"
+msgstr "التقاط / اختيار صورة"
+
+#: technician/templates/technician/ticket_detail.html:334
+msgid "Optimisation de la photo…"
+msgstr "جارٍ تحسين الصورة…"
+
+#: technician/templates/technician/ticket_detail.html:415
+msgid "LOCALISATION..."
+msgstr "جارٍ تحديد الموقع..."
+
+#: technician/views.py:72
+msgid "Accès réservé au personnel technique."
+msgstr "الوصول مخصص للطاقم التقني."
+
+#: technician/views.py:74
+msgid "Identifiants incorrects."
+msgstr "بيانات الدخول غير صحيحة."
+
+#: technician/views.py:77
+msgid "Connexion Technicien"
+msgstr "تسجيل دخول التقني"
+
+#: technician/views.py:95 technician/views.py:135 technician/views.py:161
+#: technician/views.py:195 technician/views.py:267 technician/views.py:317
+msgid "Profil technicien introuvable."
+msgstr "لم يتم العثور على ملف التقني."
+
+#: technician/views.py:118
+msgid "Mon Planning"
+msgstr "جدولي"
+
+#: technician/views.py:223
+msgid "Photo ajoutée."
+msgstr "تمت إضافة الصورة."
+
+#: technician/views.py:240
+#, python-format
+msgid "Intervention #%(id)s"
+msgstr "تدخل #%(id)s"
+
+#: technician/views.py:281
+msgid "Session démarrée. Bon travail !"
+msgstr "بدأت الجلسة. عملًا موفقًا!"
+
+#: technician/views.py:298
+msgid "Intervention démarrée. Bon travail !"
+msgstr "بدأ التدخل. عملًا موفقًا!"
+
+#: technician/views.py:337 technician/views.py:359 technician/views.py:428
+#, python-format
+msgid "Rapport #%(id)s"
+msgstr "تقرير #%(id)s"
+
+#: technician/views.py:348 technician/views.py:418
+#, python-format
+msgid ""
+"Rapport enregistré. Intervention clôturée, ticket de suite #%(id)s transmis "
+"au dispatching."
+msgstr ""
+"تم حفظ التقرير. أُغلق التدخل، وأُحيلت تذكرة التكملة #%(id)s إلى قسم التوزيع."
+
+#: technician/views.py:355 technician/views.py:420
+msgid "Intervention clôturée. Merci et bon travail !"
+msgstr "تم إغلاق التدخل. شكرًا وعملًا موفقًا!"
+
+#: technician/views.py:380
+msgid "Session en pause."
+msgstr "الجلسة متوقفة مؤقتًا."
+
+#: technician/views.py:422
+msgid ""
+"Session arrêtée. L'intervention reste en cours pour le reste de l'équipe."
+msgstr "توقفت الجلسة. يبقى التدخل جاريًا لبقية الفريق."
+
+#: technician/views.py:464
+msgid "Heure indiquée invalide."
+msgstr "الوقت المحدد غير صالح."
+
+#: templates/registration/lockout.html:6
+#: templates/registration/lockout.html:17
+msgid "Accès temporairement bloqué"
+msgstr "الوصول محظور مؤقتًا"
+
+#: templates/registration/lockout.html:19
+#, python-format
+msgid ""
+"Trop de tentatives de connexion échouées (%(counter)s) pour cet identifiant."
+msgid_plural ""
+"Trop de tentatives de connexion échouées (%(counter)s) pour cet identifiant."
+msgstr[0] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+msgstr[1] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+msgstr[2] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+msgstr[3] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+msgstr[4] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+msgstr[5] "محاولات دخول فاشلة كثيرة جدًا (%(counter)s) لاسم المستخدم هذا."
+
+#: templates/registration/lockout.html:24
+#, python-format
+msgid "Réessayez dans %(counter)s minute."
+msgid_plural "Réessayez dans %(counter)s minutes."
+msgstr[0] "أعد المحاولة الآن."
+msgstr[1] "أعد المحاولة بعد دقيقة واحدة."
+msgstr[2] "أعد المحاولة بعد دقيقتين."
+msgstr[3] "أعد المحاولة بعد %(counter)s دقائق."
+msgstr[4] "أعد المحاولة بعد %(counter)s دقيقة."
+msgstr[5] "أعد المحاولة بعد %(counter)s دقيقة."
+
+#: templates/registration/lockout.html:27
+msgid ""
+"Si vous avez oublié votre mot de passe, contactez votre administrateur."
+msgstr "إذا نسيت كلمة المرور، فاتصل بمدير النظام."
+
+#: templates/registration/lockout.html:29
+msgid "Retour à la connexion"
+msgstr "العودة إلى تسجيل الدخول"
+
+#: templates/registration/login.html:6 templates/registration/login.html:25
+msgid "Connexion"
+msgstr "تسجيل الدخول"
+
+#: templates/registration/login.html:20
+msgid "Console d'administration sécurisée"
+msgstr "وحدة إدارة آمنة"
+
+#: templates/registration/login.html:32
+msgid "Identifiant ou mot de passe incorrect."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+
+#: templates/registration/login.html:39
+msgid "Ex: admin"
+msgstr "مثال: admin"
+
+#: templates/registration/login.html:48
+msgid "Entrer dans le système"
+msgstr "الدخول إلى النظام"
+
+#: templates/registration/login.html:55
+msgid "Système Auto-Hébergé."
+msgstr "نظام مستضاف ذاتيًا."
+
+#: maintenance/models.py
+msgid "Couleur au format #RRGGBB."
+msgstr "لون بالصيغة ‎#RRGGBB."
+
+#: maintenance/models.py
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Code"
+msgstr "الرمز"
+
+#: maintenance/models.py
+msgid "Identifiant stable, gardé par les tickets (ex. : repair)."
+msgstr "معرّف ثابت تحتفظ به التذاكر (مثال: repair)."
+
+#: maintenance/models.py
+msgid "Libellé (FR)"
+msgstr "التسمية (FR)"
+
+#: maintenance/models.py
+msgid "Libellé (NL)"
+msgstr "التسمية (NL)"
+
+#: maintenance/models.py
+msgid "Libellé (EN)"
+msgstr "التسمية (EN)"
+
+#: maintenance/models.py:94
+msgid "Libellé (AR)"
+msgstr "التسمية (AR)"
+
+#: maintenance/models.py
+msgid "Couleur"
+msgstr "اللون"
+
+#: maintenance/models.py
+msgid "Bandeau des tuiles dans les plannings."
+msgstr "شريط البطاقات في الجداول."
+
+#: maintenance/models.py
+msgid "Proposé dans l'écran Intervention"
+msgstr "متاح في شاشة التدخل"
+
+#: maintenance/models.py
+msgid "Sinon, seul le module qui l'utilise crée ce type de ticket."
+msgstr "وإلا فإن الوحدة التي تستخدمه هي وحدها من ينشئ هذا النوع من التذاكر."
+
+#: maintenance/models.py
+msgid "Peut chevaucher le planning"
+msgstr "يمكن أن يتداخل مع الجدول"
+
+#: maintenance/models.py
+msgid ""
+"Comme une urgence : placé même sur un créneau occupé, avec un avertissement."
+msgstr "مثل الحالة الطارئة: يوضع حتى في فترة مشغولة، مع تحذير."
+
+#: maintenance/models.py
+msgid "Créé par le module"
+msgstr "أنشأته الوحدة"
+
+#: maintenance/models.py
+msgid "Ordre"
+msgstr "الترتيب"
+
+#: maintenance/models.py system/templates/base.html
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Types d'intervention"
+msgstr "أنواع التدخل"
+
+#: api/serializers.py
+msgid "Type d'intervention inconnu ou désactivé."
+msgstr "نوع التدخل غير معروف أو معطّل."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » enregistré."
+msgstr "تم حفظ نوع التدخل « %(label)s »."
+
+#: maintenance/ticket_type_views.py
+msgid "Ce type est créé par un module : désactivez-le plutôt."
+msgstr "هذا النوع أنشأته وحدة: عطّله بدلًا من حذفه."
+
+#: maintenance/ticket_type_views.py
+msgid ""
+"Des interventions ont ce type : il reste comme preuve, désactivez-le plutôt."
+msgstr "هناك تدخلات من هذا النوع: يبقى كدليل، عطّله بدلًا من حذفه."
+
+#: maintenance/ticket_type_views.py
+#, python-format
+msgid "Type d'intervention « %(label)s » supprimé."
+msgstr "تم حذف نوع التدخل « %(label)s »."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid ""
+"Les types proposés apparaissent dans l'écran Intervention ; les autres sont "
+"créés par les modules (ex. : travaux d'un chantier). Un type utilisé par des"
+" interventions ou créé par un module se désactive, il ne se supprime pas."
+msgstr ""
+"تظهر الأنواع المتاحة في شاشة التدخل؛ أما الأخرى فتنشئها الوحدات (مثال: أشغال"
+" ورشة). النوع الذي تستخدمه تدخلات أو أنشأته وحدة يُعطّل ولا يُحذف."
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Ajouter un type"
+msgstr "إضافة نوع"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Écran Intervention"
+msgstr "شاشة التدخل"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Désactivé"
+msgstr "معطّل"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Supprimer ce type d'intervention ?"
+msgstr "حذف نوع التدخل هذا؟"
+
+#: maintenance/templates/maintenance/ticket_type_list.html
+msgid "Aucun type d'intervention."
+msgstr "لا توجد أنواع تدخل."
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+msgid "Nouveau type d'intervention"
+msgstr "نوع تدخل جديد"
+
+#: maintenance/templates/maintenance/ticket_type_form.html
+#, python-format
+msgid ""
+"Type créé par le module « %(module)s » : libellés, couleur et ordre se "
+"modifient ; il ne se supprime pas."
+msgstr ""
+"نوع أنشأته الوحدة « %(module)s »: يمكن تعديل التسميات واللون والترتيب؛ ولا "
+"يمكن حذفه."
+
+#: accounts/apps.py:17
+msgid "Comptes utilisateurs"
+msgstr "حسابات المستخدمين"
+
+#: accounts/forms.py:146 accounts/templates/accounts/group_form.html:33
+#: accounts/templates/accounts/group_list.html:23
+msgid "Permissions"
+msgstr "الصلاحيات"
+
+#: accounts/forms.py:152
+msgid "Nom du rôle"
+msgstr "اسم الدور"
+
+#: accounts/forms.py:159
+msgid "Rôle par défaut : son nom ne peut pas être modifié."
+msgstr "دور افتراضي: لا يمكن تعديل اسمه."
+
+#: accounts/forms.py:166
+msgid "Ce nom est réservé à un rôle par défaut."
+msgstr "هذا الاسم محجوز لدور افتراضي."
+
+#: accounts/forms.py:177 accounts/models.py:256
+msgid "Permission"
+msgstr "صلاحية"
+
+#: accounts/forms.py:179
+msgid "Début (vide : maintenant)"
+msgstr "البداية (فارغ: الآن)"
+
+#: accounts/forms.py:202
+msgid "Choisissez soit un rôle, soit une permission."
+msgstr "اختر إما دورًا أو صلاحية."
+
+#: accounts/forms.py:206
+msgid "La fin doit être postérieure au début."
+msgstr "يجب أن تكون النهاية بعد البداية."
+
+#: accounts/forms.py:46 accounts/templates/accounts/user_detail.html:44
+#: accounts/templates/accounts/user_form.html:65
+msgid "Groupes"
+msgstr "المجموعات"
+
+#: accounts/forms.py:48 accounts/templates/accounts/user_form.html:77
+msgid "Permissions individuelles"
+msgstr "الصلاحيات الفردية"
+
+#: accounts/models.py:142
+#, python-format
+msgid ""
+"Cet intervenant a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de lui retirer le statut d'intervenant terrain."
+msgid_plural ""
+"Cet intervenant a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de lui retirer le statut d'intervenant terrain."
+msgstr[0] "لم يعد لدى هذا العامل الميداني أي تدخل مخطط أو جارٍ."
+msgstr[1] ""
+"لا يزال لدى هذا العامل الميداني تدخل واحد مخطط أو جارٍ: أعد إسناده قبل سحب "
+"صفة العامل الميداني منه."
+msgstr[2] ""
+"لا يزال لدى هذا العامل الميداني تدخلان مخططان أو جاريان: أعد إسنادهما قبل "
+"سحب صفة العامل الميداني منه."
+msgstr[3] ""
+"لا يزال لدى هذا العامل الميداني %(count)s تدخلات مخططة أو جارية: أعد إسنادها"
+" قبل سحب صفة العامل الميداني منه."
+msgstr[4] ""
+"لا يزال لدى هذا العامل الميداني %(count)s تدخلًا مخططًا أو جاريًا: أعد "
+"إسنادها قبل سحب صفة العامل الميداني منه."
+msgstr[5] ""
+"لا يزال لدى هذا العامل الميداني %(count)s تدخل مخطط أو جارٍ: أعد إسنادها قبل"
+" سحب صفة العامل الميداني منه."
+
+#: accounts/models.py:177
+msgid "Peut attribuer des groupes et des permissions aux utilisateurs"
+msgstr "يمكنه إسناد المجموعات والصلاحيات إلى المستخدمين"
+
+#: accounts/models.py:178
+msgid "Peut créer et modifier les rôles (groupes)"
+msgstr "يمكنه إنشاء الأدوار (المجموعات) وتعديلها"
+
+#: accounts/models.py:208
+msgid "Groupe d'un utilisateur"
+msgstr "مجموعة مستخدم"
+
+#: accounts/models.py:209
+msgid "Permission d'un utilisateur"
+msgstr "صلاحية مستخدم"
+
+#: accounts/models.py:210
+msgid "Permission d'un groupe"
+msgstr "صلاحية مجموعة"
+
+#: accounts/models.py:211
+msgid "Statut d'un utilisateur"
+msgstr "صفة مستخدم"
+
+#: accounts/models.py:217
+msgid "Ajout"
+msgstr "إضافة"
+
+#: accounts/models.py:217
+msgid "Retrait"
+msgstr "إزالة"
+
+#: accounts/models.py:217
+msgid "Modification"
+msgstr "تعديل"
+
+#: accounts/models.py:222
+msgid "Auteur (libellé)"
+msgstr "الكاتب (التسمية)"
+
+#: accounts/models.py:224
+msgid "Action"
+msgstr "الإجراء"
+
+#: accounts/models.py:226
+msgid "Utilisateur concerné"
+msgstr "المستخدم المعني"
+
+#: accounts/models.py:228 accounts/models.py:254
+#: accounts/templates/accounts/user_list.html:13
+msgid "Groupe"
+msgstr "المجموعة"
+
+#: accounts/models.py:229
+msgid "Concerné (libellé)"
+msgstr "المعني (التسمية)"
+
+#: accounts/models.py:230
+msgid "Élément"
+msgstr "العنصر"
+
+#: accounts/models.py:231
+msgid "Ancienne valeur"
+msgstr "القيمة القديمة"
+
+#: accounts/models.py:232
+msgid "Nouvelle valeur"
+msgstr "القيمة الجديدة"
+
+#: accounts/models.py:235
+msgid "Changement de droits"
+msgstr "تغيير في الصلاحيات"
+
+#: accounts/models.py:236
+msgid "Changements de droits"
+msgstr "تغييرات الصلاحيات"
+
+#: accounts/models.py:252
+msgid "Bénéficiaire"
+msgstr "المستفيد"
+
+#: accounts/models.py:261 accounts/templates/accounts/user_detail.html:91
+msgid "Accordé par"
+msgstr "منحها"
+
+#: accounts/models.py:263
+msgid "Révoqué le"
+msgstr "تاريخ الإلغاء"
+
+#: accounts/models.py:265
+msgid "Révoqué par"
+msgstr "ألغاها"
+
+#: accounts/models.py:268 accounts/models.py:212
+msgid "Droit temporaire"
+msgstr "صلاحية مؤقتة"
+
+#: accounts/models.py:269 accounts/templates/accounts/user_detail.html:88
+msgid "Droits temporaires"
+msgstr "صلاحيات مؤقتة"
+
+#: accounts/models.py:83 accounts/templates/accounts/user_detail.html:36
+#: accounts/templates/accounts/user_form.html:56
+msgid "Intervenant terrain"
+msgstr "عامل ميداني"
+
+#: accounts/models.py:84
+msgid "Peut recevoir des interventions (profil Technicien)."
+msgstr "يمكنه استقبال التدخلات (ملف التقني)."
+
+#: accounts/rights.py:104
+msgid "Impossible : c'est le dernier superutilisateur actif."
+msgstr "غير ممكن: هذا آخر مستخدم فائق نشط."
+
+#: accounts/rights.py:151
+msgid "Vous n'avez pas le droit de gérer les groupes."
+msgstr "ليست لديك صلاحية إدارة المجموعات."
+
+#: accounts/rights.py:153
+msgid "Personne ne peut modifier un groupe dont il est membre."
+msgstr "لا يمكن لأحد تعديل مجموعة هو عضو فيها."
+
+#: accounts/rights.py:172
+msgid "Les rôles par défaut ne peuvent pas être supprimés."
+msgstr "لا يمكن حذف الأدوار الافتراضية."
+
+#: accounts/rights.py:179
+#, python-format
+msgid ""
+"Ce rôle est attribué à %(count)s utilisateur : retirez-le-lui avant de le "
+"supprimer."
+msgid_plural ""
+"Ce rôle est attribué à %(count)s utilisateurs : retirez-le-leur avant de le "
+"supprimer."
+msgstr[0] "هذا الدور غير مُسند إلى أي مستخدم."
+msgstr[1] "هذا الدور مُسند إلى مستخدم واحد: اسحبه منه قبل حذفه."
+msgstr[2] "هذا الدور مُسند إلى مستخدمَين: اسحبه منهما قبل حذفه."
+msgstr[3] "هذا الدور مُسند إلى %(count)s مستخدمين: اسحبه منهم قبل حذفه."
+msgstr[4] "هذا الدور مُسند إلى %(count)s مستخدمًا: اسحبه منهم قبل حذفه."
+msgstr[5] "هذا الدور مُسند إلى %(count)s مستخدم: اسحبه منهم قبل حذفه."
+
+#: accounts/rights.py:184
+msgid ""
+"Ce rôle fait l'objet d'un droit temporaire en cours ou à venir : révoquez-le"
+" avant de le supprimer."
+msgstr "هذا الدور موضوع صلاحية مؤقتة جارية أو قادمة: ألغِها قبل حذفه."
+
+#: accounts/rights.py:269
+msgid "La gestion des droits ne s'accorde jamais temporairement."
+msgstr "لا تُمنح إدارة الصلاحيات بشكل مؤقت أبدًا."
+
+#: accounts/rights.py:286
+msgid "Ce droit temporaire est déjà révoqué."
+msgstr "سبق إلغاء هذه الصلاحية المؤقتة."
+
+#: accounts/rights.py:79
+#, python-format
+msgid ""
+"Vous ne pouvez accorder que des droits que vous possédez : %(missing)s."
+msgstr "لا يمكنك منح سوى الصلاحيات التي تملكها: %(missing)s."
+
+#: accounts/rights.py:88
+msgid "Vous n'avez pas le droit de gérer les droits des utilisateurs."
+msgstr "ليست لديك صلاحية إدارة صلاحيات المستخدمين."
+
+#: accounts/rights.py:90
+msgid "Personne ne peut modifier ses propres droits."
+msgstr "لا يمكن لأحد تعديل صلاحياته الخاصة."
+
+#: accounts/rights.py:95
+msgid ""
+"Seul un superutilisateur peut modifier les statuts superutilisateur et "
+"équipe."
+msgstr "لا يمكن سوى لمستخدم فائق تعديل صفتي المستخدم الفائق وفريق الإدارة."
+
+#: accounts/rights_display.py:24
+msgid "Consulter"
+msgstr "عرض"
+
+#: accounts/templates/accounts/_permission_grid.html:12
+#, python-format
+msgid "déjà donné par : %(names)s"
+msgstr "ممنوحة بالفعل عبر: %(names)s"
+
+#: accounts/templates/accounts/group_form.html:10
+msgid "Retour à la liste des rôles"
+msgstr "العودة إلى قائمة الأدوار"
+
+#: accounts/templates/accounts/group_list.html:32
+msgid "par défaut"
+msgstr "افتراضي"
+
+#: accounts/templates/accounts/group_list.html:43
+msgid "Supprimer ce rôle ?"
+msgstr "حذف هذا الدور؟"
+
+#: accounts/templates/accounts/group_list.html:45
+#, python-format
+msgid "Supprimer le rôle %(name)s"
+msgstr "حذف الدور %(name)s"
+
+#: accounts/templates/accounts/group_list.html:55
+msgid "Aucun rôle."
+msgstr "لا توجد أدوار."
+
+#: accounts/templates/accounts/user_detail.html:104
+msgid "Révoquer"
+msgstr "إلغاء الصلاحية"
+
+#: accounts/templates/accounts/user_detail.html:11
+msgid "Retour à la liste des utilisateurs"
+msgstr "العودة إلى قائمة المستخدمين"
+
+#: accounts/templates/accounts/user_detail.html:110
+msgid "Aucun droit temporaire en cours ou à venir."
+msgstr "لا توجد صلاحيات مؤقتة جارية أو قادمة."
+
+#: accounts/templates/accounts/user_detail.html:117
+msgid "Droits temporaires passés"
+msgstr "الصلاحيات المؤقتة السابقة"
+
+#: accounts/templates/accounts/user_detail.html:120
+#, python-format
+msgid "révoqué le %(at)s par %(by)s"
+msgstr "ألغاها %(by)s بتاريخ %(at)s"
+
+#: accounts/templates/accounts/user_detail.html:120
+msgid "expiré"
+msgstr "منتهية"
+
+#: accounts/templates/accounts/user_detail.html:129
+msgid "Accorder un droit temporaire"
+msgstr "منح صلاحية مؤقتة"
+
+#: accounts/templates/accounts/user_detail.html:141
+msgid "Accorder"
+msgstr "منح"
+
+#: accounts/templates/accounts/user_detail.html:151
+msgid "Historique des droits"
+msgstr "سجل الصلاحيات"
+
+#: accounts/templates/accounts/user_detail.html:156
+msgid "Aucun changement de droits."
+msgstr "لا توجد تغييرات في الصلاحيات."
+
+#: accounts/templates/accounts/user_detail.html:160
+msgid "Pages de l’historique"
+msgstr "صفحات السجل"
+
+#: accounts/templates/accounts/user_detail.html:161
+msgid "Plus récents"
+msgstr "الأحدث"
+
+#: accounts/templates/accounts/user_detail.html:163
+msgid "Plus anciens"
+msgstr "الأقدم"
+
+#: accounts/templates/accounts/user_detail.html:23
+msgid "Identité et statuts"
+msgstr "الهوية والصفات"
+
+#: accounts/templates/accounts/user_detail.html:28
+msgid "Rôle (application mobile)"
+msgstr "الدور (تطبيق الهاتف)"
+
+#: accounts/templates/accounts/user_detail.html:31
+#: accounts/templates/accounts/user_form.html:54
+msgid "Statuts"
+msgstr "الصفات"
+
+#: accounts/templates/accounts/user_detail.html:34
+#: accounts/templates/accounts/user_form.html:58
+#: accounts/templates/accounts/user_list.html:25
+msgid "Superutilisateur"
+msgstr "مستخدم فائق"
+
+#: accounts/templates/accounts/user_detail.html:35
+#: accounts/templates/accounts/user_form.html:59
+msgid "Équipe (administration Django)"
+msgstr "فريق الإدارة (إدارة Django)"
+
+#: accounts/templates/accounts/user_detail.html:49
+msgid "Aucun groupe."
+msgstr "لا توجد مجموعات."
+
+#: accounts/templates/accounts/user_detail.html:56
+msgid "Droits effectifs"
+msgstr "الصلاحيات الفعلية"
+
+#: accounts/templates/accounts/user_detail.html:58
+msgid "Compte suspendu : aucun droit."
+msgstr "حساب موقوف: لا صلاحيات."
+
+#: accounts/templates/accounts/user_detail.html:60
+msgid "Superutilisateur : tous les droits."
+msgstr "مستخدم فائق: جميع الصلاحيات."
+
+#: accounts/templates/accounts/user_detail.html:72
+msgid "individuel"
+msgstr "فردية"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s"
+msgstr "عبر المجموعة %(name)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s — temporaire, jusqu'au %(end)s"
+msgstr "عبر المجموعة %(name)s — مؤقتة، حتى %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "temporaire, jusqu'au %(end)s"
+msgstr "مؤقتة، حتى %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:80
+msgid "Aucun droit."
+msgstr "لا توجد صلاحيات."
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Droit"
+msgstr "الصلاحية"
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Période"
+msgstr "الفترة"
+
+#: accounts/templates/accounts/user_detail.html:96
+msgid "à venir"
+msgstr "قادمة"
+
+#: accounts/templates/accounts/user_list.html:103
+#, python-format
+msgid "Supprimer %(name)s"
+msgstr "حذف %(name)s"
+
+#: accounts/templates/accounts/user_list.html:11
+msgid "Filtrer les utilisateurs"
+msgstr "تصفية المستخدمين"
+
+#: accounts/templates/accounts/user_list.html:112
+msgid "Aucun utilisateur ne correspond à ces filtres."
+msgstr "لا يوجد مستخدم يطابق عوامل التصفية هذه."
+
+#: accounts/templates/accounts/user_list.html:15
+msgid "Tous les groupes"
+msgstr "جميع المجموعات"
+
+#: accounts/templates/accounts/user_list.html:69
+msgid "Aucun"
+msgstr "لا شيء"
+
+#: accounts/templates/accounts/user_list.html:96
+#, python-format
+msgid "Modifier %(name)s"
+msgstr "تعديل %(name)s"
+
+#: accounts/views.py:138
+msgid "Droit temporaire accordé."
+msgstr "تم منح الصلاحية المؤقتة."
+
+#: accounts/views.py:153
+msgid "Droit temporaire révoqué."
+msgstr "تم إلغاء الصلاحية المؤقتة."
+
+#: accounts/views.py:281 accounts/templates/accounts/group_list.html:4
+#: accounts/templates/accounts/group_list.html:5
+msgid "Rôles"
+msgstr "الأدوار"
+
+#: accounts/views.py:297
+#, python-format
+msgid "Rôle %(name)s enregistré."
+msgstr "تم حفظ الدور %(name)s."
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:12
+msgid "Nouveau rôle"
+msgstr "دور جديد"
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:39
+#, python-format
+msgid "Modifier le rôle %(name)s"
+msgstr "تعديل الدور %(name)s"
+
+#: accounts/views.py:325
+#, python-format
+msgid "Rôle %(name)s supprimé."
+msgstr "تم حذف الدور %(name)s."
+
+#: api/apps.py:17
+msgid "API"
+msgstr "API"
+
+#: api/serializers.py:291
+msgid "Indiquez le lieu de l'intervention."
+msgstr "حدد موقع التدخل."
+
+#: api/serializers.py:293 maintenance/forms.py:259 maintenance/models.py:233
+msgid "Cet équipement n'appartient pas au lieu choisi."
+msgstr "هذا الجهاز لا ينتمي إلى الموقع المختار."
+
+#: inventory/apps.py:17
+msgid "Inventaire"
+msgstr "الجرد"
+
+#: inventory/forms.py:35
+msgid ""
+"Une fiche porte déjà ce nom. Ouvrez-la, ou confirmez qu'il s'agit d'une "
+"autre société."
+msgstr "توجد بطاقة تحمل هذا الاسم بالفعل. افتحها، أو أكد أنها شركة أخرى."
+
+#: inventory/models.py:60
+msgid "Lead"
+msgstr "عميل محتمل"
+
+#: inventory/models.py:61
+msgid "Prospect"
+msgstr "عميل مرتقب"
+
+#: inventory/models.py:63
+msgid "Perdu"
+msgstr "مفقود"
+
+#: inventory/models.py:64
+msgid "Abandonné"
+msgstr "متخلى عنه"
+
+#: inventory/models.py:76
+msgid "Numéro client"
+msgstr "رقم العميل"
+
+#: inventory/models.py:78
+msgid "Appel téléphonique"
+msgstr "مكالمة هاتفية"
+
+#: inventory/models.py:80
+msgid "Recommandation"
+msgstr "توصية"
+
+#: inventory/models.py:81
+msgid "Site internet"
+msgstr "موقع إلكتروني"
+
+#: inventory/models.py:82
+msgid "Rapport des pompiers"
+msgstr "تقرير رجال الإطفاء"
+
+#: inventory/models.py:83
+msgid "Salon / événement"
+msgstr "معرض / فعالية"
+
+#: inventory/models.py:84
+msgid "Réseaux sociaux"
+msgstr "شبكات التواصل الاجتماعي"
+
+#: inventory/models.py:87 inventory/templates/inventory/client_detail.html:94
+#: inventory/templates/inventory/lead_list.html:46
+msgid "Origine"
+msgstr "المصدر"
+
+#: inventory/services.py:113
+msgid "Cette bascule de statut n'est pas permise."
+msgstr "هذا الانتقال في الحالة غير مسموح به."
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Rouvrir en %(label)s"
+msgstr "إعادة الفتح كـ %(label)s"
+
+#: inventory/templates/inventory/client_detail.html:29
+msgid "Passer en prospect"
+msgstr "تحويل إلى عميل مرتقب"
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Marquer %(label)s"
+msgstr "تحديد كـ %(label)s"
+
+#: inventory/templates/inventory/client_form.html:13
+msgid "Une fiche porte déjà ce nom :"
+msgstr "توجد بطاقة تحمل هذا الاسم بالفعل:"
+
+#: inventory/templates/inventory/client_form.html:23
+msgid "C'est une autre société : créer quand même"
+msgstr "إنها شركة أخرى: إنشاء على أي حال"
+
+#: inventory/templates/inventory/client_list.html:19
+msgid "Rechercher un client (n°, nom, email, tel, tva)..."
+msgstr "البحث عن عميل (الرقم، الاسم، البريد، الهاتف، الرقم الضريبي)..."
+
+#: inventory/templates/inventory/client_list.html:36
+#: inventory/templates/inventory/lead_list.html:4
+#: inventory/templates/inventory/lead_list.html:5
+msgid "Leads et prospects"
+msgstr "العملاء المحتملون والمرتقبون"
+
+#: inventory/templates/inventory/client_list.html:53
+msgid "N° client"
+msgstr "رقم العميل"
+
+#: inventory/templates/inventory/lead_list.html:18
+msgid "Rechercher (nom, contact, email, tel)..."
+msgstr "بحث (الاسم، جهة الاتصال، البريد، الهاتف)..."
+
+#: inventory/templates/inventory/lead_list.html:64
+msgid "Aucun lead ni prospect."
+msgstr "لا يوجد عملاء محتملون أو مرتقبون."
+
+#: inventory/views.py:141
+msgid "Leads"
+msgstr "العملاء المحتملون"
+
+#: inventory/views.py:141
+msgid "Prospects"
+msgstr "العملاء المرتقبون"
+
+#: inventory/views.py:142
+msgid "Perdus"
+msgstr "المفقودون"
+
+#: inventory/views.py:142
+msgid "Abandonnés"
+msgstr "المتخلى عنهم"
+
+#: inventory/views.py:153
+msgid "Lead créé."
+msgstr "تم إنشاء العميل المحتمل."
+
+#: inventory/views.py:155 inventory/templates/inventory/lead_list.html:33
+msgid "Nouveau lead"
+msgstr "عميل محتمل جديد"
+
+#: inventory/views.py:165
+#, python-format
+msgid "%(name)s : %(status)s."
+msgstr "%(name)s: %(status)s."
+
+#: inventory/views.py:199
+msgid "Modifier le lead ou le prospect"
+msgstr "تعديل العميل المحتمل أو المرتقب"
+
+#: licensing/apps.py:17
+msgid "Modules et licences"
+msgstr "الوحدات والتراخيص"
+
+#: licensing/models.py:51
+msgid "Peut installer un module"
+msgstr "يمكنه تثبيت وحدة"
+
+#: licensing/models.py:52
+msgid "Peut désinstaller un module"
+msgstr "يمكنه إلغاء تثبيت وحدة"
+
+#: licensing/models.py:53
+msgid "Peut activer une clé de licence"
+msgstr "يمكنه تفعيل مفتاح ترخيص"
+
+#: licensing/models.py:54
+msgid "Peut synchroniser avec le Portail SMARTOPS"
+msgstr "يمكنه المزامنة مع بوابة SMARTOPS"
+
+#: maintenance/apps.py:17
+msgid "Maintenance"
+msgstr "الصيانة"
+
+#: maintenance/models.py:289
+msgid "Peut assigner ou réassigner une intervention"
+msgstr "يمكنه إسناد تدخل أو إعادة إسناده"
+
+#: maintenance/models.py:290
+msgid "Peut clôturer une intervention d'équipe"
+msgstr "يمكنه إغلاق تدخل جماعي"
+
+#: maintenance/models.py:59
+msgid ""
+"Ce compte n'est pas un intervenant terrain en service : cochez « Intervenant"
+" terrain » dans sa fiche utilisateur (compte actif) avant d'activer son "
+"profil technicien."
+msgstr ""
+"هذا الحساب ليس عاملًا ميدانيًا في الخدمة: حدد « عامل ميداني » في بطاقة "
+"المستخدم (حساب نشط) قبل تفعيل ملف التقني."
+
+#: maintenance/models.py:67
+msgid "Peut utiliser l'interface technicien"
+msgstr "يمكنه استخدام واجهة التقني"
+
+#: maintenance/templates/maintenance/ticket_form.html:98
+msgid "facultatif"
+msgstr "اختياري"
+
+#: system/models.py:59
+msgid "Peut voir le tableau de bord"
+msgstr "يمكنه عرض لوحة التحكم"
+
+#: system/models.py:60
+msgid "Peut modifier la disposition du tableau de bord"
+msgstr "يمكنه تعديل تخطيط لوحة التحكم"
+
+#: system/templates/system/dashboard.html:16
+msgid ""
+"Le nom de la société n'est pas encore personnalisé : demandez-le à un "
+"utilisateur autorisé à modifier les paramètres du système."
+msgstr ""
+"لم يُخصص اسم الشركة بعد: اطلب ذلك من مستخدم مخوّل بتعديل إعدادات النظام."
+
+#: technician/apps.py:17
+msgid "Interface terrain"
+msgstr "واجهة الميدان"
+
+#: templates/403.html:28
+msgid ""
+"Votre compte n'a pas le droit d'ouvrir cette page. Si vous en avez besoin, "
+"demandez-le à un administrateur."
+msgstr ""
+"ليست لحسابك صلاحية فتح هذه الصفحة. إذا كنت بحاجة إليها، فاطلبها من مدير "
+"النظام."
+
+#: templates/403.html:31
+msgid "Revenir à l'accueil"
+msgstr "العودة إلى الصفحة الرئيسية"
+
+#: templates/403.html:7 templates/403.html:26
+msgid "Accès refusé"
+msgstr "تم رفض الوصول"
+
+#: accounts/rights.py:94
+msgid ""
+"Seul un superutilisateur peut modifier les droits d'un superutilisateur."
+msgstr "لا يمكن سوى لمستخدم فائق تعديل صلاحيات مستخدم فائق."
+
+#: accounts/models.py:299
+msgid "Appliqués le"
+msgstr "تاريخ التطبيق"
+
+#: accounts/models.py:302
+msgid "Droits par défaut d'un module"
+msgstr "الصلاحيات الافتراضية لوحدة"
+
+#: accounts/models.py:303
+msgid "Droits par défaut des modules"
+msgstr "الصلاحيات الافتراضية للوحدات"

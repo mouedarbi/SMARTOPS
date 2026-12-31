@@ -13,7 +13,7 @@
         {% endif %}
     </div>
     <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-        <table class="w-full text-left text-sm">
+        <table class="w-full text-start text-sm">
             <thead class="bg-slate-50 border-b border-slate-200">
                 <tr>
                     <th class="p-4 font-bold text-slate-700">{% trans "Type" %}</th>
@@ -30,7 +30,7 @@
                 <tr class="border-b border-slate-100 hover:bg-slate-50 {% if not type.is_active %}opacity-50{% endif %}">
                     <td class="p-4">
                         <span class="inline-flex items-center gap-3 font-bold text-slate-800"><span class="w-2 h-6 rounded" style="background: {{ type.color }}"></span>{{ type.label }}</span>
-                        {% if not type.is_active %}<span class="ml-2 text-[10px] font-black uppercase text-slate-400">{% trans "Désactivé" %}</span>{% endif %}
+                        {% if not type.is_active %}<span class="ms-2 text-[10px] font-black uppercase text-slate-400">{% trans "Désactivé" %}</span>{% endif %}
                     </td>
                     <td class="p-4 font-mono text-slate-500">{{ type.code }}</td>
                     <td class="p-4">{% if type.selectable %}<i class="las la-check text-emerald-600 text-lg"></i>{% else %}<span class="text-slate-400">—</span>{% endif %}</td>
@@ -43,7 +43,7 @@
                         {% endif %}
                         {% if not type.module and not type.ticket_count and perms.maintenance.delete_tickettype %}
                         <form method="post" action="{% url 'ticket_type_delete' type.pk %}" class="inline" onsubmit="return confirm('{% trans "Supprimer ce type d'intervention ?" as c %}{{ c|escapejs }}');">
-                            {% csrf_token %}<button class="ml-3 text-rose-600 font-bold hover:underline">{% trans "Supprimer" %}</button>
+                            {% csrf_token %}<button class="ms-3 text-rose-600 font-bold hover:underline">{% trans "Supprimer" %}</button>
                         </form>
                         {% endif %}
                     </td>

@@ -18,7 +18,7 @@
             {% if form.errors %}
             <div class="p-4 rounded-2xl bg-rose-50 border border-rose-100 text-rose-700 text-sm font-bold space-y-1" role="alert">
                 {% for field, errors in form.errors.items %}{% for error in errors %}
-                <p><i class="las la-exclamation-circle mr-1" aria-hidden="true"></i>{{ error }}</p>
+                <p><i class="las la-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</p>
                 {% endfor %}{% endfor %}
             </div>
             {% endif %}

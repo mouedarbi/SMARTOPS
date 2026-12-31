@@ -169,7 +169,7 @@ class DashboardDateBadgeTests(TestCase):
         get_user_model().objects.create_user(username='manager1', password='password123', role='manager')
         self.client.login(username='manager1', password='password123')
         html = self.client.get(reverse('dashboard')).content.decode()
-        start = html.index('la-calendar text-blue-600 mr-2')
+        start = html.index('la-calendar text-blue-600 me-2')
         badge = html[start:html.index('</span>', start)]
         text = badge[badge.index('>') + 1:].replace('</i>', '').strip()
         self.assertIn(str(timezone.now().year), text)

@@ -9,7 +9,7 @@
 
     <!-- Section Activation / Console -->
     <div class="mb-10 bg-slate-900 rounded-[2.5rem] p-10 shadow-2xl relative overflow-hidden border border-slate-800">
-        <div class="absolute top-0 right-0 p-10 opacity-10">
+        <div class="absolute top-0 end-0 p-10 opacity-10">
             <i class="las la-plug text-[150px] text-white"></i>
         </div>
         
@@ -41,12 +41,12 @@
                             <span class="h-3 w-3 rounded-full bg-rose-500"></span>
                             <span class="h-3 w-3 rounded-full bg-amber-500"></span>
                             <span class="h-3 w-3 rounded-full bg-emerald-500"></span>
-                            <span class="ml-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Terminal système" %}</span>
+                            <span class="ms-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Terminal système" %}</span>
                         </div>
                         <div id="install-loader" class="h-4 w-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                     </div>
                     <pre id="install-log" class="p-8 text-xs font-mono text-slate-700 bg-white max-h-[400px] overflow-y-auto whitespace-pre-wrap leading-relaxed"></pre>
-                    <div id="install-footer" class="hidden bg-slate-50 px-8 py-4 border-t border-slate-200 text-right">
+                    <div id="install-footer" class="hidden bg-slate-50 px-8 py-4 border-t border-slate-200 text-end">
                         <button onclick="window.location.reload()" class="bg-slate-900 text-white px-6 py-2 rounded-xl font-bold text-xs uppercase tracking-widest">{% trans "Fermer & Actualiser" %}</button>
                     </div>
                 </div>
@@ -65,14 +65,14 @@
         </div>
         
         <div class="overflow-x-auto">
-            <table class="w-full text-left">
+            <table class="w-full text-start">
                 <thead>
                     <tr class="bg-slate-50/50 text-[10px] uppercase tracking-widest text-slate-400 font-black">
                         <th class="px-10 py-5">{% trans "Module" %}</th>
                         <th class="px-10 py-5">{% trans "Version" %}</th>
                         <th class="px-10 py-5">{% trans "Date d'installation" %}</th>
                         <th class="px-10 py-5">{% trans "Tableau de bord" %}</th>
-                        <th class="px-10 py-5 text-right">{% trans "Statut" %}</th>
+                        <th class="px-10 py-5 text-end">{% trans "Statut" %}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -105,14 +105,14 @@
                                         title="{% if plugin.show_on_dashboard %}{% trans "Masquer le droplet du tableau de bord" %}{% else %}{% trans "Afficher le droplet sur le tableau de bord" %}{% endif %}"
                                         class="inline-flex items-center gap-3 text-xs font-bold {% if plugin.show_on_dashboard %}text-emerald-700{% else %}text-slate-400{% endif %}">
                                     <span class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition {% if plugin.show_on_dashboard %}bg-emerald-500{% else %}bg-slate-200{% endif %}">
-                                        <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all {% if plugin.show_on_dashboard %}left-[22px]{% else %}left-0.5{% endif %}"></span>
+                                        <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all {% if plugin.show_on_dashboard %}start-[22px]{% else %}start-0.5{% endif %}"></span>
                                     </span>
                                     {% if plugin.show_on_dashboard %}{% trans "Affiché" %}{% else %}{% trans "Masqué" %}{% endif %}
                                 </button>
                             </form>
                             {% if plugin.droplets|length > 1 or plugin.droplets and plugin.droplets.0.key != 'main' %}
                             <!-- Droplets proposés par le module : chacun affiché ou masqué -->
-                            <ul class="smo-droplet-choices mt-3 space-y-2 border-l-2 border-slate-100 pl-3{% if not plugin.show_on_dashboard %} opacity-50{% endif %}">
+                            <ul class="smo-droplet-choices mt-3 space-y-2 border-s-2 border-slate-100 ps-3{% if not plugin.show_on_dashboard %} opacity-50{% endif %}">
                                 {% for droplet in plugin.droplets %}
                                 <li>
                                     <form method="post" action="{% url 'plugin_dashboard_toggle' plugin.pk %}">
@@ -123,9 +123,9 @@
                                                 title="{% if droplet.shown %}{% trans "Masquer ce droplet du tableau de bord" %}{% else %}{% trans "Afficher ce droplet sur le tableau de bord" %}{% endif %}"
                                                 class="inline-flex items-center gap-2 text-[11px] font-semibold {% if droplet.shown %}text-slate-700{% else %}text-slate-400{% endif %}">
                                             <span class="relative inline-flex h-4 w-7 shrink-0 rounded-full transition {% if droplet.shown %}bg-emerald-500{% else %}bg-slate-200{% endif %}">
-                                                <span class="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all {% if droplet.shown %}left-[14px]{% else %}left-0.5{% endif %}"></span>
+                                                <span class="absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all {% if droplet.shown %}start-[14px]{% else %}start-0.5{% endif %}"></span>
                                             </span>
-                                            <span class="text-left">{{ droplet.title }}</span>
+                                            <span class="text-start">{{ droplet.title }}</span>
                                         </button>
                                     </form>
                                 </li>
@@ -135,7 +135,7 @@
                             {% elif plugin.is_active %}<span class="text-xs font-bold {% if plugin.show_on_dashboard %}text-emerald-700{% else %}text-slate-400{% endif %}">{% if plugin.show_on_dashboard %}{% trans "Affiché" %}{% else %}{% trans "Masqué" %}{% endif %}</span>
                             {% else %}<span class="text-xs text-slate-300">—</span>{% endif %}
                         </td>
-                        <td class="px-10 py-6 text-right">
+                        <td class="px-10 py-6 text-end">
                             <div class="flex items-center justify-end gap-4">
                                 {% if plugin.is_active %}
                                     <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase border border-emerald-100">

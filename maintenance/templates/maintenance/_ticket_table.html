@@ -1,7 +1,7 @@
 {# Tableau d'interventions partagé par les sections de la liste (rows, show_reason, empty_text, sortable). #}
 {% load i18n ticket_types %}
     <div class="bg-white rounded-3xl shadow-sm border {% if show_reason %}border-orange-200{% else %}border-slate-100{% endif %} overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-start border-collapse">
             <thead>
                 <tr class="bg-slate-50/50 border-b border-slate-100">
                     <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% if sortable %}{% include "maintenance/_sort_header.html" with field="id" label="ID" %}{% else %}ID{% endif %}</th>
@@ -12,7 +12,7 @@
                     <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Date Prévue" as planned_label %}{% if sortable %}{% include "maintenance/_sort_header.html" with field="planned_start" label=planned_label %}{% else %}{{ planned_label }}{% endif %}</th>
                     <th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Statut" %}</th>
                     {% if show_reason %}<th class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Motif" %}</th>{% endif %}
-                    <th class="px-6 py-4 text-right"></th>
+                    <th class="px-6 py-4 text-end"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
@@ -97,7 +97,7 @@
                         {% endif %}
                     </td>
                     {% endif %}
-                    <td class="px-6 py-4 text-right">
+                    <td class="px-6 py-4 text-end">
                         <a href="{% url 'ticket_detail' ticket.id %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition flex items-center justify-center inline-flex">
                             <i class="las la-search text-xl"></i>
                         </a>

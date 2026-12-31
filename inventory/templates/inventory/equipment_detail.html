@@ -18,14 +18,14 @@
             </div>
             <h2 class="text-3xl font-black text-slate-800 mt-2">{{ equipment.name }}{% include 'inventory/_archived_badge.html' with obj=equipment %}</h2>
             <p class="text-sm text-slate-500 font-semibold mt-2">
-                <i class="las la-map-marker mr-1 text-slate-400"></i> {% trans "Localisation" %} : 
+                <i class="las la-map-marker me-1 text-slate-400"></i> {% trans "Localisation" %} : 
                 {% if perms.inventory.view_building %}
                 <a href="{% url 'building_detail' equipment.building.pk %}" class="text-blue-600 hover:underline font-bold">
                     {{ equipment.building.name }}
                 </a>
                 {% else %}<span class="font-bold">{{ equipment.building.name }}</span>{% endif %}
                 <span class="text-slate-300 mx-2">|</span>
-                <i class="las la-user-tie mr-1 text-slate-400"></i> {% trans "Client" %} : 
+                <i class="las la-user-tie me-1 text-slate-400"></i> {% trans "Client" %} : 
                 {% if perms.inventory.view_client %}
                 <a href="{% url 'client_detail' equipment.building.client.pk %}" class="text-blue-600 hover:underline font-bold">
                     {{ equipment.building.client.name }}
@@ -35,18 +35,18 @@
         </div>
         <div class="flex flex-wrap gap-3">
             <a href="{% url 'equipment_label' equipment.pk %}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center shadow-md shadow-blue-600/20">
-                <i class="las la-tag text-xl mr-2"></i>{% trans "Imprimer Étiquette QR" %}
+                <i class="las la-tag text-xl me-2"></i>{% trans "Imprimer Étiquette QR" %}
             </a>
             <a href="{% url 'equipment_public_report' equipment.serial_number %}" target="_blank" class="bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
-                <i class="las la-certificate text-xl mr-2"></i>{% trans "Certificat de Visite" %}
+                <i class="las la-certificate text-xl me-2"></i>{% trans "Certificat de Visite" %}
             </a>
             {% if perms.inventory.view_building %}
             <a href="{% url 'building_detail' equipment.building.pk %}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
-                <i class="las la-arrow-left text-lg mr-2"></i>{% trans "Fiche du lieu" %}
+                <i class="las la-arrow-left text-lg me-2"></i>{% trans "Fiche du lieu" %}
             </a>
             {% endif %}
 {% if equipment.building.is_active and perms.inventory.add_equipment and perms.inventory.view_building and perms.inventory.view_equipmenttype %}            <a href="{% url 'equipment_create' %}?building={{ equipment.building.pk }}" class="bg-slate-50 border border-slate-100 hover:bg-slate-100 text-slate-600 font-bold py-3 px-5 rounded-2xl transition duration-200 flex items-center">
-                <i class="las la-plus text-lg mr-2"></i>{% trans "Ajouter Appareil" %}
+                <i class="las la-plus text-lg me-2"></i>{% trans "Ajouter Appareil" %}
             </a>{% endif %}
             {% if perms.inventory.change_equipment %}
             {% trans "Archiver cet appareil ? Son historique reste consultable." as confirm_text %}
@@ -108,20 +108,20 @@
             </div>
             
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+                <table class="w-full text-start border-collapse">
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200">
-                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest pl-8">{% trans "ID Ticket" %}</th>
+                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest ps-8">{% trans "ID Ticket" %}</th>
                             <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Type" %}</th>
                             <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Date prévue" %}</th>
                             <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Statut" %}</th>
-                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-right pr-8">{% trans "Technicien" %}</th>
+                            <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-end pe-8">{% trans "Technicien" %}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for ticket in tickets %}
                         <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition text-sm">
-                            <td class="p-4 pl-8 font-bold text-slate-800">
+                            <td class="p-4 ps-8 font-bold text-slate-800">
                                 <a href="{% url 'ticket_detail' ticket.id %}" class="text-blue-600 hover:underline">#{{ ticket.id }}</a>
                             </td>
                             <td class="p-4 font-semibold text-slate-600">
@@ -143,7 +143,7 @@
                                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-full border border-amber-100">{{ ticket.get_status_display }}</span>
                                 {% endif %}
                             </td>
-                            <td class="p-4 text-right pr-8 font-bold text-slate-600">
+                            <td class="p-4 text-end pe-8 font-bold text-slate-600">
                                 {% if ticket.technician %}{{ ticket.technician }}{% else %}{% trans "Non assigné" %}{% endif %}
                             </td>
                         </tr>
