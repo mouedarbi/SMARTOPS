@@ -90,8 +90,9 @@
             return result;
         }
 
+        /* Position logique : la frise se lit de droite à gauche en arabe. */
         function place(node, piece) {
-            node.style.left = (piece.left * 100) + '%';
+            node.style.insetInlineStart = (piece.left * 100) + '%';
             node.style.width = (piece.width * 100) + '%';
         }
 
@@ -99,7 +100,7 @@
             var format = new Intl.DateTimeFormat(opts.locale || undefined, withWeekday
                 ? {weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC'}
                 : {day: '2-digit', month: '2-digit', timeZone: 'UTC'});
-            return format.format(marker);
+            return format.format(marker).replace(/\u200f/g, '');  // marque arabe qui inverserait jour et mois
         }
 
         function draw() {
@@ -136,7 +137,7 @@
                 if (days === 1) {
                     for (var h = opts.slotMinHour; h < opts.slotMaxHour; h++) {
                         var tick = el('span', 'smo-res-hour', pad(h) + ':00');
-                        tick.style.left = ((h - opts.slotMinHour) / hours * 100) + '%';
+                        tick.style.insetInlineStart = ((h - opts.slotMinHour) / hours * 100) + '%';
                         dayCell.appendChild(tick);
                     }
                 }
@@ -231,7 +232,7 @@
                 if (nowMarker >= range.start && nowMarker < range.end) {
                     pieces(nowMarker, new Date(nowMarker.getTime() + 60000), rangeStart, days).forEach(function (piece) {
                         var line = el('div', 'smo-res-now');
-                        line.style.left = (piece.left * 100) + '%';
+                        line.style.insetInlineStart = (piece.left * 100) + '%';
                         track.appendChild(line);
                     });
                 }

@@ -83,7 +83,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                     <summary class="list-none cursor-pointer h-[42px] w-[42px] rounded-xl border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50" title="{% trans "Plus" %}">
                         <i class="las la-ellipsis-h text-xl"></i>
                     </summary>
-                    <div class="absolute right-0 mt-2 w-60 bg-white rounded-xl border border-slate-200 shadow-lg p-1.5 z-20">
+                    <div class="absolute end-0 mt-2 w-60 bg-white rounded-xl border border-slate-200 shadow-lg p-1.5 z-20">
                         {% if ticket.status == 'pending' and perms.maintenance.change_maintenanceticket or ticket.status == 'planned' and perms.maintenance.change_maintenanceticket %}
                         <a href="{% url 'ticket_cancel' ticket.id %}" class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-rose-600 hover:bg-rose-50">
                             <i class="las la-ban text-lg"></i> {% trans "Annuler le ticket" %}
@@ -142,7 +142,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm" id="ticket-tabs-box">
         <nav class="px-3 border-b border-slate-200 flex flex-wrap gap-1 text-sm font-bold" id="ticket-tabs">
             <button type="button" data-tab="rapport" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Rapport" %}</button>
-            <button type="button" data-tab="photos" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Photos" %} <span class="ml-1 px-1.5 rounded-full bg-slate-100 text-xs text-slate-500">{{ photos|length }}</span></button>
+            <button type="button" data-tab="photos" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Photos" %} <span class="ms-1 px-1.5 rounded-full bg-slate-100 text-xs text-slate-500">{{ photos|length }}</span></button>
             <button type="button" data-tab="presences" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% if ticket.is_team %}{% trans "Équipe" %}{% else %}{% trans "Horodatage réel" %}{% endif %}</button>
             <button type="button" data-tab="historique" class="ticket-tab px-4 py-3 border-b-2 -mb-px">{% trans "Historique" %}</button>
         </nav>
@@ -177,7 +177,7 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                         <div class="sm:col-span-2">
                             <label class="text-xs font-bold text-slate-500 block mb-1">{% trans "Fichier" %}</label>
                             <input type="file" name="image" accept="image/*" required
-                                   class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:font-bold file:text-xs">
+                                   class="w-full text-xs text-slate-600 file:me-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:font-bold file:text-xs">
                         </div>
                         <div>
                             <label class="text-xs font-bold text-slate-500 block mb-1">{% trans "Moment" %}</label>
@@ -206,9 +206,9 @@ points) ; puis les onglets Rapport, Photos, Présences & durées, Historique. Au
                             <img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy"
                                  class="aspect-[4/3] w-full object-cover cursor-zoom-in js-lightbox-trigger"
                                  data-full="{{ photo.image.url }}" data-caption="{{ photo.caption }}">
-                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[11px] font-bold">{{ photo.get_phase_display }}</span>
+                            <span class="absolute top-2 start-2 px-2 py-0.5 rounded-md bg-slate-900/70 text-white text-[11px] font-bold">{{ photo.get_phase_display }}</span>
                             {% if perms.maintenance.delete_interventionphoto %}
-                            <form method="post" class="no-print absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
+                            <form method="post" class="no-print absolute top-2 end-2 opacity-0 group-hover:opacity-100 transition" onsubmit="return confirm('{% filter escapejs %}{% trans "Supprimer cette photo ?" %}{% endfilter %}')">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="delete_photo">
                                 <input type="hidden" name="photo_id" value="{{ photo.id }}">

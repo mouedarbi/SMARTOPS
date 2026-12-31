@@ -104,6 +104,11 @@ groupe ni un ancien rôle : l'administrateur compose ses propres rôles. L'accè
 exigées) d'une entrée de menu, d'un droplet ou d'un bloc de fiche le réserve aux comptes qui ont ces permissions.
 Sans clé, l'élément est visible de tous. Elle masque seulement : la vue appelée doit vérifier elle-même le droit.
 
+**Langues et sens de lecture.** Le Core est affiché en français, néerlandais, anglais et arabe. En arabe, la page
+est en miroir (`dir="rtl"`, menu à droite). Un gabarit de module suit s'il utilise les classes logiques de Tailwind :
+`ms-`/`me-` (et non `ml-`/`mr-`), `ps-`/`pe-`, `start-`/`end-`, `text-start`/`text-end`, `border-s`/`border-e`. Le module
+fournit ses traductions dans son dossier `locale/ar` ; un texte non traduit reste en français.
+
 **Droits par défaut.** À la première installation, le Core donne les permissions du module aux rôles par défaut
 selon l'attribut `default_role_permissions` de l'`AppConfig` :
 

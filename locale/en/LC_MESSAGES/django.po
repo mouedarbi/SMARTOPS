@@ -3984,6 +3984,10 @@ msgstr "Label (NL)"
 msgid "Libellé (EN)"
 msgstr "Label (EN)"
 
+#: maintenance/models.py:94
+msgid "Libellé (AR)"
+msgstr "Label (AR)"
+
 #: maintenance/models.py
 msgid "Couleur"
 msgstr "Colour"

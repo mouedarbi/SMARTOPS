@@ -299,6 +299,7 @@ LANGUAGES = [
     ('fr', 'Français'),
     ('nl', 'Nederlands'),
     ('en', 'English'),
+    ('ar', 'العربية'),
 ]
 LOCALE_PATHS = [BASE_DIR / 'locale']
 TIME_ZONE = 'Europe/Paris'

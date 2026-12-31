@@ -26,7 +26,7 @@
                 </div>
             </div>
         </div>
-        <div class="text-right">
+        <div class="text-end">
             <span class="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-xs font-black uppercase tracking-widest">
                 {% if ticket.status == 'done' %}{% trans "Validé" %}{% else %}{% trans "En direct" %}{% endif %}
             </span>
@@ -169,7 +169,7 @@
 
                 <div class="mt-4 p-3 bg-blue-700/50 rounded-xl border border-blue-500/30">
                     <p class="text-xs font-medium text-blue-100 leading-relaxed italic">
-                        <i class="las la-lightbulb mr-1"></i>
+                        <i class="las la-lightbulb me-1"></i>
                         {% trans "La validation créera automatiquement un événement dans le calendrier partagé des techniciens." %}
                     </p>
                 </div>

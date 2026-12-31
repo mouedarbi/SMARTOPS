@@ -228,5 +228,5 @@ class EquipmentTypeFieldForm(forms.ModelForm):
         widgets = {
             'field_name': forms.TextInput(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
             'field_type': forms.Select(attrs={'class': 'w-full p-3 border border-slate-200 rounded-xl'}),
-            'required': forms.CheckboxInput(attrs={'class': 'mr-2'}),
+            'required': forms.CheckboxInput(attrs={'class': 'me-2'}),
         }

@@ -37,14 +37,14 @@
     </div>
 
     <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-start border-collapse">
             <thead>
                 <tr class="bg-slate-50/50 border-b border-slate-100">
                     <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Utilisateur" %}</th>
                     <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Groupes" %}</th>
                     <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Statut" %}</th>
                     <th scope="col" class="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Dernière connexion" %}</th>
-                    <th scope="col" class="px-6 py-4 text-right"><span class="sr-only">{% trans "Actions" %}</span></th>
+                    <th scope="col" class="px-6 py-4 text-end"><span class="sr-only">{% trans "Actions" %}</span></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-50">
@@ -90,7 +90,7 @@
                     <td class="px-6 py-4">
                         <span class="text-xs font-bold text-slate-500">{% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}{% trans "Jamais" %}{% endif %}</span>
                     </td>
-                    <td class="px-6 py-4 text-right">
+                    <td class="px-6 py-4 text-end">
                         <div class="flex justify-end gap-2">
                         {% if perms.accounts.change_customuser %}
                         <a href="{% url 'user_edit' u.pk %}" data-action="user-edit" aria-label="{% blocktrans with name=u.username %}Modifier {{ name }}{% endblocktrans %}" class="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition flex items-center justify-center">

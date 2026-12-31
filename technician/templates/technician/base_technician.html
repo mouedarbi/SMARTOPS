@@ -1,6 +1,6 @@
 {% load static %}
 {% load i18n %}<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE|default:"fr" }}" class="h-full bg-slate-50">
+<html lang="{{ LANGUAGE_CODE|default:"fr" }}"{% if LANGUAGE_BIDI %} dir="rtl"{% endif %} class="h-full bg-slate-50">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -12,6 +12,7 @@
         .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; }
     </style>
     {% include "system/favicon.html" %}
+    {% include "system/rtl.html" %}
 </head>
 <body class="h-full font-sans text-slate-900">
 
@@ -51,7 +52,7 @@
     <!-- Side/Overlay Menu -->
     <div id="mobile-menu" class="fixed inset-0 z-40 hidden">
         <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleMenu()"></div>
-        <nav class="absolute top-0 right-0 bottom-0 w-64 bg-white shadow-2xl flex flex-col p-6 translate-x-full transition-transform duration-300" id="menu-content">
+        <nav class="absolute top-0 end-0 bottom-0 w-64 bg-white shadow-2xl flex flex-col p-6 translate-x-full transition-transform duration-300" id="menu-content">
             <div class="flex justify-between items-center mb-8">
                 <span class="font-bold text-slate-400 uppercase text-xs">{% trans "Menu" %}</span>
                 <button onclick="toggleMenu()" class="text-slate-400"><i class="fas fa-times"></i></button>
@@ -117,7 +118,9 @@
         // Simple Live Clock
         function updateClock() {
             const now = new Date();
-            const timeString = now.toLocaleTimeString(document.documentElement.lang || 'fr', { hour: '2-digit', minute: '2-digit' });
+            // Arabe : chiffres 0-9 et 24 h, comme l'heure écrite par le serveur.
+            const lang = document.documentElement.lang || 'fr';
+            const timeString = now.toLocaleTimeString(lang === 'ar' ? 'ar-u-hc-h23-nu-latn' : lang, { hour: '2-digit', minute: '2-digit' });
             document.getElementById('live-clock').textContent = timeString;
         }
         setInterval(updateClock, 1000);

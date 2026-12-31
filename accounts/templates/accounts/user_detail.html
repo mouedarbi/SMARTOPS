@@ -68,7 +68,7 @@
                 <li data-permission="{{ row.code }}">
                     <span class="text-slate-800">{{ row.label }}</span>
                     {% for source in row.sources %}
-                    <span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold {% if source.kind == 'temporary' %}bg-amber-50 text-amber-700{% elif source.kind == 'group' %}bg-blue-50 text-blue-600{% else %}bg-slate-100 text-slate-600{% endif %}" data-source="{{ source.kind }}">
+                    <span class="ms-2 px-2 py-0.5 rounded-full text-[10px] font-bold {% if source.kind == 'temporary' %}bg-amber-50 text-amber-700{% elif source.kind == 'group' %}bg-blue-50 text-blue-600{% else %}bg-slate-100 text-slate-600{% endif %}" data-source="{{ source.kind }}">
                         {% if source.kind == 'individual' %}{% trans "individuel" %}{% elif source.kind == 'group' %}{% blocktrans with name=source.name %}via le groupe {{ name }}{% endblocktrans %}{% elif source.name %}{% blocktrans with name=source.name end=source.ends_at|date:"d/m/Y H:i" %}via le groupe {{ name }} — temporaire, jusqu'au {{ end }}{% endblocktrans %}{% else %}{% blocktrans with end=source.ends_at|date:"d/m/Y H:i" %}temporaire, jusqu'au {{ end }}{% endblocktrans %}{% endif %}
                     </span>
                     {% endfor %}
@@ -86,7 +86,7 @@
     {# Droits temporaires (D14) #}
     <section class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100" aria-labelledby="temporary-title" id="temporary-grants">
         <h2 id="temporary-title" class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">{% trans "Droits temporaires" %}</h2>
-        <table class="w-full text-left text-sm">
+        <table class="w-full text-start text-sm">
             <thead><tr class="text-[10px] uppercase tracking-widest text-slate-400">
                 <th scope="col" class="py-2">{% trans "Droit" %}</th><th scope="col">{% trans "Période" %}</th><th scope="col">{% trans "Motif" %}</th><th scope="col">{% trans "Accordé par" %}</th><th scope="col"><span class="sr-only">{% trans "Actions" %}</span></th>
             </tr></thead>
@@ -97,7 +97,7 @@
                 <td>{% blocktrans with start=grant.starts_at|date:"d/m/Y H:i" end=grant.ends_at|date:"d/m/Y H:i" %}du {{ start }} au {{ end }}{% endblocktrans %}</td>
                 <td>{{ grant.reason }}</td>
                 <td>{{ grant.granted_by.username }}</td>
-                <td class="text-right">
+                <td class="text-end">
                     {% if can_manage_temporary %}
                     <form method="post" action="{% url 'temporary_grant_revoke' shown_user.pk grant.pk %}">
                         {% csrf_token %}

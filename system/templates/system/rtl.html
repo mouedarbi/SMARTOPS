@@ -1,0 +1,26 @@
+{% comment %}
+Langues écrites de droite à gauche (arabe) : ce que les classes logiques de Tailwind (ms-, pe-, start-, text-end…)
+ne règlent pas. À inclure dans le <head> de chaque gabarit de base, avec dir="rtl" sur <html>.
+{% endcomment %}
+{% if LANGUAGE_BIDI %}
+<style>
+    /* Les lettres arabes sont liées : tout interlettrage les sépare. */
+    [dir="rtl"] body, [dir="rtl"] body * { letter-spacing: 0 !important; }
+    /* Petits libellés (7 à 11 px) et italique : illisibles en arabe. */
+    [dir="rtl"] :is(.text-\[7px\], .text-\[8px\], .text-\[9px\], .text-\[10px\], .text-\[11px\]) { font-size: 12px; }
+    [dir="rtl"] .italic { font-style: normal; }
+    /* Flèches et chevrons horizontaux : en miroir. */
+    [dir="rtl"] :is(.la-arrow-left, .la-arrow-right, .la-angle-left, .la-angle-right, .la-sign-out-alt,
+                    .fa-arrow-left, .fa-arrow-right, .fa-chevron-left, .fa-chevron-right, .fa-sign-out-alt) { transform: scaleX(-1); }
+    [dir="rtl"] .smo-nav-section:not([open]) .smo-nav-chevron { transform: rotate(90deg); }
+    /* Tiroirs et notifications : ils entrent par l'autre côté. */
+    @media (max-width: 1023.98px) {
+        [dir="rtl"] #app-sidebar.-translate-x-full { --tw-translate-x: 100%; }
+    }
+    [dir="rtl"] #menu-content.translate-x-full { --tw-translate-x: -100%; }
+    [dir="rtl"] .translate-x-4 { --tw-translate-x: -1rem; }
+    /* Téléphones, e-mails et adresses web se lisent toujours de gauche à droite. */
+    [dir="rtl"] input:is([type="email"], [type="tel"], [type="url"], [name$="phone"]) { direction: ltr; text-align: right; }
+    [dir="rtl"] a:is([href^="tel:"], [href^="mailto:"]) { unicode-bidi: plaintext; }
+</style>
+{% endif %}

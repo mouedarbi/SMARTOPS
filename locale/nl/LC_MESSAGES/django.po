@@ -4005,6 +4005,10 @@ msgstr "Benaming (NL)"
 msgid "Libellé (EN)"
 msgstr "Benaming (EN)"
 
+#: maintenance/models.py:94
+msgid "Libellé (AR)"
+msgstr "Benaming (AR)"
+
 #: maintenance/models.py
 msgid "Couleur"
 msgstr "Kleur"

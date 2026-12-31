@@ -16,8 +16,8 @@
             {% include 'inventory/_archived_filter.html' %}
             
             <div class="relative flex-grow">
-                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un lieu (nom, adresse, client)..." %}" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
-                <i class="las la-search absolute left-3 top-3.5 text-slate-400 text-lg"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="{% trans "Rechercher un lieu (nom, adresse, client)..." %}" class="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                <i class="las la-search absolute start-3 top-3.5 text-slate-400 text-lg"></i>
             </div>
             
             {% if archived or q or sort != 'name' or order != 'asc' %}
@@ -35,10 +35,10 @@
 
     <!-- Tableau des lieux -->
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-start border-collapse">
             <thead>
                 <tr class="bg-slate-50 border-b border-slate-200">
-                    <th class="p-4 pl-8 font-bold text-slate-700 text-xs uppercase tracking-widest">
+                    <th class="p-4 ps-8 font-bold text-slate-700 text-xs uppercase tracking-widest">
                         <a href="?q={{ q }}&archived={{ archived }}&sort=name&order={% if sort == 'name' and order == 'asc' %}desc{% else %}asc{% endif %}" class="hover:text-blue-600 flex items-center gap-1.5">
                             {% trans "Nom du lieu" %}
                             {% if sort == 'name' %}
@@ -67,13 +67,13 @@
                         </a>
                     </th>
                     <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest">{% trans "Adresse" %}</th>
-                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-right pr-8">{% trans "Actions" %}</th>
+                    <th class="p-4 font-bold text-slate-700 text-xs uppercase tracking-widest text-end pe-8">{% trans "Actions" %}</th>
                 </tr>
             </thead>
             <tbody>
                 {% for building in page_obj %}
                 <tr class="border-b border-slate-100 hover:bg-slate-50/50 transition">
-                    <td class="p-4 pl-8 font-bold text-slate-800">
+                    <td class="p-4 ps-8 font-bold text-slate-800">
                         <a href="{% url 'building_detail' building.pk %}" class="text-blue-600 hover:underline">
                             {{ building.name }}
                         </a>{% include 'inventory/_archived_badge.html' with obj=building %}
@@ -85,9 +85,9 @@
                         </a>
                         {% else %}{{ building.client.name }}{% endif %}
                     </td>
-                    <td class="p-4 text-sm text-slate-600 whitespace-pre-line">{{ building.address }}{% if not building.is_address_complete %}<span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">{% trans "Adresse à compléter" %}</span>{% endif %}</td>
-                    <td class="p-4 text-right pr-8 text-sm">
-                        <a href="{% url 'building_detail' building.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition mr-2">
+                    <td class="p-4 text-sm text-slate-600 whitespace-pre-line">{{ building.address }}{% if not building.is_address_complete %}<span class="ms-1 inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-black uppercase tracking-wider">{% trans "Adresse à compléter" %}</span>{% endif %}</td>
+                    <td class="p-4 text-end pe-8 text-sm">
+                        <a href="{% url 'building_detail' building.pk %}" class="bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-600 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-100 transition me-2">
                             {% trans "Détails" %}
                         </a>
                         {% if perms.inventory.change_building %}

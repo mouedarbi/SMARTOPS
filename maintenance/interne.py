@@ -20,7 +20,7 @@ def _type(ticket_type):
 
 
 def type_intervention(code, label_fr, label_nl='', label_en='', color='#94a3b8', selectable=False,
-                      allows_overlap=False, module=''):
+                      allows_overlap=False, module='', label_ar=''):
     """
     Type d'intervention d'un module : créé s'il n'existe pas (non proposé dans l'écran Intervention par défaut,
     en fin de liste), sinon laissé tel quel : les réglages de l'admin (libellés, couleur, ordre, actif) gagnent.
@@ -30,8 +30,8 @@ def type_intervention(code, label_fr, label_nl='', label_en='', color='#94a3b8',
     if ticket_type is None:
         position = (TicketType.objects.aggregate(m=Max('position'))['m'] or 0) + 10
         ticket_type = TicketType.objects.create(
-            code=code, label_fr=label_fr, label_nl=label_nl, label_en=label_en, color=color, selectable=selectable,
-            allows_overlap=allows_overlap, module=module, position=position)
+            code=code, label_fr=label_fr, label_nl=label_nl, label_en=label_en, label_ar=label_ar, color=color,
+            selectable=selectable, allows_overlap=allows_overlap, module=module, position=position)
     return _type(ticket_type)
 
 

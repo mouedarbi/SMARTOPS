@@ -91,6 +91,7 @@ class TicketType(models.Model):
     label_fr = models.CharField(max_length=100, verbose_name=_("Libellé (FR)"))
     label_nl = models.CharField(max_length=100, blank=True, verbose_name=_("Libellé (NL)"))
     label_en = models.CharField(max_length=100, blank=True, verbose_name=_("Libellé (EN)"))
+    label_ar = models.CharField(max_length=100, blank=True, verbose_name=_("Libellé (AR)"))
     color = models.CharField(max_length=7, default='#93c5fd', validators=[HEX_COLOR], verbose_name=_("Couleur"),
                              help_text=_("Bandeau des tuiles dans les plannings."))
     selectable = models.BooleanField(default=True, verbose_name=_("Proposé dans l'écran Intervention"),

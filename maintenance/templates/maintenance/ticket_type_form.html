@@ -11,7 +11,7 @@
         {% if form.non_field_errors %}<div class="p-4 rounded-2xl bg-rose-50 text-rose-700 text-sm">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
         {% if ticket_type.module %}<p class="p-4 rounded-2xl bg-blue-50 text-blue-700 text-sm">{% blocktrans with module=ticket_type.module %}Type créé par le module « {{ module }} » : libellés, couleur et ordre se modifient ; il ne se supprime pas.{% endblocktrans %}</p>{% endif %}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {% for field in form %}{% if field.name in "code label_fr label_nl label_en color position" %}
+            {% for field in form %}{% if field.name in "code label_fr label_nl label_en label_ar color position" %}
             <div>
                 <label for="{{ field.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-500 mb-2">{{ field.label }}</label>
                 {{ field }}

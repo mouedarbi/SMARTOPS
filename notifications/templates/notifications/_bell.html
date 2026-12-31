@@ -7,9 +7,9 @@ son, activé par défaut). Clic : marque lue et ouvre le lien (ex. : fil d'un po
 <div class="smo-notif relative no-print" data-feed="{% url 'notifications_feed' %}" data-read="{% url 'notifications_read' %}" data-csrf="{{ csrf_token }}">
     <button type="button" class="smo-notif-toggle relative h-10 w-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 transition" title="{% trans "Notifications" %}" aria-haspopup="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span class="smo-notif-count hidden absolute -top-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center ring-2 ring-white"></span>
+        <span class="smo-notif-count hidden absolute -top-0.5 -end-0.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center ring-2 ring-white"></span>
     </button>
-    <div class="smo-notif-menu hidden absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+    <div class="smo-notif-menu hidden absolute end-0 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
             <p class="text-sm font-black text-slate-800">{% trans "Notifications" %}</p>
             <button type="button" class="smo-notif-all text-xs font-bold text-blue-600 hover:underline">{% trans "Tout marquer comme lu" %}</button>
@@ -23,7 +23,7 @@ son, activé par défaut). Clic : marque lue et ouvre le lien (ex. : fil d'un po
         </div>
     </div>
 </div>
-<div class="smo-notif-toasts fixed top-4 right-4 z-[70] w-[22rem] max-w-[calc(100vw-2rem)] space-y-2 pointer-events-none"></div>
+<div class="smo-notif-toasts fixed top-4 end-4 z-[70] w-[22rem] max-w-[calc(100vw-2rem)] space-y-2 pointer-events-none"></div>
 <script>
 (function () {
     const root = document.currentScript.previousElementSibling.previousElementSibling;
@@ -65,7 +65,7 @@ son, activé par défaut). Clic : marque lue et ouvre le lien (ex. : fil d'un po
         markRead(item.id).finally(function () { if (item.url) window.location.href = item.url; });
     }
     function card(item, unread) {
-        const a = el('button', 'w-full text-left flex gap-3 px-4 py-3 hover:bg-slate-50 transition ' + (unread ? 'bg-blue-50/50' : ''));
+        const a = el('button', 'w-full text-start flex gap-3 px-4 py-3 hover:bg-slate-50 transition ' + (unread ? 'bg-blue-50/50' : ''));
         if (item.image) { const img = el('img', 'h-11 w-12 shrink-0 object-cover rounded-lg bg-slate-100'); img.src = item.image; img.loading = 'lazy'; a.appendChild(img); }
         const box = el('span', 'min-w-0 flex-1');
         const head = el('span', 'flex items-center justify-between gap-2');
@@ -112,7 +112,7 @@ son, activé par défaut). Clic : marque lue et ouvre le lien (ex. : fil d'un po
         const t = el('div', 'pointer-events-auto bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transition duration-300 translate-x-4 opacity-0');
         const inner = card(item, false);
         inner.classList.add('py-3.5');
-        const close = el('button', 'absolute top-1.5 right-2 text-slate-300 hover:text-slate-500 text-lg leading-none', '×');
+        const close = el('button', 'absolute top-1.5 end-2 text-slate-300 hover:text-slate-500 text-lg leading-none', '×');
         close.addEventListener('click', function (e) { e.stopPropagation(); t.remove(); });
         t.classList.add('relative');
         t.appendChild(inner); t.appendChild(close);
