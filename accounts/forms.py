@@ -19,7 +19,7 @@ from .backends import NEVER_TEMPORARY
 from .models import CustomUser
 from .permissions import MANAGE_USER_PERMISSIONS, has_permissions
 from .rights import DEFAULT_GROUP_NAMES, rights_lock_reason
-from .rights_display import all_permissions, group_inherited, permission_grid
+from .rights_display import all_permissions, group_inherited, hidden_permission_ids, permission_grid
 
 INPUT_CLASS = 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'
 
@@ -71,10 +71,13 @@ class CustomUserForm(forms.ModelForm):
         self.manages_rights = has_permissions(actor, (MANAGE_USER_PERMISSIONS,))
         if not self.manages_rights:
             del self.fields['groups'], self.fields['user_permissions']
-        elif self.instance.pk:
-            self.initial.setdefault('groups', list(self.instance.groups.values_list('pk', flat=True)))
-            self.initial.setdefault('user_permissions',
-                                    list(self.instance.user_permissions.values_list('pk', flat=True)))
+        else:
+            # Jamais une permission d'un module non chargé : ni proposée, ni acceptée ; celles détenues sont conservées.
+            self.fields['user_permissions'].queryset = all_permissions()
+            if self.instance.pk:
+                self.initial.setdefault('groups', list(self.instance.groups.values_list('pk', flat=True)))
+                self.initial.setdefault('user_permissions', list(all_permissions().filter(
+                    pk__in=self.instance.user_permissions.all()).values_list('pk', flat=True)))
         # Ses propres droits, ou ceux d'un superutilisateur pour qui ne l'est pas : affichés en lecture seule
         # (un champ désactivé garde sa valeur actuelle, quoi qu'envoie le navigateur).
         self.rights_locked = rights_lock_reason(actor, self.instance)
@@ -90,8 +93,15 @@ class CustomUserForm(forms.ModelForm):
         return {
             'flags': flags,
             'groups': list(data['groups']) if 'groups' in self.fields else None,
-            'permissions': list(data['user_permissions']) if 'user_permissions' in self.fields else None,
+            'permissions': (list(data['user_permissions']) + self.hidden_permissions()
+                            if 'user_permissions' in self.fields else None),
         }
+
+    def hidden_permissions(self):
+        """Permissions détenues d'un module non chargé : absentes de la grille, conservées à l'enregistrement."""
+        if not self.instance.pk:
+            return []
+        return list(Permission.objects.filter(pk__in=hidden_permission_ids(self.instance.user_permissions.all())))
 
     def group_choices(self):
         """Cases des groupes, cochées selon la saisie ou les groupes actuels."""
@@ -164,6 +174,7 @@ class GroupForm(forms.ModelForm):
         if self.is_default:
             self.fields['name'].disabled = True
             self.fields['name'].help_text = _("Rôle par défaut : son nom ne peut pas être modifié.")
+        self.fields['permissions'].queryset = all_permissions()  # jamais celles d'un module non chargé
         if self.instance.pk:
             self.initial.setdefault('permissions', list(self.instance.permissions.values_list('pk', flat=True)))
 
@@ -175,6 +186,11 @@ class GroupForm(forms.ModelForm):
 
     def permission_modules(self):
         return permission_grid(_ids(self['permissions'].value()))
+
+    def wanted_permissions(self):
+        """Permissions saisies, plus celles d'un module non chargé déjà données au rôle (conservées)."""
+        hidden = hidden_permission_ids(self.instance.permissions.all()) if self.instance.pk else []
+        return list(self.cleaned_data['permissions']) + list(Permission.objects.filter(pk__in=hidden))
 
 
 class TemporaryGrantForm(forms.Form):

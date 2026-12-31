@@ -25,10 +25,14 @@ def plugin_menus(request):
     compte actif et non supprimé ; sans clé, entrée visible de tous.
     """
     user = getattr(request, 'user', None)
-    return {'plugin_menus': [item for item in collect('register_menu_items') if _visible(item, user)]}
+    return {'plugin_menus': [item for item in collect('register_menu_items') if visible_to(item, user)]}
 
 
-def _visible(item, user):
+def visible_to(item, user):
+    """
+    Élément d'un module (entrée de menu, droplet, bloc de fiche) : visible sans clé `permission` ; sinon seulement
+    avec cette permission, ou toutes celles de la liste (compte actif et non supprimé).
+    """
     required = item.get('permission')
     if not required:
         return True

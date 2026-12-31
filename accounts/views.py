@@ -287,7 +287,7 @@ def group_list(request):
 def _group_form(request, group):
     form = GroupForm(request.POST or None, instance=group)
     if request.method == 'POST' and form.is_valid():
-        permissions = list(form.cleaned_data['permissions'])
+        permissions = form.wanted_permissions()
         try:
             rights.check_group_save(request.user, form.instance, permissions)
         except rights.RightsError as error:

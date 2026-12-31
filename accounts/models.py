@@ -288,3 +288,19 @@ class TemporaryGrant(models.Model):
 
     def __str__(self):
         return f"{self.user} : {self.granted_label} ({self.starts_at:%Y-%m-%d %H:%M} → {self.ends_at:%Y-%m-%d %H:%M})"
+
+
+class ModuleRightsInitialization(models.Model):
+    """
+    Droits par défaut d'un module déjà appliqués (accounts.module_rights) : une seule fois par module, à sa première
+    installation. Une réinstallation ne les réapplique pas : les droits conservés en base reviennent tels quels.
+    """
+    app_label = models.CharField(max_length=100, unique=True, verbose_name=_("Module"))
+    applied_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Appliqués le"))
+
+    class Meta:
+        verbose_name = _("Droits par défaut d'un module")
+        verbose_name_plural = _("Droits par défaut des modules")
+
+    def __str__(self):
+        return self.app_label

@@ -4805,3 +4805,15 @@ msgstr "Access denied"
 msgid ""
 "Seul un superutilisateur peut modifier les droits d'un superutilisateur."
 msgstr "Only a superuser can change the permissions of a superuser."
+
+#: accounts/models.py:299
+msgid "Appliqués le"
+msgstr "Applied on"
+
+#: accounts/models.py:302
+msgid "Droits par défaut d'un module"
+msgstr "Default permissions of a module"
+
+#: accounts/models.py:303
+msgid "Droits par défaut des modules"
+msgstr "Default permissions of the modules"

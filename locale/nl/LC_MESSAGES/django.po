@@ -4831,3 +4831,15 @@ msgstr "Toegang geweigerd"
 msgid ""
 "Seul un superutilisateur peut modifier les droits d'un superutilisateur."
 msgstr "Alleen een superuser kan de rechten van een superuser wijzigen."
+
+#: accounts/models.py:299
+msgid "Appliqués le"
+msgstr "Toegepast op"
+
+#: accounts/models.py:302
+msgid "Droits par défaut d'un module"
+msgstr "Standaardrechten van een module"
+
+#: accounts/models.py:303
+msgid "Droits par défaut des modules"
+msgstr "Standaardrechten van de modules"
