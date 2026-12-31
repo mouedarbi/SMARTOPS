@@ -4108,3 +4108,695 @@ msgstr ""
 #~ "Rechercher (n°, équipement, S/N, lieu, client, technicien, description)..."
 #~ msgstr ""
 #~ "Search (no., equipment, S/N, location, client, technician, description)..."
+
+#: accounts/apps.py:17
+msgid "Comptes utilisateurs"
+msgstr "User accounts"
+
+#: accounts/forms.py:146 accounts/templates/accounts/group_form.html:33
+#: accounts/templates/accounts/group_list.html:23
+msgid "Permissions"
+msgstr "Permissions"
+
+#: accounts/forms.py:152
+msgid "Nom du rôle"
+msgstr "Role name"
+
+#: accounts/forms.py:159
+msgid "Rôle par défaut : son nom ne peut pas être modifié."
+msgstr "Default role: its name cannot be changed."
+
+#: accounts/forms.py:166
+msgid "Ce nom est réservé à un rôle par défaut."
+msgstr "This name is reserved for a default role."
+
+#: accounts/forms.py:177 accounts/models.py:256
+msgid "Permission"
+msgstr "Permission"
+
+#: accounts/forms.py:179
+msgid "Début (vide : maintenant)"
+msgstr "Start (empty: now)"
+
+#: accounts/forms.py:202
+msgid "Choisissez soit un rôle, soit une permission."
+msgstr "Choose either a role or a permission."
+
+#: accounts/forms.py:206
+msgid "La fin doit être postérieure au début."
+msgstr "The end must be after the start."
+
+#: accounts/forms.py:46 accounts/templates/accounts/user_detail.html:44
+#: accounts/templates/accounts/user_form.html:65
+msgid "Groupes"
+msgstr "Groups"
+
+#: accounts/forms.py:48 accounts/templates/accounts/user_form.html:77
+msgid "Permissions individuelles"
+msgstr "Individual permissions"
+
+#: accounts/models.py:142
+#, python-format
+msgid ""
+"Cet intervenant a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de lui retirer le statut d'intervenant terrain."
+msgid_plural ""
+"Cet intervenant a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de lui retirer le statut d'intervenant terrain."
+msgstr[0] ""
+"This field worker still has %(count)s planned or ongoing work order: reassign"
+" it before removing the field worker status."
+msgstr[1] ""
+"This field worker still has %(count)s planned or ongoing work orders: "
+"reassign them before removing the field worker status."
+
+#: accounts/models.py:177
+msgid "Peut attribuer des groupes et des permissions aux utilisateurs"
+msgstr "Can assign groups and permissions to users"
+
+#: accounts/models.py:178
+msgid "Peut créer et modifier les rôles (groupes)"
+msgstr "Can create and edit roles (groups)"
+
+#: accounts/models.py:208
+msgid "Groupe d'un utilisateur"
+msgstr "User group"
+
+#: accounts/models.py:209
+msgid "Permission d'un utilisateur"
+msgstr "User permission"
+
+#: accounts/models.py:210
+msgid "Permission d'un groupe"
+msgstr "Group permission"
+
+#: accounts/models.py:211
+msgid "Statut d'un utilisateur"
+msgstr "User status"
+
+#: accounts/models.py:217
+msgid "Ajout"
+msgstr "Addition"
+
+#: accounts/models.py:217
+msgid "Retrait"
+msgstr "Removal"
+
+#: accounts/models.py:217
+msgid "Modification"
+msgstr "Change"
+
+#: accounts/models.py:222
+msgid "Auteur (libellé)"
+msgstr "Author (label)"
+
+#: accounts/models.py:224
+msgid "Action"
+msgstr "Action"
+
+#: accounts/models.py:226
+msgid "Utilisateur concerné"
+msgstr "User concerned"
+
+#: accounts/models.py:228 accounts/models.py:254
+#: accounts/templates/accounts/user_list.html:13
+msgid "Groupe"
+msgstr "Group"
+
+#: accounts/models.py:229
+msgid "Concerné (libellé)"
+msgstr "Subject (label)"
+
+#: accounts/models.py:230
+msgid "Élément"
+msgstr "Item"
+
+#: accounts/models.py:231
+msgid "Ancienne valeur"
+msgstr "Old value"
+
+#: accounts/models.py:232
+msgid "Nouvelle valeur"
+msgstr "New value"
+
+#: accounts/models.py:235
+msgid "Changement de droits"
+msgstr "Permission change"
+
+#: accounts/models.py:236
+msgid "Changements de droits"
+msgstr "Permission changes"
+
+#: accounts/models.py:252
+msgid "Bénéficiaire"
+msgstr "Beneficiary"
+
+#: accounts/models.py:261 accounts/templates/accounts/user_detail.html:91
+msgid "Accordé par"
+msgstr "Granted by"
+
+#: accounts/models.py:263
+msgid "Révoqué le"
+msgstr "Revoked on"
+
+#: accounts/models.py:265
+msgid "Révoqué par"
+msgstr "Revoked by"
+
+#: accounts/models.py:268 accounts/models.py:212
+msgid "Droit temporaire"
+msgstr "Temporary permission"
+
+#: accounts/models.py:269 accounts/templates/accounts/user_detail.html:88
+msgid "Droits temporaires"
+msgstr "Temporary permissions"
+
+#: accounts/models.py:83 accounts/templates/accounts/user_detail.html:36
+#: accounts/templates/accounts/user_form.html:56
+msgid "Intervenant terrain"
+msgstr "Field worker"
+
+#: accounts/models.py:84
+msgid "Peut recevoir des interventions (profil Technicien)."
+msgstr "Can receive work orders (technician profile)."
+
+#: accounts/rights.py:104
+msgid "Impossible : c'est le dernier superutilisateur actif."
+msgstr "Not possible: this is the last active superuser."
+
+#: accounts/rights.py:151
+msgid "Vous n'avez pas le droit de gérer les groupes."
+msgstr "You are not allowed to manage groups."
+
+#: accounts/rights.py:153
+msgid "Personne ne peut modifier un groupe dont il est membre."
+msgstr "Nobody can edit a group they belong to."
+
+#: accounts/rights.py:172
+msgid "Les rôles par défaut ne peuvent pas être supprimés."
+msgstr "Default roles cannot be deleted."
+
+#: accounts/rights.py:179
+#, python-format
+msgid ""
+"Ce rôle est attribué à %(count)s utilisateur : retirez-le-lui avant de le "
+"supprimer."
+msgid_plural ""
+"Ce rôle est attribué à %(count)s utilisateurs : retirez-le-leur avant de le "
+"supprimer."
+msgstr[0] ""
+"This role is assigned to %(count)s user: remove it from them before deleting "
+"it."
+msgstr[1] ""
+"This role is assigned to %(count)s users: remove it from them before deleting"
+" it."
+
+#: accounts/rights.py:184
+msgid ""
+"Ce rôle fait l'objet d'un droit temporaire en cours ou à venir : révoquez-le "
+"avant de le supprimer."
+msgstr ""
+"This role has a current or upcoming temporary permission: revoke it before "
+"deleting the role."
+
+#: accounts/rights.py:269
+msgid "La gestion des droits ne s'accorde jamais temporairement."
+msgstr "Permission management is never granted temporarily."
+
+#: accounts/rights.py:286
+msgid "Ce droit temporaire est déjà révoqué."
+msgstr "This temporary permission has already been revoked."
+
+#: accounts/rights.py:79
+#, python-format
+msgid "Vous ne pouvez accorder que des droits que vous possédez : %(missing)s."
+msgstr "You can only grant permissions you hold yourself: %(missing)s."
+
+#: accounts/rights.py:88
+msgid "Vous n'avez pas le droit de gérer les droits des utilisateurs."
+msgstr "You are not allowed to manage user permissions."
+
+#: accounts/rights.py:90
+msgid "Personne ne peut modifier ses propres droits."
+msgstr "Nobody can change their own permissions."
+
+#: accounts/rights.py:95
+msgid ""
+"Seul un superutilisateur peut modifier les statuts superutilisateur et "
+"équipe."
+msgstr "Only a superuser can change the superuser and staff statuses."
+
+#: accounts/rights_display.py:24
+msgid "Consulter"
+msgstr "View"
+
+#: accounts/templates/accounts/_permission_grid.html:12
+#, python-format
+msgid "déjà donné par : %(names)s"
+msgstr "already given by: %(names)s"
+
+#: accounts/templates/accounts/group_form.html:10
+msgid "Retour à la liste des rôles"
+msgstr "Back to the list of roles"
+
+#: accounts/templates/accounts/group_list.html:32
+msgid "par défaut"
+msgstr "default"
+
+#: accounts/templates/accounts/group_list.html:43
+msgid "Supprimer ce rôle ?"
+msgstr "Delete this role?"
+
+#: accounts/templates/accounts/group_list.html:45
+#, python-format
+msgid "Supprimer le rôle %(name)s"
+msgstr "Delete the role %(name)s"
+
+#: accounts/templates/accounts/group_list.html:55
+msgid "Aucun rôle."
+msgstr "No roles."
+
+#: accounts/templates/accounts/user_detail.html:104
+msgid "Révoquer"
+msgstr "Revoke"
+
+#: accounts/templates/accounts/user_detail.html:11
+msgid "Retour à la liste des utilisateurs"
+msgstr "Back to the list of users"
+
+#: accounts/templates/accounts/user_detail.html:110
+msgid "Aucun droit temporaire en cours ou à venir."
+msgstr "No current or upcoming temporary permission."
+
+#: accounts/templates/accounts/user_detail.html:117
+msgid "Droits temporaires passés"
+msgstr "Past temporary permissions"
+
+#: accounts/templates/accounts/user_detail.html:120
+#, python-format
+msgid "révoqué le %(at)s par %(by)s"
+msgstr "revoked on %(at)s by %(by)s"
+
+#: accounts/templates/accounts/user_detail.html:120
+msgid "expiré"
+msgstr "expired"
+
+#: accounts/templates/accounts/user_detail.html:129
+msgid "Accorder un droit temporaire"
+msgstr "Grant a temporary permission"
+
+#: accounts/templates/accounts/user_detail.html:141
+msgid "Accorder"
+msgstr "Grant"
+
+#: accounts/templates/accounts/user_detail.html:151
+msgid "Historique des droits"
+msgstr "Permission history"
+
+#: accounts/templates/accounts/user_detail.html:156
+msgid "Aucun changement de droits."
+msgstr "No permission changes."
+
+#: accounts/templates/accounts/user_detail.html:160
+msgid "Pages de l’historique"
+msgstr "History pages"
+
+#: accounts/templates/accounts/user_detail.html:161
+msgid "Plus récents"
+msgstr "Newer"
+
+#: accounts/templates/accounts/user_detail.html:163
+msgid "Plus anciens"
+msgstr "Older"
+
+#: accounts/templates/accounts/user_detail.html:23
+msgid "Identité et statuts"
+msgstr "Identity and statuses"
+
+#: accounts/templates/accounts/user_detail.html:28
+msgid "Rôle (application mobile)"
+msgstr "Role (mobile app)"
+
+#: accounts/templates/accounts/user_detail.html:31
+#: accounts/templates/accounts/user_form.html:54
+msgid "Statuts"
+msgstr "Statuses"
+
+#: accounts/templates/accounts/user_detail.html:34
+#: accounts/templates/accounts/user_form.html:58
+#: accounts/templates/accounts/user_list.html:25
+msgid "Superutilisateur"
+msgstr "Superuser"
+
+#: accounts/templates/accounts/user_detail.html:35
+#: accounts/templates/accounts/user_form.html:59
+msgid "Équipe (administration Django)"
+msgstr "Staff (Django admin)"
+
+#: accounts/templates/accounts/user_detail.html:49
+msgid "Aucun groupe."
+msgstr "No groups."
+
+#: accounts/templates/accounts/user_detail.html:56
+msgid "Droits effectifs"
+msgstr "Effective permissions"
+
+#: accounts/templates/accounts/user_detail.html:58
+msgid "Compte suspendu : aucun droit."
+msgstr "Account suspended: no permissions."
+
+#: accounts/templates/accounts/user_detail.html:60
+msgid "Superutilisateur : tous les droits."
+msgstr "Superuser: all permissions."
+
+#: accounts/templates/accounts/user_detail.html:72
+msgid "individuel"
+msgstr "individual"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s"
+msgstr "via the group %(name)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s — temporaire, jusqu'au %(end)s"
+msgstr "via the group %(name)s — temporary, until %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "temporaire, jusqu'au %(end)s"
+msgstr "temporary, until %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:80
+msgid "Aucun droit."
+msgstr "No permissions."
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Droit"
+msgstr "Permission"
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Période"
+msgstr "Period"
+
+#: accounts/templates/accounts/user_detail.html:96
+msgid "à venir"
+msgstr "upcoming"
+
+#: accounts/templates/accounts/user_list.html:103
+#, python-format
+msgid "Supprimer %(name)s"
+msgstr "Delete %(name)s"
+
+#: accounts/templates/accounts/user_list.html:11
+msgid "Filtrer les utilisateurs"
+msgstr "Filter users"
+
+#: accounts/templates/accounts/user_list.html:112
+msgid "Aucun utilisateur ne correspond à ces filtres."
+msgstr "No user matches these filters."
+
+#: accounts/templates/accounts/user_list.html:15
+msgid "Tous les groupes"
+msgstr "All groups"
+
+#: accounts/templates/accounts/user_list.html:69
+msgid "Aucun"
+msgstr "None"
+
+#: accounts/templates/accounts/user_list.html:96
+#, python-format
+msgid "Modifier %(name)s"
+msgstr "Edit %(name)s"
+
+#: accounts/views.py:138
+msgid "Droit temporaire accordé."
+msgstr "Temporary permission granted."
+
+#: accounts/views.py:153
+msgid "Droit temporaire révoqué."
+msgstr "Temporary permission revoked."
+
+#: accounts/views.py:281 accounts/templates/accounts/group_list.html:4
+#: accounts/templates/accounts/group_list.html:5
+msgid "Rôles"
+msgstr "Roles"
+
+#: accounts/views.py:297
+#, python-format
+msgid "Rôle %(name)s enregistré."
+msgstr "Role %(name)s saved."
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:12
+msgid "Nouveau rôle"
+msgstr "New role"
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:39
+#, python-format
+msgid "Modifier le rôle %(name)s"
+msgstr "Edit the role %(name)s"
+
+#: accounts/views.py:325
+#, python-format
+msgid "Rôle %(name)s supprimé."
+msgstr "Role %(name)s deleted."
+
+#: api/apps.py:17
+msgid "API"
+msgstr "API"
+
+#: api/serializers.py:291
+msgid "Indiquez le lieu de l'intervention."
+msgstr "Specify the site of the work order."
+
+#: api/serializers.py:293 maintenance/forms.py:259 maintenance/models.py:233
+msgid "Cet équipement n'appartient pas au lieu choisi."
+msgstr "This equipment does not belong to the chosen site."
+
+#: inventory/apps.py:17
+msgid "Inventaire"
+msgstr "Inventory"
+
+#: inventory/forms.py:35
+msgid ""
+"Une fiche porte déjà ce nom. Ouvrez-la, ou confirmez qu'il s'agit d'une autre"
+" société."
+msgstr ""
+"A record with this name already exists. Open it, or confirm that it is "
+"another company."
+
+#: inventory/models.py:60
+msgid "Lead"
+msgstr "Lead"
+
+#: inventory/models.py:61
+msgid "Prospect"
+msgstr "Prospect"
+
+#: inventory/models.py:63
+msgid "Perdu"
+msgstr "Lost"
+
+#: inventory/models.py:64
+msgid "Abandonné"
+msgstr "Abandoned"
+
+#: inventory/models.py:76
+msgid "Numéro client"
+msgstr "Customer number"
+
+#: inventory/models.py:78
+msgid "Appel téléphonique"
+msgstr "Phone call"
+
+#: inventory/models.py:80
+msgid "Recommandation"
+msgstr "Referral"
+
+#: inventory/models.py:81
+msgid "Site internet"
+msgstr "Website"
+
+#: inventory/models.py:82
+msgid "Rapport des pompiers"
+msgstr "Fire brigade report"
+
+#: inventory/models.py:83
+msgid "Salon / événement"
+msgstr "Trade fair / event"
+
+#: inventory/models.py:84
+msgid "Réseaux sociaux"
+msgstr "Social media"
+
+#: inventory/models.py:87 inventory/templates/inventory/client_detail.html:94
+#: inventory/templates/inventory/lead_list.html:46
+msgid "Origine"
+msgstr "Source"
+
+#: inventory/services.py:113
+msgid "Cette bascule de statut n'est pas permise."
+msgstr "This status change is not allowed."
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Rouvrir en %(label)s"
+msgstr "Reopen as %(label)s"
+
+#: inventory/templates/inventory/client_detail.html:29
+msgid "Passer en prospect"
+msgstr "Convert to prospect"
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Marquer %(label)s"
+msgstr "Mark as %(label)s"
+
+#: inventory/templates/inventory/client_form.html:13
+msgid "Une fiche porte déjà ce nom :"
+msgstr "A record with this name already exists:"
+
+#: inventory/templates/inventory/client_form.html:23
+msgid "C'est une autre société : créer quand même"
+msgstr "It is another company: create anyway"
+
+#: inventory/templates/inventory/client_list.html:19
+msgid "Rechercher un client (n°, nom, email, tel, tva)..."
+msgstr "Search for a customer (no., name, email, phone, VAT)..."
+
+#: inventory/templates/inventory/client_list.html:36
+#: inventory/templates/inventory/lead_list.html:4
+#: inventory/templates/inventory/lead_list.html:5
+msgid "Leads et prospects"
+msgstr "Leads and prospects"
+
+#: inventory/templates/inventory/client_list.html:53
+msgid "N° client"
+msgstr "Customer no."
+
+#: inventory/templates/inventory/lead_list.html:18
+msgid "Rechercher (nom, contact, email, tel)..."
+msgstr "Search (name, contact, email, phone)..."
+
+#: inventory/templates/inventory/lead_list.html:64
+msgid "Aucun lead ni prospect."
+msgstr "No leads or prospects."
+
+#: inventory/views.py:141
+msgid "Leads"
+msgstr "Leads"
+
+#: inventory/views.py:141
+msgid "Prospects"
+msgstr "Prospects"
+
+#: inventory/views.py:142
+msgid "Perdus"
+msgstr "Lost"
+
+#: inventory/views.py:142
+msgid "Abandonnés"
+msgstr "Abandoned"
+
+#: inventory/views.py:153
+msgid "Lead créé."
+msgstr "Lead created."
+
+#: inventory/views.py:155 inventory/templates/inventory/lead_list.html:33
+msgid "Nouveau lead"
+msgstr "New lead"
+
+#: inventory/views.py:165
+#, python-format
+msgid "%(name)s : %(status)s."
+msgstr "%(name)s: %(status)s."
+
+#: inventory/views.py:199
+msgid "Modifier le lead ou le prospect"
+msgstr "Edit the lead or prospect"
+
+#: licensing/apps.py:17
+msgid "Modules et licences"
+msgstr "Modules and licences"
+
+#: licensing/models.py:51
+msgid "Peut installer un module"
+msgstr "Can install a module"
+
+#: licensing/models.py:52
+msgid "Peut désinstaller un module"
+msgstr "Can uninstall a module"
+
+#: licensing/models.py:53
+msgid "Peut activer une clé de licence"
+msgstr "Can activate a licence key"
+
+#: licensing/models.py:54
+msgid "Peut synchroniser avec le Portail SMARTOPS"
+msgstr "Can synchronise with the SMARTOPS Portal"
+
+#: maintenance/apps.py:17
+msgid "Maintenance"
+msgstr "Maintenance"
+
+#: maintenance/models.py:289
+msgid "Peut assigner ou réassigner une intervention"
+msgstr "Can assign or reassign a work order"
+
+#: maintenance/models.py:290
+msgid "Peut clôturer une intervention d'équipe"
+msgstr "Can close a team work order"
+
+#: maintenance/models.py:59
+msgid ""
+"Ce compte n'est pas un intervenant terrain en service : cochez « Intervenant "
+"terrain » dans sa fiche utilisateur (compte actif) avant d'activer son profil"
+" technicien."
+msgstr ""
+"This account is not an active field worker: tick « Field worker » in their "
+"user record (active account) before activating their technician profile."
+
+#: maintenance/models.py:67
+msgid "Peut utiliser l'interface technicien"
+msgstr "Can use the technician interface"
+
+#: maintenance/templates/maintenance/ticket_form.html:98
+msgid "facultatif"
+msgstr "optional"
+
+#: system/models.py:59
+msgid "Peut voir le tableau de bord"
+msgstr "Can view the dashboard"
+
+#: system/models.py:60
+msgid "Peut modifier la disposition du tableau de bord"
+msgstr "Can change the dashboard layout"
+
+#: system/templates/system/dashboard.html:16
+msgid ""
+"Le nom de la société n'est pas encore personnalisé : demandez-le à un "
+"utilisateur autorisé à modifier les paramètres du système."
+msgstr ""
+"The company name has not been set yet: ask a user who is allowed to change "
+"the system settings."
+
+#: technician/apps.py:17
+msgid "Interface terrain"
+msgstr "Field interface"
+
+#: templates/403.html:28
+msgid ""
+"Votre compte n'a pas le droit d'ouvrir cette page. Si vous en avez besoin, "
+"demandez-le à un administrateur."
+msgstr ""
+"Your account is not allowed to open this page. If you need it, ask an "
+"administrator."
+
+#: templates/403.html:31
+msgid "Revenir à l'accueil"
+msgstr "Back to the home page"
+
+#: templates/403.html:7 templates/403.html:26
+msgid "Accès refusé"
+msgstr "Access denied"

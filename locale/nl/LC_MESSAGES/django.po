@@ -4133,3 +4133,696 @@ msgstr ""
 #~ "Rechercher (n°, équipement, S/N, lieu, client, technicien, description)..."
 #~ msgstr ""
 #~ "Zoeken (nr., toestel, S/N, locatie, klant, technicus, beschrijving)..."
+
+#: accounts/apps.py:17
+msgid "Comptes utilisateurs"
+msgstr "Gebruikersaccounts"
+
+#: accounts/forms.py:146 accounts/templates/accounts/group_form.html:33
+#: accounts/templates/accounts/group_list.html:23
+msgid "Permissions"
+msgstr "Rechten"
+
+#: accounts/forms.py:152
+msgid "Nom du rôle"
+msgstr "Naam van de rol"
+
+#: accounts/forms.py:159
+msgid "Rôle par défaut : son nom ne peut pas être modifié."
+msgstr "Standaardrol: de naam kan niet worden gewijzigd."
+
+#: accounts/forms.py:166
+msgid "Ce nom est réservé à un rôle par défaut."
+msgstr "Deze naam is voorbehouden aan een standaardrol."
+
+#: accounts/forms.py:177 accounts/models.py:256
+msgid "Permission"
+msgstr "Recht"
+
+#: accounts/forms.py:179
+msgid "Début (vide : maintenant)"
+msgstr "Begin (leeg: nu)"
+
+#: accounts/forms.py:202
+msgid "Choisissez soit un rôle, soit une permission."
+msgstr "Kies een rol of een recht."
+
+#: accounts/forms.py:206
+msgid "La fin doit être postérieure au début."
+msgstr "Het einde moet na het begin liggen."
+
+#: accounts/forms.py:46 accounts/templates/accounts/user_detail.html:44
+#: accounts/templates/accounts/user_form.html:65
+msgid "Groupes"
+msgstr "Groepen"
+
+#: accounts/forms.py:48 accounts/templates/accounts/user_form.html:77
+msgid "Permissions individuelles"
+msgstr "Individuele rechten"
+
+#: accounts/models.py:142
+#, python-format
+msgid ""
+"Cet intervenant a encore %(count)s intervention planifiée ou en cours : "
+"réassignez-la avant de lui retirer le statut d'intervenant terrain."
+msgid_plural ""
+"Cet intervenant a encore %(count)s interventions planifiées ou en cours : "
+"réassignez-les avant de lui retirer le statut d'intervenant terrain."
+msgstr[0] ""
+"Deze medewerker heeft nog %(count)s geplande of lopende interventie: wijs ze "
+"opnieuw toe voordat u de status van buitendienstmedewerker intrekt."
+msgstr[1] ""
+"Deze medewerker heeft nog %(count)s geplande of lopende interventies: wijs ze"
+" opnieuw toe voordat u de status van buitendienstmedewerker intrekt."
+
+#: accounts/models.py:177
+msgid "Peut attribuer des groupes et des permissions aux utilisateurs"
+msgstr "Kan groepen en rechten aan gebruikers toekennen"
+
+#: accounts/models.py:178
+msgid "Peut créer et modifier les rôles (groupes)"
+msgstr "Kan rollen (groepen) aanmaken en wijzigen"
+
+#: accounts/models.py:208
+msgid "Groupe d'un utilisateur"
+msgstr "Groep van een gebruiker"
+
+#: accounts/models.py:209
+msgid "Permission d'un utilisateur"
+msgstr "Recht van een gebruiker"
+
+#: accounts/models.py:210
+msgid "Permission d'un groupe"
+msgstr "Recht van een groep"
+
+#: accounts/models.py:211
+msgid "Statut d'un utilisateur"
+msgstr "Status van een gebruiker"
+
+#: accounts/models.py:217
+msgid "Ajout"
+msgstr "Toevoeging"
+
+#: accounts/models.py:217
+msgid "Retrait"
+msgstr "Intrekking"
+
+#: accounts/models.py:217
+msgid "Modification"
+msgstr "Wijziging"
+
+#: accounts/models.py:222
+msgid "Auteur (libellé)"
+msgstr "Auteur (label)"
+
+#: accounts/models.py:224
+msgid "Action"
+msgstr "Actie"
+
+#: accounts/models.py:226
+msgid "Utilisateur concerné"
+msgstr "Betrokken gebruiker"
+
+#: accounts/models.py:228 accounts/models.py:254
+#: accounts/templates/accounts/user_list.html:13
+msgid "Groupe"
+msgstr "Groep"
+
+#: accounts/models.py:229
+msgid "Concerné (libellé)"
+msgstr "Betrokkene (label)"
+
+#: accounts/models.py:230
+msgid "Élément"
+msgstr "Element"
+
+#: accounts/models.py:231
+msgid "Ancienne valeur"
+msgstr "Oude waarde"
+
+#: accounts/models.py:232
+msgid "Nouvelle valeur"
+msgstr "Nieuwe waarde"
+
+#: accounts/models.py:235
+msgid "Changement de droits"
+msgstr "Rechtenwijziging"
+
+#: accounts/models.py:236
+msgid "Changements de droits"
+msgstr "Rechtenwijzigingen"
+
+#: accounts/models.py:252
+msgid "Bénéficiaire"
+msgstr "Begunstigde"
+
+#: accounts/models.py:261 accounts/templates/accounts/user_detail.html:91
+msgid "Accordé par"
+msgstr "Toegekend door"
+
+#: accounts/models.py:263
+msgid "Révoqué le"
+msgstr "Ingetrokken op"
+
+#: accounts/models.py:265
+msgid "Révoqué par"
+msgstr "Ingetrokken door"
+
+#: accounts/models.py:268 accounts/models.py:212
+msgid "Droit temporaire"
+msgstr "Tijdelijk recht"
+
+#: accounts/models.py:269 accounts/templates/accounts/user_detail.html:88
+msgid "Droits temporaires"
+msgstr "Tijdelijke rechten"
+
+#: accounts/models.py:83 accounts/templates/accounts/user_detail.html:36
+#: accounts/templates/accounts/user_form.html:56
+msgid "Intervenant terrain"
+msgstr "Buitendienstmedewerker"
+
+#: accounts/models.py:84
+msgid "Peut recevoir des interventions (profil Technicien)."
+msgstr "Kan interventies ontvangen (technicusprofiel)."
+
+#: accounts/rights.py:104
+msgid "Impossible : c'est le dernier superutilisateur actif."
+msgstr "Onmogelijk: dit is de laatste actieve superuser."
+
+#: accounts/rights.py:151
+msgid "Vous n'avez pas le droit de gérer les groupes."
+msgstr "U hebt niet het recht om groepen te beheren."
+
+#: accounts/rights.py:153
+msgid "Personne ne peut modifier un groupe dont il est membre."
+msgstr "Niemand kan een groep wijzigen waarvan hij lid is."
+
+#: accounts/rights.py:172
+msgid "Les rôles par défaut ne peuvent pas être supprimés."
+msgstr "Standaardrollen kunnen niet worden verwijderd."
+
+#: accounts/rights.py:179
+#, python-format
+msgid ""
+"Ce rôle est attribué à %(count)s utilisateur : retirez-le-lui avant de le "
+"supprimer."
+msgid_plural ""
+"Ce rôle est attribué à %(count)s utilisateurs : retirez-le-leur avant de le "
+"supprimer."
+msgstr[0] ""
+"Deze rol is toegekend aan %(count)s gebruiker: trek hem in voordat u de rol "
+"verwijdert."
+msgstr[1] ""
+"Deze rol is toegekend aan %(count)s gebruikers: trek hem in voordat u de rol "
+"verwijdert."
+
+#: accounts/rights.py:184
+msgid ""
+"Ce rôle fait l'objet d'un droit temporaire en cours ou à venir : révoquez-le "
+"avant de le supprimer."
+msgstr ""
+"Voor deze rol loopt of komt een tijdelijk recht: trek het in voordat u de rol"
+" verwijdert."
+
+#: accounts/rights.py:269
+msgid "La gestion des droits ne s'accorde jamais temporairement."
+msgstr "Het beheer van rechten wordt nooit tijdelijk toegekend."
+
+#: accounts/rights.py:286
+msgid "Ce droit temporaire est déjà révoqué."
+msgstr "Dit tijdelijke recht is al ingetrokken."
+
+#: accounts/rights.py:79
+#, python-format
+msgid "Vous ne pouvez accorder que des droits que vous possédez : %(missing)s."
+msgstr "U kunt alleen rechten toekennen die u zelf hebt: %(missing)s."
+
+#: accounts/rights.py:88
+msgid "Vous n'avez pas le droit de gérer les droits des utilisateurs."
+msgstr "U hebt niet het recht om de rechten van gebruikers te beheren."
+
+#: accounts/rights.py:90
+msgid "Personne ne peut modifier ses propres droits."
+msgstr "Niemand kan zijn eigen rechten wijzigen."
+
+#: accounts/rights.py:95
+msgid ""
+"Seul un superutilisateur peut modifier les statuts superutilisateur et "
+"équipe."
+msgstr "Alleen een superuser kan de statussen superuser en staff wijzigen."
+
+#: accounts/rights_display.py:24
+msgid "Consulter"
+msgstr "Raadplegen"
+
+#: accounts/templates/accounts/_permission_grid.html:12
+#, python-format
+msgid "déjà donné par : %(names)s"
+msgstr "al gegeven door: %(names)s"
+
+#: accounts/templates/accounts/group_form.html:10
+msgid "Retour à la liste des rôles"
+msgstr "Terug naar de lijst van rollen"
+
+#: accounts/templates/accounts/group_list.html:32
+msgid "par défaut"
+msgstr "standaard"
+
+#: accounts/templates/accounts/group_list.html:43
+msgid "Supprimer ce rôle ?"
+msgstr "Deze rol verwijderen?"
+
+#: accounts/templates/accounts/group_list.html:45
+#, python-format
+msgid "Supprimer le rôle %(name)s"
+msgstr "De rol %(name)s verwijderen"
+
+#: accounts/templates/accounts/group_list.html:55
+msgid "Aucun rôle."
+msgstr "Geen rollen."
+
+#: accounts/templates/accounts/user_detail.html:104
+msgid "Révoquer"
+msgstr "Intrekken"
+
+#: accounts/templates/accounts/user_detail.html:11
+msgid "Retour à la liste des utilisateurs"
+msgstr "Terug naar de lijst van gebruikers"
+
+#: accounts/templates/accounts/user_detail.html:110
+msgid "Aucun droit temporaire en cours ou à venir."
+msgstr "Geen lopend of komend tijdelijk recht."
+
+#: accounts/templates/accounts/user_detail.html:117
+msgid "Droits temporaires passés"
+msgstr "Verlopen tijdelijke rechten"
+
+#: accounts/templates/accounts/user_detail.html:120
+#, python-format
+msgid "révoqué le %(at)s par %(by)s"
+msgstr "ingetrokken op %(at)s door %(by)s"
+
+#: accounts/templates/accounts/user_detail.html:120
+msgid "expiré"
+msgstr "verlopen"
+
+#: accounts/templates/accounts/user_detail.html:129
+msgid "Accorder un droit temporaire"
+msgstr "Een tijdelijk recht toekennen"
+
+#: accounts/templates/accounts/user_detail.html:141
+msgid "Accorder"
+msgstr "Toekennen"
+
+#: accounts/templates/accounts/user_detail.html:151
+msgid "Historique des droits"
+msgstr "Rechtengeschiedenis"
+
+#: accounts/templates/accounts/user_detail.html:156
+msgid "Aucun changement de droits."
+msgstr "Geen rechtenwijzigingen."
+
+#: accounts/templates/accounts/user_detail.html:160
+msgid "Pages de l’historique"
+msgstr "Pagina's van de geschiedenis"
+
+#: accounts/templates/accounts/user_detail.html:161
+msgid "Plus récents"
+msgstr "Recentere"
+
+#: accounts/templates/accounts/user_detail.html:163
+msgid "Plus anciens"
+msgstr "Oudere"
+
+#: accounts/templates/accounts/user_detail.html:23
+msgid "Identité et statuts"
+msgstr "Identiteit en statussen"
+
+#: accounts/templates/accounts/user_detail.html:28
+msgid "Rôle (application mobile)"
+msgstr "Rol (mobiele applicatie)"
+
+#: accounts/templates/accounts/user_detail.html:31
+#: accounts/templates/accounts/user_form.html:54
+msgid "Statuts"
+msgstr "Statussen"
+
+#: accounts/templates/accounts/user_detail.html:34
+#: accounts/templates/accounts/user_form.html:58
+#: accounts/templates/accounts/user_list.html:25
+msgid "Superutilisateur"
+msgstr "Superuser"
+
+#: accounts/templates/accounts/user_detail.html:35
+#: accounts/templates/accounts/user_form.html:59
+msgid "Équipe (administration Django)"
+msgstr "Staff (Django-beheer)"
+
+#: accounts/templates/accounts/user_detail.html:49
+msgid "Aucun groupe."
+msgstr "Geen groepen."
+
+#: accounts/templates/accounts/user_detail.html:56
+msgid "Droits effectifs"
+msgstr "Effectieve rechten"
+
+#: accounts/templates/accounts/user_detail.html:58
+msgid "Compte suspendu : aucun droit."
+msgstr "Account geschorst: geen rechten."
+
+#: accounts/templates/accounts/user_detail.html:60
+msgid "Superutilisateur : tous les droits."
+msgstr "Superuser: alle rechten."
+
+#: accounts/templates/accounts/user_detail.html:72
+msgid "individuel"
+msgstr "individueel"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s"
+msgstr "via de groep %(name)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "via le groupe %(name)s — temporaire, jusqu'au %(end)s"
+msgstr "via de groep %(name)s — tijdelijk, tot %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:72
+#, python-format
+msgid "temporaire, jusqu'au %(end)s"
+msgstr "tijdelijk, tot %(end)s"
+
+#: accounts/templates/accounts/user_detail.html:80
+msgid "Aucun droit."
+msgstr "Geen rechten."
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Droit"
+msgstr "Recht"
+
+#: accounts/templates/accounts/user_detail.html:91
+msgid "Période"
+msgstr "Periode"
+
+#: accounts/templates/accounts/user_detail.html:96
+msgid "à venir"
+msgstr "gepland"
+
+#: accounts/templates/accounts/user_list.html:103
+#, python-format
+msgid "Supprimer %(name)s"
+msgstr "%(name)s verwijderen"
+
+#: accounts/templates/accounts/user_list.html:11
+msgid "Filtrer les utilisateurs"
+msgstr "Gebruikers filteren"
+
+#: accounts/templates/accounts/user_list.html:112
+msgid "Aucun utilisateur ne correspond à ces filtres."
+msgstr "Geen enkele gebruiker voldoet aan deze filters."
+
+#: accounts/templates/accounts/user_list.html:15
+msgid "Tous les groupes"
+msgstr "Alle groepen"
+
+#: accounts/templates/accounts/user_list.html:69
+msgid "Aucun"
+msgstr "Geen"
+
+#: accounts/templates/accounts/user_list.html:96
+#, python-format
+msgid "Modifier %(name)s"
+msgstr "%(name)s wijzigen"
+
+#: accounts/views.py:138
+msgid "Droit temporaire accordé."
+msgstr "Tijdelijk recht toegekend."
+
+#: accounts/views.py:153
+msgid "Droit temporaire révoqué."
+msgstr "Tijdelijk recht ingetrokken."
+
+#: accounts/views.py:281 accounts/templates/accounts/group_list.html:4
+#: accounts/templates/accounts/group_list.html:5
+msgid "Rôles"
+msgstr "Rollen"
+
+#: accounts/views.py:297
+#, python-format
+msgid "Rôle %(name)s enregistré."
+msgstr "Rol %(name)s opgeslagen."
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:12
+msgid "Nouveau rôle"
+msgstr "Nieuwe rol"
+
+#: accounts/views.py:299 accounts/templates/accounts/group_list.html:39
+#, python-format
+msgid "Modifier le rôle %(name)s"
+msgstr "De rol %(name)s wijzigen"
+
+#: accounts/views.py:325
+#, python-format
+msgid "Rôle %(name)s supprimé."
+msgstr "Rol %(name)s verwijderd."
+
+#: api/apps.py:17
+msgid "API"
+msgstr "API"
+
+#: api/serializers.py:291
+msgid "Indiquez le lieu de l'intervention."
+msgstr "Geef de locatie van de interventie op."
+
+#: api/serializers.py:293 maintenance/forms.py:259 maintenance/models.py:233
+msgid "Cet équipement n'appartient pas au lieu choisi."
+msgstr "Dit toestel hoort niet bij de gekozen locatie."
+
+#: inventory/apps.py:17
+msgid "Inventaire"
+msgstr "Inventaris"
+
+#: inventory/forms.py:35
+msgid ""
+"Une fiche porte déjà ce nom. Ouvrez-la, ou confirmez qu'il s'agit d'une autre"
+" société."
+msgstr ""
+"Er bestaat al een fiche met deze naam. Open die, of bevestig dat het om een "
+"ander bedrijf gaat."
+
+#: inventory/models.py:60
+msgid "Lead"
+msgstr "Lead"
+
+#: inventory/models.py:61
+msgid "Prospect"
+msgstr "Prospect"
+
+#: inventory/models.py:63
+msgid "Perdu"
+msgstr "Verloren"
+
+#: inventory/models.py:64
+msgid "Abandonné"
+msgstr "Opgegeven"
+
+#: inventory/models.py:76
+msgid "Numéro client"
+msgstr "Klantnummer"
+
+#: inventory/models.py:78
+msgid "Appel téléphonique"
+msgstr "Telefoongesprek"
+
+#: inventory/models.py:80
+msgid "Recommandation"
+msgstr "Aanbeveling"
+
+#: inventory/models.py:81
+msgid "Site internet"
+msgstr "Website"
+
+#: inventory/models.py:82
+msgid "Rapport des pompiers"
+msgstr "Brandweerrapport"
+
+#: inventory/models.py:83
+msgid "Salon / événement"
+msgstr "Beurs / evenement"
+
+#: inventory/models.py:84
+msgid "Réseaux sociaux"
+msgstr "Sociale netwerken"
+
+#: inventory/models.py:87 inventory/templates/inventory/client_detail.html:94
+#: inventory/templates/inventory/lead_list.html:46
+msgid "Origine"
+msgstr "Herkomst"
+
+#: inventory/services.py:113
+msgid "Cette bascule de statut n'est pas permise."
+msgstr "Deze statuswijziging is niet toegestaan."
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Rouvrir en %(label)s"
+msgstr "Heropenen als %(label)s"
+
+#: inventory/templates/inventory/client_detail.html:29
+msgid "Passer en prospect"
+msgstr "Omzetten naar prospect"
+
+#: inventory/templates/inventory/client_detail.html:29
+#, python-format
+msgid "Marquer %(label)s"
+msgstr "Markeren als %(label)s"
+
+#: inventory/templates/inventory/client_form.html:13
+msgid "Une fiche porte déjà ce nom :"
+msgstr "Er bestaat al een fiche met deze naam:"
+
+#: inventory/templates/inventory/client_form.html:23
+msgid "C'est une autre société : créer quand même"
+msgstr "Het is een ander bedrijf: toch aanmaken"
+
+#: inventory/templates/inventory/client_list.html:19
+msgid "Rechercher un client (n°, nom, email, tel, tva)..."
+msgstr "Een klant zoeken (nr., naam, e-mail, tel., btw)..."
+
+#: inventory/templates/inventory/client_list.html:36
+#: inventory/templates/inventory/lead_list.html:4
+#: inventory/templates/inventory/lead_list.html:5
+msgid "Leads et prospects"
+msgstr "Leads en prospects"
+
+#: inventory/templates/inventory/client_list.html:53
+msgid "N° client"
+msgstr "Klantnr."
+
+#: inventory/templates/inventory/lead_list.html:18
+msgid "Rechercher (nom, contact, email, tel)..."
+msgstr "Zoeken (naam, contactpersoon, e-mail, tel.)..."
+
+#: inventory/templates/inventory/lead_list.html:64
+msgid "Aucun lead ni prospect."
+msgstr "Geen leads of prospects."
+
+#: inventory/views.py:141
+msgid "Leads"
+msgstr "Leads"
+
+#: inventory/views.py:141
+msgid "Prospects"
+msgstr "Prospects"
+
+#: inventory/views.py:142
+msgid "Perdus"
+msgstr "Verloren"
+
+#: inventory/views.py:142
+msgid "Abandonnés"
+msgstr "Opgegeven"
+
+#: inventory/views.py:153
+msgid "Lead créé."
+msgstr "Lead aangemaakt."
+
+#: inventory/views.py:155 inventory/templates/inventory/lead_list.html:33
+msgid "Nouveau lead"
+msgstr "Nieuwe lead"
+
+#: inventory/views.py:165
+#, python-format
+msgid "%(name)s : %(status)s."
+msgstr "%(name)s: %(status)s."
+
+#: inventory/views.py:199
+msgid "Modifier le lead ou le prospect"
+msgstr "De lead of prospect wijzigen"
+
+#: licensing/apps.py:17
+msgid "Modules et licences"
+msgstr "Modules en licenties"
+
+#: licensing/models.py:51
+msgid "Peut installer un module"
+msgstr "Kan een module installeren"
+
+#: licensing/models.py:52
+msgid "Peut désinstaller un module"
+msgstr "Kan een module verwijderen"
+
+#: licensing/models.py:53
+msgid "Peut activer une clé de licence"
+msgstr "Kan een licentiesleutel activeren"
+
+#: licensing/models.py:54
+msgid "Peut synchroniser avec le Portail SMARTOPS"
+msgstr "Kan synchroniseren met het SMARTOPS-portaal"
+
+#: maintenance/apps.py:17
+msgid "Maintenance"
+msgstr "Onderhoud"
+
+#: maintenance/models.py:289
+msgid "Peut assigner ou réassigner une intervention"
+msgstr "Kan een interventie toewijzen of opnieuw toewijzen"
+
+#: maintenance/models.py:290
+msgid "Peut clôturer une intervention d'équipe"
+msgstr "Kan een teaminterventie afsluiten"
+
+#: maintenance/models.py:59
+msgid ""
+"Ce compte n'est pas un intervenant terrain en service : cochez « Intervenant "
+"terrain » dans sa fiche utilisateur (compte actif) avant d'activer son profil"
+" technicien."
+msgstr ""
+"Dit account is geen actieve buitendienstmedewerker: vink « "
+"Buitendienstmedewerker » aan in de gebruikersfiche (actief account) voordat u"
+" het technicusprofiel activeert."
+
+#: maintenance/models.py:67
+msgid "Peut utiliser l'interface technicien"
+msgstr "Kan de technicusinterface gebruiken"
+
+#: maintenance/templates/maintenance/ticket_form.html:98
+msgid "facultatif"
+msgstr "optioneel"
+
+#: system/models.py:59
+msgid "Peut voir le tableau de bord"
+msgstr "Kan het dashboard bekijken"
+
+#: system/models.py:60
+msgid "Peut modifier la disposition du tableau de bord"
+msgstr "Kan de indeling van het dashboard wijzigen"
+
+#: system/templates/system/dashboard.html:16
+msgid ""
+"Le nom de la société n'est pas encore personnalisé : demandez-le à un "
+"utilisateur autorisé à modifier les paramètres du système."
+msgstr ""
+"De bedrijfsnaam is nog niet ingesteld: vraag het aan een gebruiker die de "
+"systeeminstellingen mag wijzigen."
+
+#: technician/apps.py:17
+msgid "Interface terrain"
+msgstr "Buitendienstinterface"
+
+#: templates/403.html:28
+msgid ""
+"Votre compte n'a pas le droit d'ouvrir cette page. Si vous en avez besoin, "
+"demandez-le à un administrateur."
+msgstr ""
+"Uw account heeft niet het recht om deze pagina te openen. Als u dat nodig "
+"hebt, vraag het aan een beheerder."
+
+#: templates/403.html:31
+msgid "Revenir à l'accueil"
+msgstr "Terug naar de startpagina"
+
+#: templates/403.html:7 templates/403.html:26
+msgid "Accès refusé"
+msgstr "Toegang geweigerd"
