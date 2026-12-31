@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from datetime import timedelta, time
-from .models import (InterventionPhoto, MaintenanceTicket, Technician, TicketType, ticket_type_allows_overlap,
+from .models import (ASSIGNABLE_TECHNICIANS, InterventionPhoto, MaintenanceTicket, Technician, TicketType, ticket_type_allows_overlap,
                      ticket_types)
 from .services import NOT_STARTED, find_schedule_conflict, schedule_conflict_message
 from .team import set_team
@@ -152,17 +152,17 @@ class MaintenanceTicketForm(ModuleFormMixin, forms.ModelForm):
         # Technicien facultatif : sans lui le ticket est « En attente », avec lui « Planifié ».
         # Nom suivi de l'identifiant de connexion du technicien, ex. « Nicolas Martin (nmartin) ».
         technician_field = self.fields['technician']
-        # Techniciens actifs seulement ; le technicien déjà assigné reste affiché.
+        # Techniciens assignables seulement ; le technicien déjà assigné reste affiché.
         technician_field.queryset = technician_field.queryset.filter(
-            Q(is_active=True) | Q(pk=self.instance.technician_id)
+            ASSIGNABLE_TECHNICIANS | Q(pk=self.instance.technician_id)
         ).select_related('user')
         technician_field.label_from_instance = lambda technician: f"{technician} ({technician.user.username})"
 
-        # Équipe : techniciens actifs ; ceux déjà dans l'équipe restent affichés.
+        # Équipe : techniciens assignables ; ceux déjà dans l'équipe restent affichés.
         current_team = list(self.instance.members.values_list('technician_id', flat=True)) if self.instance.pk else []
         team_field = self.fields['team']
         team_field.queryset = Technician.objects.filter(
-            Q(is_active=True) | Q(pk__in=current_team)
+            ASSIGNABLE_TECHNICIANS | Q(pk__in=current_team)
         ).select_related('user').order_by('user__first_name', 'user__last_name', 'user__username')
         team_field.label_from_instance = technician_field.label_from_instance
         team_field.initial = current_team
