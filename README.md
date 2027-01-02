@@ -128,7 +128,7 @@ Remplacez `SECRET_KEY` par une valeur longue et aléatoire, par exemple celle qu
 ### 5. Initialisation
 
 ```bash
-python manage.py migrate
+python manage.py migrate           # crée aussi la table du cache
 python manage.py createsuperuser   # rôle Administrateur ; tous les droits en tant que superutilisateur
 python manage.py runserver 0.0.0.0:8000
 ```

@@ -10,6 +10,7 @@ Description : Administration Django des utilisateurs (intervenant terrain, suppr
 """
 
 from django import forms
+from axes.models import AccessAttempt, AccessFailureLog, AccessLog
 from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
 from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
@@ -161,3 +162,8 @@ admin.site.unregister(Group)
 admin.site.register(Group, RightsGroupAdmin)
 admin.site.register(PermissionChange, PermissionChangeAdmin)
 admin.site.register(TemporaryGrant, TemporaryGrantAdmin)
+
+# Connexions (django-axes) : la navigation par date échoue sous MySQL sans les tables de fuseaux horaires, absentes
+# par défaut. Les filtres par date restent disponibles.
+for axes_model in (AccessAttempt, AccessFailureLog, AccessLog):
+    admin.site.get_model_admin(axes_model).date_hierarchy = None
