@@ -270,6 +270,17 @@ class UserScreensRightsTestCase(TestCase):
         # Son identité, il peut la modifier.
         self.assertEqual(self.edit(self.admin, self.admin, first_name='Moi').status_code, 302)
 
+    def test_ignored_rights_are_announced(self):
+        """Droits verrouillés envoyés quand même : le message le dit ; rien à signaler sans tentative."""
+        url = reverse('user_edit', args=[self.admin.pk])
+        self.client.force_login(self.admin)
+        response = self.client.post(url, account_data(self.admin, first_name='Léa'), follow=True)
+        self.assertNotContains(response, 'Droits non modifiés')
+        extra = [str(Group.objects.get(name='Gestionnaire').pk), *account_data(self.admin)['groups']]
+        response = self.client.post(url, account_data(self.admin, groups=extra), follow=True)
+        self.assertContains(response, 'Droits non modifiés')
+        self.assertFalse(self.admin.groups.filter(name='Gestionnaire').exists())
+
     def test_only_owned_rights_are_granted(self):
         editor = bare_user('s_editor3', perms.USER_VIEW, perms.USER_CHANGE, perms.MANAGE_USER_PERMISSIONS)
         administrators = str(Group.objects.get(name=perms.GROUP_ADMINISTRATOR).pk)

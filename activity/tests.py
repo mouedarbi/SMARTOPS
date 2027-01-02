@@ -13,6 +13,7 @@ from unittest import mock
 from auditlog.registry import auditlog
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
+from django.db.models import Model
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -206,6 +207,10 @@ class ModuleTrackingTestCase(ActivityTestCase):
     def test_a_module_can_exclude_a_model(self):
         tracking.track_app(self.config(activity_excluded_models=('Notification',)))
         self.assertFalse(auditlog.contains(Notification))
+
+    def test_every_tracked_model_has_a_readable_name(self):
+        """Sans __str__, le journal afficherait « WorkPeriod object (3) »."""
+        self.assertEqual([model.__name__ for model in auditlog.get_models() if model.__str__ is Model.__str__], [])
 
     def test_sensitive_names(self):
         for name in ('password', 'license_key', 'api_key', 'access_token', 'client_secret', 'iban'):

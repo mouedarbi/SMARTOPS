@@ -102,6 +102,18 @@ class CustomUserForm(forms.ModelForm):
         self.email_locked = bool(self.instance.pk and password_lock_reason(actor, self.instance))
         self.fields['email'].disabled = self.email_locked
 
+    def ignored_rights(self):
+        """Raison du verrou si des droits verrouillés ont été envoyés quand même (ils sont ignorés), sinon None."""
+        if not self.rights_locked:
+            return None
+        for name in ('groups', 'user_permissions'):
+            if name in self.fields and _ids(self.data.getlist(name)) - _ids(self.get_initial_for_field(self.fields[name], name)):
+                return self.rights_locked
+        for name in ('is_active', 'is_superuser', 'is_staff'):
+            if name in self.fields and name in self.data and not self.get_initial_for_field(self.fields[name], name):
+                return self.rights_locked
+        return None
+
     def rights_values(self):
         """Arguments de accounts.rights.check_account_save / apply_account_rights, tirés des données validées."""
         data = self.cleaned_data

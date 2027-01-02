@@ -386,6 +386,9 @@ class WorkPeriod(models.Model):
         related_name="+", verbose_name=_("Fin saisie par"),
     )
 
+    def __str__(self):
+        return str(self.member)
+
     class Meta:
         verbose_name = _("Période de travail")
         verbose_name_plural = _("Périodes de travail")
@@ -407,6 +410,9 @@ class TicketComment(models.Model):
     )
     text = models.TextField(verbose_name=_("Commentaire"))
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Date"))
+
+    def __str__(self):
+        return f"{self.author.username if self.author else '—'} - Intervention #{self.ticket_id}"
 
     class Meta:
         verbose_name = _("Commentaire d'intervention")
