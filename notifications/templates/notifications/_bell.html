@@ -3,13 +3,14 @@
 Cloche des notifications (en-tête de la gestion et de l'appli technicien) et bulles en haut à droite.
 Toutes les 15 secondes : nouvelles notifications -> bulle (et notification du navigateur si l'onglet est caché,
 son, activé par défaut). Clic : marque lue et ouvre le lien (ex. : fil d'un point dans sa fiche d'intervention).
+Sur téléphone, le panneau prend la largeur de l'écran ; aligné sur la cloche, il en dépasserait.
 {% endcomment %}
 <div class="smo-notif relative no-print" data-feed="{% url 'notifications_feed' %}" data-read="{% url 'notifications_read' %}" data-csrf="{{ csrf_token }}">
     <button type="button" class="smo-notif-toggle relative h-10 w-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 transition" title="{% trans "Notifications" %}" aria-haspopup="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="smo-notif-count hidden absolute -top-0.5 -end-0.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-black flex items-center justify-center ring-2 ring-white"></span>
     </button>
-    <div class="smo-notif-menu hidden absolute end-0 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
+    <div class="smo-notif-menu hidden fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[22rem] bg-white rounded-2xl shadow-xl border border-slate-200 z-50 overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
             <p class="text-sm font-black text-slate-800">{% trans "Notifications" %}</p>
             <button type="button" class="smo-notif-all text-xs font-bold text-blue-600 hover:underline">{% trans "Tout marquer comme lu" %}</button>

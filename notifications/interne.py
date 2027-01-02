@@ -13,6 +13,11 @@ from .models import Notification
 MAX_BODY = 500
 
 
+def retirer(url, sauf=()):
+    """Retire les notifications qui mènent à `url` (page disparue ou plus accessible), sauf celles des ids `sauf`."""
+    Notification.objects.filter(url=url).exclude(user_id__in=sauf).delete()
+
+
 def notifier(user_ids, title, body='', url='', image_url='', kind='', module=''):
     """Une notification par utilisateur (ids) ; `url` peut être un dict {user_id: url} (lien propre à chacun)."""
     rows = []
