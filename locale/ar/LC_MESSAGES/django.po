@@ -4995,3 +4995,8 @@ msgstr[2] "حقلان"
 msgstr[3] "%(count)s حقول"
 msgstr[4] "%(count)s حقلًا"
 msgstr[5] "%(count)s حقل"
+
+#: accounts/views.py
+#, python-format
+msgid "Droits non modifiés : %(reason)s"
+msgstr "لم يتم تعديل الصلاحيات: %(reason)s"

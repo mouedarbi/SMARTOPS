@@ -187,6 +187,8 @@ def user_edit(request, pk):
         form = CustomUserForm(request.POST, instance=user_to_edit, actor=request.user)
         if form.is_valid() and _save_account(request, form):
             messages.success(request, _("Utilisateur %(username)s mis à jour.") % {'username': user_to_edit.username})
+            if reason := form.ignored_rights():
+                messages.warning(request, _("Droits non modifiés : %(reason)s") % {'reason': reason})
             return redirect('user_detail', pk=user_to_edit.pk)
     else:
         form = CustomUserForm(instance=user_to_edit, actor=request.user)

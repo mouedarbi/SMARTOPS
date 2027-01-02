@@ -4953,3 +4953,8 @@ msgid "%(count)s champ"
 msgid_plural "%(count)s champs"
 msgstr[0] "%(count)s field"
 msgstr[1] "%(count)s fields"
+
+#: accounts/views.py
+#, python-format
+msgid "Droits non modifiés : %(reason)s"
+msgstr "Permissions not changed: %(reason)s"
