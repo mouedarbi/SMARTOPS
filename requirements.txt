@@ -9,7 +9,7 @@ asgiref==3.11.1
 certifi==2026.2.25
 cffi==2.0.0
 charset-normalizer==3.4.7
-cryptography==47.0.0
+cryptography==50.0.0
 django-environ==0.13.0
 icalendar==7.0.3
 idna==3.11
