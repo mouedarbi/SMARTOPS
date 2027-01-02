@@ -4859,3 +4859,7 @@ msgstr "U kunt het wachtwoord niet wijzigen van een gebruiker met rechten die u 
 #: accounts/templates/accounts/user_form.html
 msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
 msgstr "E-mailadres kan niet worden gewijzigd: hiermee kan het wachtwoord worden hersteld van dit account, dat rechten heeft die u niet hebt."
+
+#: accounts/forms.py
+msgid "Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."
+msgstr "Uw account heeft geen toegang tot een scherm van SMARTOPS. Vraag een beheerder om uw rol te controleren."

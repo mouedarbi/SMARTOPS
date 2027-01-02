@@ -7,17 +7,21 @@ Version : 1.0
 Description : Routes principales du Core, puis pages des modules installés (« Hot-Plug »).
 """
 from django.contrib import admin
+from django.contrib.auth.views import LoginView
 from django.urls import path, include
 from django.conf import settings
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 from django.apps import apps
+from accounts.forms import LoginForm
 from plugins_system.urls_loader import build_plugin_urlpatterns
 from maintenance.media import protected_media
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
+    # Connexion : formulaire du core, avant les routes de Django (mêmes adresses).
+    path('auth/login/', LoginView.as_view(authentication_form=LoginForm), name='login'),
     path('auth/', include('django.contrib.auth.urls')),
     path('system/', include('system.urls')),
     path('maintenance/', include('maintenance.urls')),

@@ -240,6 +240,17 @@ def uses_technician_portal(user):
     return has_technician_portal(user) and not has_permissions(user, (DASHBOARD_VIEW,))
 
 
+def has_any_access(user):
+    """
+    Vrai si le compte ouvre au moins un écran : équipe (administration Django), interface terrain, ou toute
+    permission autre que l'accès à l'interface terrain, qui ne sert à rien sans le statut d'intervenant terrain.
+    """
+    if not user.is_active or getattr(user, 'is_deleted', False):
+        return False
+    return (user.is_superuser or user.is_staff or has_technician_portal(user)
+            or bool(user.get_all_permissions() - {TECHNICIAN_PORTAL_ACCESS}))
+
+
 def require_technician_portal(view):
     """
     Protège une vue de l'interface terrain (`has_technician_portal`). Visiteur non connecté : renvoyé vers la
