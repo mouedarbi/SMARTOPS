@@ -13,7 +13,7 @@ from django.conf import settings
 from django.utils import translation
 from django.utils.cache import patch_vary_headers
 
-from accounts.audit import ACTOR
+from accounts.audit import ACTOR, RequestActor
 
 
 class UserLanguageMiddleware:
@@ -55,7 +55,7 @@ class CurrentActorMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        token = ACTOR.set(getattr(request, 'user', None))
+        token = ACTOR.set(RequestActor(request))
         try:
             return self.get_response(request)
         finally:

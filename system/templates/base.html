@@ -169,8 +169,8 @@
                 {% endif %}
 
                 <!-- SECTION : PARAMÈTRES (avec séparateur, repliable) -->
-                {% if perms.inventory.view_equipmenttype or perms.maintenance.view_tickettype or perms.system.view_systemconfiguration or perms.accounts.view_customuser or perms.auth.view_group or perms.licensing.view_plugin or perms.licensing.sync_portal and perms.system.view_dashboard %}
-                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres"{% if 'type' in nav_name or 'user' in nav_name or 'group' in nav_name or 'temporary_grant' in nav_name or nav_name == 'system_config' or nav_name == 'plugin_list' or nav_name == 'sync_portal' %} open data-active{% endif %}>
+                {% if perms.inventory.view_equipmenttype or perms.maintenance.view_tickettype or perms.system.view_systemconfiguration or perms.accounts.view_customuser or perms.auth.view_group or perms.activity.view_activityentry or perms.licensing.view_plugin or perms.licensing.sync_portal and perms.system.view_dashboard %}
+                <details class="smo-nav-section pt-4 mt-4 border-t border-slate-800/50" data-section="parametres"{% if 'type' in nav_name or 'user' in nav_name or 'group' in nav_name or 'temporary_grant' in nav_name or nav_name == 'system_config' or nav_name == 'activity_log' or nav_name == 'plugin_list' or nav_name == 'sync_portal' %} open data-active{% endif %}>
                     <summary class="smo-nav-summary flex items-center justify-between px-4 py-2 rounded-lg cursor-pointer select-none text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-300 transition">
                         <span>{% trans "Paramètres" %}</span>
                         <i class="smo-nav-chevron las la-angle-down text-sm transition-transform"></i>
@@ -209,6 +209,13 @@
                     <a href="{% url 'group_list' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if 'group' in request.resolver_match.url_name %}sidebar-item-active{% endif %}">
                         <i class="las la-user-shield text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
                         <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Rôles" %}</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.activity.view_activityentry %}
+                    <a href="{% url 'activity_log' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 transition group {% if request.resolver_match.url_name == 'activity_log' %}sidebar-item-active{% endif %}">
+                        <i class="las la-history text-xl text-slate-500 group-hover:text-blue-400 transition"></i>
+                        <span class="font-bold text-slate-400 group-hover:text-blue-400">{% trans "Journal d'activité" %}</span>
                     </a>
                     {% endif %}
 

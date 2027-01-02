@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 
+from activity.recorder import tracked_update
 from maintenance.models import MaintenanceTicket
 from plugins_system.hooks import deletion_blockers
 
@@ -65,9 +66,9 @@ def archive(obj):
             count,
         ) % {'count': count})
     with transaction.atomic():
-        _equipments(obj).update(is_active=False)
+        tracked_update(_equipments(obj), is_active=False)
         if isinstance(obj, Client):
-            obj.buildings.update(is_active=False)
+            tracked_update(obj.buildings.all(), is_active=False)
         obj.is_active = False
         obj.save(update_fields=['is_active'])
 
