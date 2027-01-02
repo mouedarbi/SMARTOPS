@@ -475,7 +475,10 @@ def sync_technician_copies(ticket, fields=None):
         fields = ticket_event_fields(ticket)
     copies = assignment_events(ticket)
     wanted = {get_technician_calendar(technician).pk: bounds for technician, bounds in technician_copy_bounds(ticket).items()}
-    copies.exclude(calendar_id__in=wanted).delete()
+    removed = copies.exclude(calendar_id__in=wanted)
+    if removed.exists():
+        removed.delete()
+        forget_assignment(ticket, keep=[technician.user_id for technician in ticket.assigned_technicians()])
     existing = {copy.calendar_id: copy for copy in copies.filter(calendar_id__in=wanted)}
     newly_assigned = []
     for calendar_id, (start, end) in wanted.items():
@@ -490,6 +493,13 @@ def sync_technician_copies(ticket, fields=None):
         technicians = [t for t in technician_copy_bounds(ticket) if get_technician_calendar(t).pk in newly_assigned]
         from django.db import transaction
         transaction.on_commit(lambda: notify_assignment(ticket, technicians))
+
+
+def forget_assignment(ticket, keep=()):
+    """Retire la notification d'assignation des techniciens qui n'ont plus accès à l'intervention (sauf `keep`)."""
+    from django.urls import reverse
+    from notifications.interne import retirer
+    retirer(reverse('technician_ticket_detail', args=[ticket.pk]), sauf=keep)
 
 
 def notify_assignment(ticket, technicians):
@@ -529,8 +539,9 @@ def _update_event(event, start, end, calendar, fields):
 @receiver(post_delete, sender=MaintenanceTicket)
 def delete_maintenance_event(sender, instance, **kwargs):
     """
-    Supprime l'événement global et la copie du technicien lors de la suppression d'un ticket.
+    Supprime l'événement global, la copie du technicien et les notifications lors de la suppression d'un ticket.
     """
+    forget_assignment(instance)
     assignment_events(instance).delete()
     if instance.event:
         instance.event.delete()

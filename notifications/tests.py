@@ -74,7 +74,7 @@ class AssignmentNotificationTestCase(TestCase):
             ticket.save()
             ticket.technician = self.users[1].technician_profile
             ticket.save()
-        self.assertEqual(len(self.notes(self.users[0])), 1)
+        self.assertEqual(self.notes(self.users[0]), [])  # plus son intervention : le lien mènerait à une page 404
         self.assertEqual(self.notes(self.users[1]), [(f'Nieuwe interventie #{ticket.pk}', url)])
         # Équipe : chaque membre ajouté.
         with self.captureOnCommitCallbacks(execute=True):
@@ -82,3 +82,34 @@ class AssignmentNotificationTestCase(TestCase):
                                                     status='planned', planned_start=self.start, planned_end=self.end)
             set_team(team, [self.users[2].technician_profile])
         self.assertEqual(self.notes(self.users[2])[0][0], f'New intervention #{team.pk}')
+
+    def ticket(self, **values):
+        from maintenance.models import MaintenanceTicket
+        with self.captureOnCommitCallbacks(execute=True):
+            return MaintenanceTicket.objects.create(equipment=self.equipment, type='maintenance', planned_start=self.start,
+                                                    planned_end=self.end, **values)
+
+    def test_deleted_ticket_takes_its_notifications_away(self):
+        kept = self.ticket(technician=self.users[0].technician_profile)
+        self.ticket(technician=self.users[0].technician_profile).delete()
+        self.assertEqual([title for title, _url in self.notes(self.users[0])], [f'Nouvelle intervention #{kept.pk}'])
+
+    def test_canceled_ticket_keeps_the_notification(self):
+        ticket = self.ticket(technician=self.users[0].technician_profile)
+        ticket.status = 'canceled'
+        ticket.save()
+        self.assertEqual(len(self.notes(self.users[0])), 1)
+
+    def test_member_removed_from_a_team(self):
+        from maintenance.team import set_team
+        ticket = self.ticket(kind='team')
+        with self.captureOnCommitCallbacks(execute=True):
+            set_team(ticket, [user.technician_profile for user in self.users[:2]])
+        set_team(ticket, [self.users[1].technician_profile])
+        self.assertEqual((len(self.notes(self.users[0])), len(self.notes(self.users[1]))), (0, 1))
+
+    def test_arabic_technician(self):
+        self.users[0].language = 'ar'
+        self.users[0].save()
+        ticket = self.ticket(technician=self.users[0].technician_profile)
+        self.assertEqual(self.notes(self.users[0])[0][0], f'تدخل جديد #{ticket.pk}')
