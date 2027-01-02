@@ -23,6 +23,7 @@ urlpatterns = [
     # Connexion : formulaire du core, avant les routes de Django (mêmes adresses).
     path('auth/login/', LoginView.as_view(authentication_form=LoginForm), name='login'),
     path('auth/', include('django.contrib.auth.urls')),
+    path('activity/', include('activity.urls')),
     path('system/', include('system.urls')),
     path('maintenance/', include('maintenance.urls')),
     path('licensing/', include('licensing.urls')),

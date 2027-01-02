@@ -90,8 +90,10 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt.token_blacklist',
     'drf_spectacular',
     'axes',
+    'auditlog',
     # Applications du Core SMARTOPS
     'accounts.apps.AccountsConfig',
+    'activity.apps.ActivityConfig',
     'system.apps.SystemConfig',
     'licensing.apps.LicensingConfig',
     'plugins_system',
@@ -200,6 +202,15 @@ AXES_RESET_ON_SUCCESS = True
 AXES_CLIENT_IP_CALLABLE = 'accounts.security.get_client_ip'
 # Page de blocage traduite (langue du navigateur), au lieu du texte brut en anglais d'axes.
 AXES_LOCKOUT_TEMPLATE = 'registration/lockout.html'
+
+# Journal d'activité (django-auditlog) : lignes dans activity.ActivityEntry ; modèles suivis : activity/tracking.py.
+AUDITLOG_LOGENTRY_MODEL = 'activity.ActivityEntry'
+# Une relation est gardée sous son nom, lisible même après la suppression de l'élément lié.
+AUDITLOG_USE_FK_STRING_REPRESENTATION = True
+# État précédent lu par le gestionnaire de base : un gestionnaire filtré (module) ne cache pas l'élément.
+AUDITLOG_USE_BASE_MANAGER = True
+# Pas de trace pour les données chargées par loaddata.
+AUDITLOG_DISABLE_ON_RAW_SAVE = True
 
 # Cache partagé entre les workers gunicorn (compteurs de limitation de débit)
 CACHES = {

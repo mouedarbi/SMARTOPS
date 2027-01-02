@@ -30,6 +30,7 @@ BEFORE_PORTAL = ('accounts', '0009_droits_temporaires')
 TICKET_TYPES_MIGRATION = ('accounts', '0011_technicien_sans_types_intervention')
 BEFORE_RIGHTS_READING = ('accounts', '0012_intervenant_terrain')
 RIGHTS_READING_MIGRATION = ('accounts', '0013_administrateur_lecture_droits')
+ACTIVITY_MIGRATION = ('accounts', '0017_administrateur_journal_activite')
 
 
 def migration_module(key):
@@ -61,6 +62,14 @@ def matrix_0013():
     """Matrice juste après 0013 : celle de 0011, complétée par ses ajouts."""
     matrix = matrix_0011()
     for name, added in migration_module(RIGHTS_READING_MIGRATION).ADDED.items():
+        matrix[name] |= set(added)
+    return matrix
+
+
+def matrix_0017():
+    """Matrice juste après 0017 : celle de 0013, complétée par ses ajouts."""
+    matrix = matrix_0013()
+    for name, added in migration_module(ACTIVITY_MIGRATION).ADDED.items():
         matrix[name] |= set(added)
     return matrix
 
@@ -111,13 +120,14 @@ class DefaultGroupsMatrixTestCase(TestCase):
                 self.assertEqual(sorted(group_permissions(name) - administrator), [])
 
     def test_frozen_matrices_of_the_migrations_match_the_code(self):
-        """Matrice de 0006, + ajouts de 0010, - retraits de 0011, + ajouts de 0013 = matrice du code."""
+        """Matrice de 0006, + ajouts de 0010, - retraits de 0011, + ajouts de 0013 et de 0017 = matrice du code."""
         loader = MigrationLoader(connection)
         self.assertIn(MIGRATION, loader.disk_migrations)
         self.assertIn(PORTAL_MIGRATION, loader.disk_migrations)
         self.assertIn(TICKET_TYPES_MIGRATION, loader.disk_migrations)
         self.assertIn(RIGHTS_READING_MIGRATION, loader.disk_migrations)
-        self.assertEqual(matrix_0013(),
+        self.assertIn(ACTIVITY_MIGRATION, loader.disk_migrations)
+        self.assertEqual(matrix_0017(),
                          {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
 
 
@@ -325,7 +335,7 @@ class RightsReadingMigrationTestCase(TransactionTestCase):
 
     def test_forward_gives_the_reading_to_administrator_only(self):
         self.migrate(RIGHTS_READING_MIGRATION)
-        self.assertEqual(self.matrix(), {name: set(values) for name, values in perms.DEFAULT_GROUP_PERMISSIONS.items()})
+        self.assertEqual(self.matrix(), matrix_0013())
         for permission in (perms.GROUP_VIEW, perms.PERMISSION_CHANGE_VIEW, perms.TEMPORARY_GRANT_VIEW):
             with self.subTest(permission=permission):
                 self.assertIn(permission, group_permissions(perms.GROUP_ADMINISTRATOR))

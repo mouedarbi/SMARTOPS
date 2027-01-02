@@ -27,7 +27,7 @@ from accounts.rights import permanent_permissions
 ACTIONS = {'view': _("Consulter"), 'add': _("Ajouter"), 'change': _("Modifier"), 'delete': _("Supprimer")}
 
 # Composants techniques : leurs permissions n'ouvrent aucun écran de SMARTOPS, elles ne sont pas proposées.
-TECHNICAL_APPS = frozenset({'admin', 'contenttypes', 'sessions', 'token_blacklist', 'axes', 'schedule',
+TECHNICAL_APPS = frozenset({'admin', 'contenttypes', 'sessions', 'token_blacklist', 'axes', 'auditlog', 'schedule',
                             'notifications'})
 
 SOURCE_INDIVIDUAL = 'individual'

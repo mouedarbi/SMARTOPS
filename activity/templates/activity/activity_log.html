@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Journal d'activité" %} | SMARTOPS{% endblock %}
+{% block page_title %}{% trans "Journal d'activité" %}{% endblock %}
+
+{% block content %}
+<div class="w-full">
+    <form method="get" class="mb-6 flex flex-wrap items-end gap-3" aria-label="{% trans 'Filtrer le journal' %}">
+        <div>
+            <label for="filter-user" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Auteur" %}</label>
+            <select id="filter-user" name="user" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+                <option value="">{% trans "Tous les auteurs" %}</option>
+                {% for u in users %}<option value="{{ u.pk }}"{% if user_filter == u.pk|stringformat:"d" %} selected{% endif %}>{{ u.username }}</option>{% endfor %}
+                <option value="system"{% if user_filter == 'system' %} selected{% endif %}>{% trans "Système ou non connecté" %}</option>
+            </select>
+        </div>
+        <div>
+            <label for="filter-action" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Action" %}</label>
+            <select id="filter-action" name="action" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+                <option value="">{% trans "Toutes les actions" %}</option>
+                {% for code, label in actions %}<option value="{{ code }}"{% if action_filter == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="filter-from" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Du" %}</label>
+            <input id="filter-from" type="date" name="from" value="{{ from_filter }}" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+        <div>
+            <label for="filter-to" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Au" %}</label>
+            <input id="filter-to" type="date" name="to" value="{{ to_filter }}" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+        <div>
+            <label for="filter-q" class="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{% trans "Élément" %}</label>
+            <input id="filter-q" type="search" name="q" value="{{ q }}" placeholder="{% trans 'Nom contenant…' %}" class="px-4 py-2 rounded-xl border border-slate-200 text-sm">
+        </div>
+        <button type="submit" class="px-5 py-2 bg-slate-900 text-white text-sm font-bold rounded-xl">{% trans "Filtrer" %}</button>
+        {% if query %}<a href="{% url 'activity_log' %}" class="px-3 py-2 text-sm font-bold text-slate-500 hover:text-blue-600">{% trans "Effacer les filtres" %}</a>{% endif %}
+    </form>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto">
+        <table class="w-full text-start border-collapse">
+            <thead>
+                <tr class="bg-slate-50/50 border-b border-slate-100">
+                    <th scope="col" class="px-6 py-4 text-start text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Date" %}</th>
+                    <th scope="col" class="px-6 py-4 text-start text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Auteur" %}</th>
+                    <th scope="col" class="px-6 py-4 text-start text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Action" %}</th>
+                    <th scope="col" class="px-6 py-4 text-start text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Élément" %}</th>
+                    <th scope="col" class="px-6 py-4 text-start text-[10px] font-black uppercase tracking-widest text-slate-400">{% trans "Détail" %}</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-50">
+                {% for row in rows %}
+                <tr class="align-top" data-entry="{{ row.entry.pk }}">
+                    <td class="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">{{ row.entry.timestamp|date:"d/m/Y H:i:s" }}</td>
+                    <td class="px-6 py-4 text-sm font-bold text-slate-800">{% if row.actor %}<bdi>{{ row.actor }}</bdi>{% else %}<span class="text-slate-400">{% trans "Non connecté" %}</span>{% endif %}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap {% if row.entry.event == 'login_failed' or row.entry.event == '' and row.entry.action == 2 %}bg-rose-50 text-rose-600{% elif row.entry.event == '' and row.entry.action == 0 %}bg-emerald-50 text-emerald-700{% elif row.entry.event == 'login' or row.entry.event == 'logout' %}bg-slate-100 text-slate-600{% elif row.entry.event %}bg-amber-50 text-amber-700{% else %}bg-blue-50 text-blue-600{% endif %}">{{ row.action }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        <span class="block text-xs text-slate-400">{{ row.kind }}</span>
+                        <span class="font-bold text-slate-800"><bdi>{{ row.entry.object_repr|truncatechars:120 }}</bdi></span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-slate-600">
+                        {% if row.entry.remote_addr %}<span class="text-xs text-slate-400">{% trans "Adresse IP" %} : <bdi dir="ltr">{{ row.entry.remote_addr }}</bdi></span>{% endif %}
+                        {% if row.rights %}
+                        <details{% if row.rights|length < 4 %} open{% endif %}>
+                            <summary class="cursor-pointer font-bold">{{ row.rights_kind }} ({{ row.rights|length }})</summary>
+                            <ul class="mt-2 space-y-1">{% for right in row.rights %}<li>{{ right }}</li>{% endfor %}</ul>
+                        </details>
+                        {% endif %}
+                        {% if row.changes %}
+                        <details{% if row.entry.action == 1 and row.changes|length < 4 %} open{% endif %}>
+                            <summary class="cursor-pointer font-bold">{% blocktrans count count=row.changes|length %}{{ count }} champ{% plural %}{{ count }} champs{% endblocktrans %}</summary>
+                            <ul class="mt-2 space-y-1">
+                                {% for change in row.changes %}
+                                <li><span class="text-slate-400">{{ change.label }} :</span> {% if row.entry.action == 0 %}<bdi>{{ change.new }}</bdi>{% elif row.entry.action == 2 and change.new == '—' %}<bdi>{{ change.old }}</bdi>{% else %}<bdi>{{ change.old }}</bdi> <span class="inline-block rtl:rotate-180" aria-label="{% trans 'devient' %}">→</span> <bdi class="font-bold">{{ change.new }}</bdi>{% endif %}</li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="px-6 py-10 text-center text-sm text-slate-400">{% trans "Aucune activité ne correspond à ces filtres." %}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4 flex items-center gap-3 text-sm" aria-label="{% trans 'Pages du journal' %}">
+        {% if page_obj.has_previous %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="text-blue-600 font-bold">{% trans "Plus récents" %}</a>{% endif %}
+        <span class="text-slate-400">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?{% if query %}{{ query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="text-blue-600 font-bold">{% trans "Plus anciens" %}</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

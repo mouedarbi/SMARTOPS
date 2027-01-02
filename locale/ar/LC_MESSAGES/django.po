@@ -4888,3 +4888,110 @@ msgstr "لا تملك هذه الصلاحية"
 #, python-format
 msgid "Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s)."
 msgstr "صلاحية مخصصة للمستخدم الفائق: لا يمكن منحها لدور أو لمستخدم (%(names)s)."
+
+#: activity
+msgid "Adresse IP"
+msgstr "عنوان IP"
+
+#: activity
+msgid "Au"
+msgstr "إلى"
+
+#: activity
+msgid "Du"
+msgstr "من"
+
+#: activity
+msgid "Aucune activité ne correspond à ces filtres."
+msgstr "لا يوجد نشاط يطابق عوامل التصفية هذه."
+
+#: activity
+msgid "Création"
+msgstr "إنشاء"
+
+#: activity
+msgid "Suppression"
+msgstr "حذف"
+
+#: activity
+msgid "Droits ajoutés"
+msgstr "صلاحيات مضافة"
+
+#: activity
+msgid "Droits retirés"
+msgstr "صلاحيات مسحوبة"
+
+#: activity
+msgid "Détail"
+msgstr "التفاصيل"
+
+#: activity
+msgid "Effacer les filtres"
+msgstr "مسح عوامل التصفية"
+
+#: activity
+msgid "Filtrer le journal"
+msgstr "تصفية السجل"
+
+#: activity
+msgid "Journal d'activité"
+msgstr "سجل النشاط"
+
+#: activity
+msgid "Mot de passe changé"
+msgstr "تم تغيير كلمة المرور"
+
+#: activity
+msgid "Nom contenant…"
+msgstr "الاسم يحتوي على…"
+
+#: activity
+msgid "Non connecté"
+msgstr "غير مسجل الدخول"
+
+#: activity
+msgid "Pages du journal"
+msgstr "صفحات السجل"
+
+#: activity
+msgid "Système ou non connecté"
+msgstr "النظام أو غير مسجل الدخول"
+
+#: activity
+msgid "Tous les auteurs"
+msgstr "جميع الكُتّاب"
+
+#: activity
+msgid "Toutes les actions"
+msgstr "جميع الإجراءات"
+
+#: activity
+msgid "devient"
+msgstr "يصبح"
+
+#: activity
+msgid "non"
+msgstr "لا"
+
+#: activity
+msgid "oui"
+msgstr "نعم"
+
+#: activity
+msgid "Échec de connexion"
+msgstr "فشل تسجيل الدخول"
+
+#: activity
+msgid "Événement"
+msgstr "الحدث"
+
+#: activity
+#, python-format
+msgid "%(count)s champ"
+msgid_plural "%(count)s champs"
+msgstr[0] "لا حقول"
+msgstr[1] "حقل واحد"
+msgstr[2] "حقلان"
+msgstr[3] "%(count)s حقول"
+msgstr[4] "%(count)s حقلًا"
+msgstr[5] "%(count)s حقل"

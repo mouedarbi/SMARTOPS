@@ -31,9 +31,21 @@ SYSTEM_LABEL = 'système'
 TRACKED_FLAGS = {'is_superuser': False, 'is_staff': False, 'is_active': True}
 
 
+class RequestActor:
+    """
+    Auteur d'une requête, lu au moment du changement : l'API n'identifie l'utilisateur (jeton JWT) qu'après les
+    middlewares, et le pose alors sur la requête.
+    """
+
+    def __init__(self, request):
+        self.request = request
+
+
 def current_actor():
     """Auteur des changements en cours : un utilisateur connecté, ou None (« système »)."""
     user = ACTOR.get()
+    if isinstance(user, RequestActor):
+        user = getattr(user.request, 'user', None)
     if user is None or not getattr(user, 'is_authenticated', False):
         return None
     return user
@@ -72,6 +84,8 @@ def _write(rows):
     PermissionChange.objects.bulk_create([
         PermissionChange(actor=actor, actor_label=label, **row) for row in rows
     ])
+    from activity.recorder import record_rights
+    record_rights(rows)
 
 
 # --- Relations plusieurs-à-plusieurs : groupes d'un utilisateur, permissions d'un utilisateur ou d'un groupe ---

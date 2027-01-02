@@ -31,6 +31,9 @@ TEMPORARY_GRANT_VIEW = 'accounts.view_temporarygrant'  # droits temporaires
 GROUP_VIEW = 'auth.view_group'
 GROUP_CHANGE = 'auth.change_group'
 
+# --- Journal d'activité (activity.ActivityEntry) ---
+ACTIVITY_VIEW = 'activity.view_activityentry'
+
 # --- Système (system.SystemConfiguration) ---
 DASHBOARD_VIEW = 'system.view_dashboard'  # métier
 DASHBOARD_LAYOUT_CHANGE = 'system.change_dashboard_layout'  # métier
@@ -134,6 +137,7 @@ _ADMINISTRATOR_ONLY_PERMISSIONS = (
     TECHNICIAN_PORTAL_ACCESS,
     # Lecture des rôles, de l'historique et des droits temporaires (écrans de la phase 10, E3). Migration 0013.
     GROUP_VIEW, PERMISSION_CHANGE_VIEW, TEMPORARY_GRANT_VIEW,
+    ACTIVITY_VIEW,  # Migration 0017.
 )
 DEFAULT_GROUP_PERMISSIONS = {
     GROUP_ADMINISTRATOR: frozenset(_MANAGER_PERMISSIONS + _ADMINISTRATOR_ONLY_PERMISSIONS),

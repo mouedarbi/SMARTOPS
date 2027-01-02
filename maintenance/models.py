@@ -576,4 +576,5 @@ def create_technician_profile(sender, instance, created, **kwargs):
             technician.is_active = True
             technician.save(update_fields=['is_active'])
     else:
-        Technician.objects.filter(user=instance, is_active=True).update(is_active=False)
+        from activity.recorder import tracked_update
+        tracked_update(Technician.objects.filter(user=instance, is_active=True), is_active=False)

@@ -26,6 +26,15 @@ class SmartOpsTokenObtainPairSerializer(TokenObtainPairSerializer):
         token = super().get_token(user)
         token['role'] = user.role
         return token
+
+    def validate(self, attrs):
+        """Connexion de l'application mobile : notée dans le journal d'activité (aucun signal de Django ici)."""
+        from activity.models import ActivityEntry
+        from activity.recorder import record_user_event
+        data = super().validate(attrs)
+        record_user_event(ActivityEntry.LOGIN, self.user, self.context.get('request'), actor=self.user)
+        return data
+
 from inventory.models import Client, Building, EquipmentType, EquipmentTypeField, Equipment
 from maintenance.models import (ASSIGNABLE_TECHNICIANS, InterventionPhoto, MaintenanceTicket, Technician, ticket_type_allows_overlap,
                                 ticket_types)
