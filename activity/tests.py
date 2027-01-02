@@ -298,6 +298,7 @@ class ScreenTestCase(ActivityTestCase):
         entry = entries(EquipmentType).get()
         self.client.force_login(self.root)
         self.assertEqual(self.client.get(reverse('admin:activity_activityentry_changelist')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('admin:activity_activityentry_changelist'), {'q': 'Pompe'}).status_code, 200)
         self.assertEqual(self.client.get(reverse('admin:activity_activityentry_change', args=[entry.pk])).status_code, 200)
         self.assertEqual(self.client.post(reverse('admin:activity_activityentry_delete', args=[entry.pk]),
                                           {'post': 'yes'}).status_code, 403)
