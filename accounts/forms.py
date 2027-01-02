@@ -9,7 +9,7 @@ Description : Formulaires pour la gestion des utilisateurs, des rôles (groupes)
 """
 
 from django import forms
-from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
 from django.utils import timezone
@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _
 
 from .backends import NEVER_TEMPORARY
 from .models import CustomUser
-from .permissions import MANAGE_USER_PERMISSIONS, has_permissions
+from .permissions import MANAGE_USER_PERMISSIONS, has_any_access, has_permissions
 from .rights import DEFAULT_GROUP_NAMES, password_lock_reason, rights_lock_reason
 from .rights_display import all_permissions, group_inherited, hidden_permission_ids, permission_grid
 
@@ -34,6 +34,17 @@ def _ids(values):
         if str(value).isdigit():
             result.add(int(value))
     return result
+
+
+class LoginForm(AuthenticationForm):
+    """Connexion : refusée, sans ouvrir de session, à un compte qui n'a accès à aucun écran."""
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not has_any_access(user):
+            raise forms.ValidationError(
+                _("Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."),
+                code='no_access')
 
 
 class CustomUserForm(forms.ModelForm):

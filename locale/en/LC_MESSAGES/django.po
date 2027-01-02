@@ -4833,3 +4833,7 @@ msgstr "You cannot change the password of a user who has permissions you do not 
 #: accounts/templates/accounts/user_form.html
 msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
 msgstr "The email cannot be changed: it can be used to reset the password of this account, which has permissions you do not have."
+
+#: accounts/forms.py
+msgid "Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."
+msgstr "Your account has no access to any SMARTOPS screen. Ask an administrator to check your role."

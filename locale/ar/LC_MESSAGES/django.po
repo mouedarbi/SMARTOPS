@@ -4871,3 +4871,7 @@ msgstr "لا يمكنك تغيير كلمة مرور مستخدم لديه صل�
 #: accounts/templates/accounts/user_form.html
 msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
 msgstr "لا يمكن تعديل البريد الإلكتروني: فهو يسمح بإعادة تعيين كلمة مرور هذا الحساب الذي لديه صلاحيات لا تملكها."
+
+#: accounts/forms.py
+msgid "Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."
+msgstr "ليس لحسابك حق الوصول إلى أي شاشة في SMARTOPS. اطلب من مدير التحقق من دورك."

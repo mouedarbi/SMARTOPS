@@ -31,7 +31,7 @@
                 
                 {% if form.errors %}
                 <div class="mb-6 p-4 bg-red-50 rounded-2xl border border-red-100 text-red-600 text-xs font-bold">
-                    {% trans "Identifiant ou mot de passe incorrect." %}
+                    {% if form.non_field_errors.as_data.0.code == 'no_access' %}{{ form.non_field_errors.0 }}{% else %}{% trans "Identifiant ou mot de passe incorrect." %}{% endif %}
                 </div>
                 {% endif %}
 
