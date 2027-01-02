@@ -166,7 +166,7 @@ class TemporaryGrantTestCase(TestCase):
         grant = self.grant(permission=perms.CLIENT_VIEW)
         with self.assertRaises(RightsError):  # sans manage_user_permissions
             rights.revoke_temporary(fresh(self.manager), grant)
-        own = self.grant(actor=fresh(self.root), user=self.admin, permission=perms.TICKET_DELETE)
+        own = self.grant(actor=fresh(self.root), user=self.admin, permission=perms.CLIENT_VIEW)
         with self.assertRaises(RightsError):  # pas sur ses propres droits
             rights.revoke_temporary(fresh(self.admin), own)
         rights.revoke_temporary(fresh(self.admin), grant)

@@ -318,7 +318,7 @@ def group_list(request):
 
 
 def _group_form(request, group):
-    form = GroupForm(request.POST or None, instance=group)
+    form = GroupForm(request.POST or None, instance=group, actor=request.user)
     if request.method == 'POST' and form.is_valid():
         permissions = form.wanted_permissions()
         try:

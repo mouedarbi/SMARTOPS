@@ -4837,3 +4837,16 @@ msgstr "The email cannot be changed: it can be used to reset the password of thi
 #: accounts/forms.py
 msgid "Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."
 msgstr "Your account has no access to any SMARTOPS screen. Ask an administrator to check your role."
+
+#: accounts/rights.py accounts/rights_display.py
+msgid "réservé au superutilisateur"
+msgstr "superuser only"
+
+#: accounts/rights.py accounts/rights_display.py
+msgid "vous ne possédez pas ce droit"
+msgstr "you do not have this permission"
+
+#: accounts/rights.py accounts/rights_display.py
+#, python-format
+msgid "Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s)."
+msgstr "Permission reserved for the superuser: it cannot be given to a role or a user (%(names)s)."

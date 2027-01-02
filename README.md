@@ -156,7 +156,9 @@ La suppression définitive d'une intervention n'est donnée à aucun rôle : ell
 - **Permissions** : celles que Django crée pour chaque modèle (consulter, ajouter, modifier, supprimer) et des
   permissions métier (`assign_ticket`, `close_ticket`, `access_technician_portal`, `view_dashboard`,
   `install_module`, `manage_user_permissions`, `manage_groups`…). Toutes sont déclarées dans
-  `accounts/permissions.py`, seul endroit où elles sont écrites en toutes lettres.
+  `accounts/permissions.py`, seul endroit où elles sont écrites en toutes lettres. Les grilles ne proposent que
+  celles-ci et celles des modules ; un droit qu'on ne possède pas y est grisé. La suppression définitive d'une
+  intervention est réservée au superutilisateur : elle ne s'accorde pas.
 - **Un écran exige aussi la lecture de ce qu'il affiche** (par exemple, créer une intervention exige de pouvoir
   consulter clients, lieux, équipements et techniciens). Sans le droit : page 403 ; sans connexion : page de
   connexion.

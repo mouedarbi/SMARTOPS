@@ -4875,3 +4875,16 @@ msgstr "لا يمكن تعديل البريد الإلكتروني: فهو يس�
 #: accounts/forms.py
 msgid "Votre compte n'a accès à aucun écran de SMARTOPS. Demandez à un administrateur de vérifier votre rôle."
 msgstr "ليس لحسابك حق الوصول إلى أي شاشة في SMARTOPS. اطلب من مدير التحقق من دورك."
+
+#: accounts/rights.py accounts/rights_display.py
+msgid "réservé au superutilisateur"
+msgstr "مخصص للمستخدم الفائق"
+
+#: accounts/rights.py accounts/rights_display.py
+msgid "vous ne possédez pas ce droit"
+msgstr "لا تملك هذه الصلاحية"
+
+#: accounts/rights.py accounts/rights_display.py
+#, python-format
+msgid "Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s)."
+msgstr "صلاحية مخصصة للمستخدم الفائق: لا يمكن منحها لدور أو لمستخدم (%(names)s)."

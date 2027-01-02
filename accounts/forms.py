@@ -17,9 +17,10 @@ from django.utils.translation import gettext_lazy as _
 
 from .backends import NEVER_TEMPORARY
 from .models import CustomUser
-from .permissions import MANAGE_USER_PERMISSIONS, has_any_access, has_permissions
+from .permissions import MANAGE_USER_PERMISSIONS, SUPERUSER_ONLY, has_any_access, has_permissions
 from .rights import DEFAULT_GROUP_NAMES, password_lock_reason, rights_lock_reason
-from .rights_display import all_permissions, group_inherited, hidden_permission_ids, permission_grid
+from .rights_display import (all_permissions, group_inherited, groups_by_permission, hidden_permission_ids,
+                             permission_grid)
 
 INPUT_CLASS = 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'
 
@@ -124,7 +125,9 @@ class CustomUserForm(forms.ModelForm):
         return [{'group': group, 'checked': group.pk in selected} for group in self.fields['groups'].queryset]
 
     def permission_modules(self):
-        return permission_grid(_ids(self['user_permissions'].value()), group_inherited(self.instance))
+        held = set(self.instance.user_permissions.values_list('pk', flat=True)) if self.instance.pk else set()
+        return permission_grid(_ids(self['user_permissions'].value()), self.actor, held,
+                               group_inherited(self.instance), groups_by_permission())
 
 class CustomUserCreateForm(CustomUserForm):
     """
@@ -202,8 +205,9 @@ class GroupForm(forms.ModelForm):
         widgets = {'name': forms.TextInput(attrs={'class': INPUT_CLASS})}
         labels = {'name': _("Nom du rôle")}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, actor, **kwargs):
         super().__init__(*args, **kwargs)
+        self.actor = actor
         self.is_default = bool(self.instance.pk) and self.instance.name in DEFAULT_GROUP_NAMES
         if self.is_default:
             self.fields['name'].disabled = True
@@ -219,7 +223,8 @@ class GroupForm(forms.ModelForm):
         return name
 
     def permission_modules(self):
-        return permission_grid(_ids(self['permissions'].value()))
+        held = set(self.instance.permissions.values_list('pk', flat=True)) if self.instance.pk else set()
+        return permission_grid(_ids(self['permissions'].value()), self.actor, held)
 
     def wanted_permissions(self):
         """Permissions saisies, plus celles d'un module non chargé déjà données au rôle (conservées)."""
@@ -244,7 +249,7 @@ class TemporaryGrantForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         never = Q()
-        for code in NEVER_TEMPORARY:
+        for code in NEVER_TEMPORARY | SUPERUSER_ONLY:
             app_label, codename = code.split('.')
             never |= Q(content_type__app_label=app_label, codename=codename)
         never_ids = Permission.objects.filter(never).values_list('pk', flat=True)
