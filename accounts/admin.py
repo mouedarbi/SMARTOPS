@@ -54,7 +54,15 @@ class UserRightsFormMixin:
 
 
 class RightsUserChangeForm(UserRightsFormMixin, UserChangeForm):
-    pass
+
+    def clean_email(self):
+        """L'e-mail reçoit le lien de réinitialisation du mot de passe : mêmes règles que le mot de passe."""
+        email = self.cleaned_data['email']
+        if 'email' in self.changed_data:
+            reason = rights.password_lock_reason(self.actor, self.instance)
+            if reason:
+                raise forms.ValidationError(reason)
+        return email
 
 
 class RightsUserCreationForm(UserRightsFormMixin, AdminUserCreationForm):
@@ -102,6 +110,14 @@ class CustomUserAdmin(ActorFormMixin, UserAdmin):
     def has_delete_permission(self, request, obj=None):
         """Pas de suppression définitive d'un compte."""
         return False
+
+    def has_change_permission(self, request, obj=None):
+        """Écran du mot de passe : mêmes règles que celui de l'application (accounts.rights.password_lock_reason)."""
+        match = request.resolver_match
+        if (obj is not None and match is not None and match.url_name == 'auth_user_password_change'
+                and rights.password_lock_reason(request.user, obj)):
+            return False
+        return super().has_change_permission(request, obj)
 
 
 class RightsGroupAdmin(ActorFormMixin, GroupAdmin):

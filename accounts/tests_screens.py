@@ -509,7 +509,8 @@ class UserFormScreenTestCase(TestCase):
         self.client.force_login(self.admin)
         technicians = str(Group.objects.get(name=perms.GROUP_TECHNICIAN).pk)
         data = {'username': 'f_new', 'email': 'new@example.com', 'language': 'fr', 'is_active': 'on',
-                'password': 'Une-phrase-de-passe-42', 'groups': [technicians, str(self.extra.pk)],
+                'password': 'Une-phrase-de-passe-42',
+                'password_confirm': 'Une-phrase-de-passe-42', 'groups': [technicians, str(self.extra.pk)],
                 'user_permissions': [str(permission(perms.BUILDING_VIEW).pk)]}
         response = self.client.post(reverse('user_create'), data)
         new = CustomUser.objects.get(username='f_new')

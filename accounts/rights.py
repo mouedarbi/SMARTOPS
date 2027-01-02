@@ -13,6 +13,7 @@ Description : Service de gestion des droits (groupes, permissions, drapeaux d'un
                 superutilisateur, dont les droits ne dépendent pas de ses groupes) ;
               - on n'accorde que ce qu'on possède en permanent (permissions directes ou de groupe : les droits
                 temporaires ne comptent pas) ;
+              - on ne change le mot de passe que d'un compte dont on possède tous les droits (password_lock_reason) ;
               - le dernier superutilisateur actif ne perd ni is_superuser ni is_active.
               Les changements sont historisés par accounts.audit, avec l'auteur passé au service.
               Droits temporaires (D14) : grant_temporary / revoke_temporary, mêmes règles, plus : jamais la
@@ -27,6 +28,7 @@ from django.contrib.auth.backends import ModelBackend
 from django.contrib.auth.models import Permission
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
 
@@ -92,6 +94,24 @@ def rights_lock_reason(actor, user):
     current = type(user)._default_manager.get(pk=user.pk)
     if current.is_superuser and not _is_active_superuser(actor):
         return _("Seul un superutilisateur peut modifier les droits d'un superutilisateur.")
+    return None
+
+
+def password_lock_reason(actor, user):
+    """
+    Raison pour laquelle `actor` ne peut pas changer le mot de passe de `user`, ou None. Connaître le mot de passe
+    d'un compte, c'est pouvoir en exercer les droits : il faut les posséder soi-même (en permanent), et seul un
+    superutilisateur actif agit sur un superutilisateur. Son propre mot de passe n'est pas concerné.
+    """
+    if actor.pk == user.pk or _is_active_superuser(actor):
+        return None
+    current = type(user)._default_manager.get(pk=user.pk)
+    if current.is_superuser:
+        return _("Seul un superutilisateur peut changer le mot de passe d'un superutilisateur.")
+    # Lus en base, et non par les backends : un compte suspendu peut être réactivé avec ses droits.
+    held = Permission.objects.filter(Q(user=current) | Q(group__user=current)).select_related('content_type')
+    if ({_label(p) for p in held} | current.get_all_permissions()) - permanent_permissions(actor):
+        return _("Vous ne pouvez pas changer le mot de passe d'un utilisateur qui a des droits que vous n'avez pas.")
     return None
 
 

@@ -16,6 +16,7 @@ urlpatterns = [
     path('users/add/', views.user_create, name='user_create'),
     path('users/<int:pk>/', views.user_detail, name='user_detail'),
     path('users/<int:pk>/edit/', views.user_edit, name='user_edit'),
+    path('users/<int:pk>/password/', views.user_password, name='user_password'),
     path('users/<int:pk>/delete/', views.user_delete, name='user_delete'),
     path('users/<int:pk>/temporary/', views.temporary_grant_create, name='temporary_grant_create'),
     path('users/<int:pk>/temporary/<int:grant_pk>/revoke/', views.temporary_grant_revoke,

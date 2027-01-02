@@ -207,7 +207,8 @@ class UnloadedModuleRightsTestCase(TestCase):
 
     def test_new_account_cannot_receive_a_hidden_permission(self):
         data = {'username': 'm_new', 'email': 'new@example.com', 'language': 'fr', 'is_active': 'on',
-                'password': 'Une-phrase-de-passe-42', 'user_permissions': [str(self.permissions['change_releve'].pk)]}
+                'password': 'Une-phrase-de-passe-42',
+                'password_confirm': 'Une-phrase-de-passe-42', 'user_permissions': [str(self.permissions['change_releve'].pk)]}
         self.assertEqual(self.client.post(reverse('user_create'), data).status_code, 200)
         self.assertFalse(CustomUser.objects.filter(username='m_new').exists())
         data['user_permissions'] = []

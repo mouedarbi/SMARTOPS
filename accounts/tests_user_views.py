@@ -58,6 +58,7 @@ class UserViewsAccessTestCase(TestCase):
         'user_list': ('get', (perms.USER_VIEW,), 200),
         'user_create': ('get', (perms.USER_ADD,), 200),
         'user_edit': ('get', (perms.USER_CHANGE, perms.USER_VIEW), 200),
+        'user_password': ('get', (perms.USER_CHANGE, perms.USER_VIEW), 200),
         'user_delete': ('post', (perms.USER_DELETE,), 302),
     }
 
@@ -65,6 +66,10 @@ class UserViewsAccessTestCase(TestCase):
         self.root = CustomUser.objects.create_superuser(username='v_root', email='root@example.com', password='pass')
 
     def url(self, name):
+        if name == 'user_password':  # compte sans droit : on ne change que le mot de passe d'un compte « en dessous »
+            target = CustomUser.objects.create_user(username=f'v_target_{CustomUser.objects.count()}',
+                                                    password='pass', role=None)
+            return reverse(name, args=[target.pk])
         if name in ('user_edit', 'user_delete'):
             target = CustomUser.objects.create_user(username=f'v_target_{CustomUser.objects.count()}',
                                                     password='pass', role='technician')
@@ -155,7 +160,7 @@ class UserViewsAccessTestCase(TestCase):
         from accounts import views
         expected = {'user_list': (perms.USER_VIEW,), 'user_create': (perms.USER_ADD,),
                     'user_edit': (perms.USER_CHANGE, perms.USER_VIEW), 'user_delete': (perms.USER_DELETE,),
-                    'my_profile': ()}
+                    'user_password': (perms.USER_CHANGE, perms.USER_VIEW), 'my_profile': ()}
         for name, required in expected.items():
             with self.subTest(view=name):
                 self.assertEqual(getattr(views, name).required_permissions, required)
@@ -302,7 +307,8 @@ class UserScreensRightsTestCase(TestCase):
         creator = bare_user('s_creator', perms.USER_VIEW, perms.USER_ADD)
         self.client.force_login(creator)
         data = {'username': 's_new', 'email': 'new@example.com', 'language': 'fr', 'is_active': 'on',
-                'password': 'Une-phrase-de-passe-42', 'groups': [technicians]}
+                'password': 'Une-phrase-de-passe-42',
+                'password_confirm': 'Une-phrase-de-passe-42', 'groups': [technicians]}
         # Sans la gestion des droits : compte créé, sans aucun groupe (les groupes ne sont pas proposés).
         self.assertEqual(self.client.post(reverse('user_create'), data).status_code, 302)
         self.assertFalse(CustomUser.objects.get(username='s_new').groups.exists())

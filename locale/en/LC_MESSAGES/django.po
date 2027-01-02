@@ -4821,3 +4821,15 @@ msgstr "Default permissions of a module"
 #: accounts/models.py:303
 msgid "Droits par défaut des modules"
 msgstr "Default permissions of the modules"
+
+#: accounts/rights.py
+msgid "Seul un superutilisateur peut changer le mot de passe d'un superutilisateur."
+msgstr "Only a superuser can change the password of a superuser."
+
+#: accounts/rights.py
+msgid "Vous ne pouvez pas changer le mot de passe d'un utilisateur qui a des droits que vous n'avez pas."
+msgstr "You cannot change the password of a user who has permissions you do not have."
+
+#: accounts/templates/accounts/user_form.html
+msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
+msgstr "The email cannot be changed: it can be used to reset the password of this account, which has permissions you do not have."

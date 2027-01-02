@@ -4859,3 +4859,15 @@ msgstr "الصلاحيات الافتراضية لوحدة"
 #: accounts/models.py:303
 msgid "Droits par défaut des modules"
 msgstr "الصلاحيات الافتراضية للوحدات"
+
+#: accounts/rights.py
+msgid "Seul un superutilisateur peut changer le mot de passe d'un superutilisateur."
+msgstr "لا يمكن سوى لمستخدم فائق تغيير كلمة مرور مستخدم فائق."
+
+#: accounts/rights.py
+msgid "Vous ne pouvez pas changer le mot de passe d'un utilisateur qui a des droits que vous n'avez pas."
+msgstr "لا يمكنك تغيير كلمة مرور مستخدم لديه صلاحيات لا تملكها."
+
+#: accounts/templates/accounts/user_form.html
+msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
+msgstr "لا يمكن تعديل البريد الإلكتروني: فهو يسمح بإعادة تعيين كلمة مرور هذا الحساب الذي لديه صلاحيات لا تملكها."

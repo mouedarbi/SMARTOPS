@@ -11,11 +11,18 @@
         <a href="{% url 'user_list' %}" aria-label="{% trans 'Retour à la liste des utilisateurs' %}" class="h-12 w-12 rounded-2xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-400 hover:text-blue-600 transition">
             <i class="las la-arrow-left text-xl" aria-hidden="true"></i>
         </a>
+        <div class="flex flex-wrap gap-3">
+        {% if can_change_password %}
+        <a href="{% url 'user_password' shown_user.pk %}" data-action="user-password" class="px-6 py-3 bg-white text-slate-700 font-bold rounded-2xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
+            <i class="las la-key text-xl" aria-hidden="true"></i>{% trans "Changer le mot de passe" %}
+        </a>
+        {% endif %}
         {% if can_change %}
         <a href="{% url 'user_edit' shown_user.pk %}" data-action="user-edit" class="px-6 py-3 bg-slate-900 text-white font-bold rounded-2xl hover:bg-black transition flex items-center gap-2">
             <i class="las la-edit text-xl" aria-hidden="true"></i>{% trans "Modifier" %}
         </a>
         {% endif %}
+        </div>
     </div>
 
     {# Identité et statuts #}
