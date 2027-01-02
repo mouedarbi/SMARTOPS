@@ -1,15 +1,16 @@
-{% load i18n %}{# Grille de permissions par module. Variables : modules (rights_display.by_module), field_name. #}
-<div class="space-y-2" data-permission-grid="{{ field_name }}">
+{% load i18n %}{# Grille de permissions par module. Variables : modules (rights_display.permission_grid), field_name. #}
+<div class="space-y-2" data-permission-grid="{{ field_name }}" data-inherited-text="{% blocktrans with names="__names__" %}déjà donné par : {{ names }}{% endblocktrans %}">
     {% for module in modules %}
     <details class="border border-slate-100 rounded-2xl px-4 py-3" data-module="{{ module.app_label }}">
-        <summary class="cursor-pointer font-bold text-slate-700">{{ module.label }}</summary>
+        <summary class="cursor-pointer font-bold text-slate-700">{{ module.label }} <span class="text-xs text-slate-400" dir="ltr" data-count></span></summary>
         <ul class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
             {% for row in module.permissions %}
             <li>
                 <label class="flex items-start gap-2 text-sm text-slate-700">
-                    <input type="checkbox" name="{{ field_name }}" value="{{ row.permission.pk }}" data-code="{{ row.code }}"{% if row.checked %} checked{% endif %} class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600">
+                    <input type="checkbox" autocomplete="off" name="{{ field_name }}" value="{{ row.permission.pk }}" data-groups="{{ row.groups|join:" " }}"{% if row.locked %} data-locked="1"{% endif %}{% if row.checked %} data-individual="1"{% endif %} data-code="{{ row.code }}"{% if row.checked or row.inherited %} checked{% endif %}{% if not row.checked %}{% if row.inherited or row.locked %} disabled{% endif %}{% endif %} class="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span>{{ row.label }} <span class="text-[10px] text-slate-400">{{ row.code }}</span>
-                    {% if row.inherited %}<span class="block text-[10px] font-bold text-blue-600" data-inherited="{{ row.code }}">{% blocktrans with names=row.inherited|join:", " %}déjà donné par : {{ names }}{% endblocktrans %}</span>{% endif %}
+                    <span class="block text-[10px] font-bold text-blue-600" data-inherited-note{% if row.inherited %} data-inherited="{{ row.code }}"{% else %} hidden{% endif %}>{% if row.inherited %}{% blocktrans with names=row.inherited|join:", " %}déjà donné par : {{ names }}{% endblocktrans %}{% endif %}</span>
+                    {% if row.locked %}<span class="block text-[10px] font-bold text-amber-700" data-lock-reason>{{ row.locked }}</span>{% endif %}
                     </span>
                 </label>
             </li>
@@ -18,3 +19,35 @@
     </details>
     {% endfor %}
 </div>
+<script>
+// Droits donnés par les groupes cochés : cochés et grisés, donc jamais envoyés comme droits individuels.
+(function () {
+    const grid = document.querySelector('[data-permission-grid]');
+    const boxes = Array.from(grid.querySelectorAll('input[type="checkbox"]'));
+    const groups = Array.from(document.querySelectorAll('#user-groups-field input[name="groups"]'));
+
+    function refresh() {
+        const chosen = new Map(groups.filter(g => g.checked).map(g => [g.value, g.dataset.name]));
+        boxes.forEach(box => {
+            const names = box.dataset.groups.split(' ').filter(id => chosen.has(id)).map(id => chosen.get(id));
+            const individual = box.dataset.individual === '1';
+            box.checked = individual || names.length > 0;
+            box.disabled = !individual && (names.length > 0 || box.dataset.locked === '1');
+            const note = box.closest('label').querySelector('[data-inherited-note]');
+            note.hidden = names.length === 0;
+            note.textContent = names.length ? grid.dataset.inheritedText.replace('__names__', names.join(', ')) : '';
+        });
+        grid.querySelectorAll('details').forEach(module => {
+            const all = Array.from(module.querySelectorAll('input[type="checkbox"]'));
+            module.querySelector('[data-count]').textContent = all.filter(b => b.checked).length + ' / ' + all.length;
+        });
+    }
+
+    boxes.forEach(box => box.addEventListener('change', () => {
+        box.dataset.individual = box.checked ? '1' : '';
+        refresh();
+    }));
+    groups.forEach(group => group.addEventListener('change', refresh));
+    refresh();
+})();
+</script>

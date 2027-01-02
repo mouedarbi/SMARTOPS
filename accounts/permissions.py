@@ -81,6 +81,11 @@ TICKET_TYPE_DELETE = 'maintenance.delete_tickettype'
 PHOTO_ADD = 'maintenance.add_interventionphoto'
 PHOTO_DELETE = 'maintenance.delete_interventionphoto'
 
+# Réservées au superutilisateur : jamais accordées, ni à un rôle, ni à un utilisateur, ni temporairement.
+SUPERUSER_ONLY = frozenset({TICKET_DELETE})
+# Utilisée par la seule administration Django (les écrans des rôles exigent manage_groups) : non proposée.
+DJANGO_ADMIN_ONLY = frozenset({GROUP_CHANGE})
+
 # Permissions métier déclarées dans un `Meta.permissions` : (constante, modèle porteur « app_label.Model »).
 BUSINESS_PERMISSIONS = (
     (MANAGE_USER_PERMISSIONS, 'accounts.CustomUser'),

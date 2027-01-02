@@ -13,6 +13,7 @@ Description : Service de gestion des droits (groupes, permissions, drapeaux d'un
                 superutilisateur, dont les droits ne dépendent pas de ses groupes) ;
               - on n'accorde que ce qu'on possède en permanent (permissions directes ou de groupe : les droits
                 temporaires ne comptent pas) ;
+              - un droit réservé au superutilisateur (SUPERUSER_ONLY) ne s'accorde pas, même par un superutilisateur ;
               - on ne change le mot de passe que d'un compte dont on possède tous les droits (password_lock_reason) ;
               - le dernier superutilisateur actif ne perd ni is_superuser ni is_active.
               Les changements sont historisés par accounts.audit, avec l'auteur passé au service.
@@ -35,7 +36,7 @@ from django.utils.translation import gettext as _, ngettext
 from accounts import audit
 from accounts.audit import acting_as
 from accounts.backends import NEVER_TEMPORARY
-from accounts.permissions import MANAGE_GROUPS, MANAGE_USER_PERMISSIONS, ROLE_GROUPS
+from accounts.permissions import MANAGE_GROUPS, MANAGE_USER_PERMISSIONS, ROLE_GROUPS, SUPERUSER_ONLY
 
 FLAGS = ('is_superuser', 'is_staff', 'is_active')
 SUPERUSER_ONLY_FLAGS = ('is_superuser', 'is_staff')
@@ -80,6 +81,14 @@ def _check_owned(actor, permissions):
     if missing:
         raise RightsError(_("Vous ne pouvez accorder que des droits que vous possédez : %(missing)s.")
                           % {'missing': ', '.join(missing)})
+
+
+def _check_grantable(permissions):
+    """Refuse les permissions réservées au superutilisateur, quel que soit celui qui les accorde."""
+    reserved = sorted({_label(p) for p in permissions} & SUPERUSER_ONLY)
+    if reserved:
+        raise RightsError(_("Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s).")
+                          % {'names': ', '.join(reserved)})
 
 
 def rights_lock_reason(actor, user):
@@ -130,6 +139,7 @@ def check_user_change(actor, user, *, add_groups=(), add_permissions=(), flags=N
     if set(changed) & set(SUPERUSER_ONLY_FLAGS) and not _is_active_superuser(actor):
         raise RightsError(_("Seul un superutilisateur peut modifier les statuts superutilisateur et équipe."))
     granted = [_permission(p) for p in add_permissions]
+    _check_grantable(granted)
     for group in add_groups:
         granted.extend(group.permissions.select_related('content_type'))
     _check_owned(actor, granted)
@@ -187,7 +197,9 @@ def check_group_change(actor, group, *, add_permissions=()):
     _require_permanent(actor, MANAGE_GROUPS, _("Vous n'avez pas le droit de gérer les groupes."))
     if group.pk and not _is_active_superuser(actor) and actor.groups.filter(pk=group.pk).exists():
         raise RightsError(_("Personne ne peut modifier un groupe dont il est membre."))
-    _check_owned(actor, [_permission(p) for p in add_permissions])
+    granted = [_permission(p) for p in add_permissions]
+    _check_grantable(granted)
+    _check_owned(actor, granted)
 
 
 def check_group_save(actor, group, permissions):

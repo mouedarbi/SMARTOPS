@@ -448,8 +448,9 @@ class UserFormScreenTestCase(TestCase):
         owner_only.permissions.add(not_owned)
         self.assertRefused(self.edit(self.admin, self.target, groups=[str(owner_only.pk)]))
         self.assertFalse(fresh(self.target).groups.filter(pk=owner_only.pk).exists())
-        # Le superutilisateur possède tout.
-        self.assertEqual(self.edit(self.root, self.target, user_permissions=[str(not_owned.pk)]).status_code, 302)
+        # Droit réservé au superutilisateur : lui-même ne peut pas l'accorder.
+        self.assertRefused(self.edit(self.root, self.target, user_permissions=[str(not_owned.pk)]))
+        self.assertFalse(fresh(self.target).user_permissions.exists())
 
     def test_nobody_changes_their_own_groups_or_permissions(self):
         # Ses propres droits sont en lecture seule : les valeurs envoyées quand même sont ignorées.
@@ -600,7 +601,7 @@ class TemporaryGrantScreenTestCase(TestCase):
 
     def test_revoking_ones_own_grant_is_refused(self):
         root = CustomUser.objects.create_superuser(username='t_root2', email='r2@example.com', password='pass')
-        grant = rights.grant_temporary(root, self.admin, permission=perms.TICKET_DELETE,
+        grant = rights.grant_temporary(root, self.admin, permission=perms.CLIENT_VIEW,
                                        ends_at=timezone.now() + timedelta(days=1), reason='x')
         response = self.client.post(reverse('temporary_grant_revoke', args=[self.admin.pk, grant.pk]), follow=True)
         self.assertContains(response, 'Personne ne peut modifier ses propres droits.')

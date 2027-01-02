@@ -87,7 +87,7 @@
                     <div class="flex flex-wrap gap-4">
                     {% for choice in form.group_choices %}
                         <label class="flex items-center gap-2 text-sm text-slate-700">
-                            <input type="checkbox" name="groups" value="{{ choice.group.pk }}"{% if choice.checked %} checked{% endif %} class="h-4 w-4 rounded border-slate-300 text-blue-600">
+                            <input type="checkbox" name="groups" value="{{ choice.group.pk }}" data-name="{{ choice.group.name }}" autocomplete="off"{% if choice.checked %} checked{% endif %} class="h-4 w-4 rounded border-slate-300 text-blue-600">
                             {{ choice.group.name }}
                         </label>
                     {% endfor %}
