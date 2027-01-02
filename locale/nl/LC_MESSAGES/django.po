@@ -4876,3 +4876,106 @@ msgstr "u hebt dit recht niet"
 #, python-format
 msgid "Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s)."
 msgstr "Recht voorbehouden aan de superuser: het kan niet aan een rol of een gebruiker worden gegeven (%(names)s)."
+
+#: activity
+msgid "Adresse IP"
+msgstr "IP-adres"
+
+#: activity
+msgid "Au"
+msgstr "Tot"
+
+#: activity
+msgid "Du"
+msgstr "Van"
+
+#: activity
+msgid "Aucune activité ne correspond à ces filtres."
+msgstr "Geen activiteit komt overeen met deze filters."
+
+#: activity
+msgid "Création"
+msgstr "Aanmaak"
+
+#: activity
+msgid "Suppression"
+msgstr "Verwijdering"
+
+#: activity
+msgid "Droits ajoutés"
+msgstr "Rechten toegevoegd"
+
+#: activity
+msgid "Droits retirés"
+msgstr "Rechten ingetrokken"
+
+#: activity
+msgid "Détail"
+msgstr "Details"
+
+#: activity
+msgid "Effacer les filtres"
+msgstr "Filters wissen"
+
+#: activity
+msgid "Filtrer le journal"
+msgstr "Logboek filteren"
+
+#: activity
+msgid "Journal d'activité"
+msgstr "Activiteitenlogboek"
+
+#: activity
+msgid "Mot de passe changé"
+msgstr "Wachtwoord gewijzigd"
+
+#: activity
+msgid "Nom contenant…"
+msgstr "Naam bevat…"
+
+#: activity
+msgid "Non connecté"
+msgstr "Niet aangemeld"
+
+#: activity
+msgid "Pages du journal"
+msgstr "Pagina's van het logboek"
+
+#: activity
+msgid "Système ou non connecté"
+msgstr "Systeem of niet aangemeld"
+
+#: activity
+msgid "Tous les auteurs"
+msgstr "Alle auteurs"
+
+#: activity
+msgid "Toutes les actions"
+msgstr "Alle acties"
+
+#: activity
+msgid "devient"
+msgstr "wordt"
+
+#: activity
+msgid "non"
+msgstr "nee"
+
+#: activity
+msgid "oui"
+msgstr "ja"
+
+#: activity
+msgid "Échec de connexion"
+msgstr "Mislukte aanmelding"
+
+#: activity
+msgid "Événement"
+msgstr "Gebeurtenis"
+
+#: activity
+#, python-format
+msgid "%(count)s champ"
+msgid_plural "%(count)s champs"
+msgstr[0] "%(count)s veld"
+msgstr[1] "%(count)s velden"

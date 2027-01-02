@@ -4850,3 +4850,106 @@ msgstr "you do not have this permission"
 #, python-format
 msgid "Droit réservé au superutilisateur : il ne se donne ni à un rôle ni à un utilisateur (%(names)s)."
 msgstr "Permission reserved for the superuser: it cannot be given to a role or a user (%(names)s)."
+
+#: activity
+msgid "Adresse IP"
+msgstr "IP address"
+
+#: activity
+msgid "Au"
+msgstr "To"
+
+#: activity
+msgid "Du"
+msgstr "From"
+
+#: activity
+msgid "Aucune activité ne correspond à ces filtres."
+msgstr "No activity matches these filters."
+
+#: activity
+msgid "Création"
+msgstr "Creation"
+
+#: activity
+msgid "Suppression"
+msgstr "Deletion"
+
+#: activity
+msgid "Droits ajoutés"
+msgstr "Permissions added"
+
+#: activity
+msgid "Droits retirés"
+msgstr "Permissions removed"
+
+#: activity
+msgid "Détail"
+msgstr "Details"
+
+#: activity
+msgid "Effacer les filtres"
+msgstr "Clear filters"
+
+#: activity
+msgid "Filtrer le journal"
+msgstr "Filter the log"
+
+#: activity
+msgid "Journal d'activité"
+msgstr "Activity log"
+
+#: activity
+msgid "Mot de passe changé"
+msgstr "Password changed"
+
+#: activity
+msgid "Nom contenant…"
+msgstr "Name contains…"
+
+#: activity
+msgid "Non connecté"
+msgstr "Not signed in"
+
+#: activity
+msgid "Pages du journal"
+msgstr "Log pages"
+
+#: activity
+msgid "Système ou non connecté"
+msgstr "System or not signed in"
+
+#: activity
+msgid "Tous les auteurs"
+msgstr "All authors"
+
+#: activity
+msgid "Toutes les actions"
+msgstr "All actions"
+
+#: activity
+msgid "devient"
+msgstr "becomes"
+
+#: activity
+msgid "non"
+msgstr "no"
+
+#: activity
+msgid "oui"
+msgstr "yes"
+
+#: activity
+msgid "Échec de connexion"
+msgstr "Failed sign-in"
+
+#: activity
+msgid "Événement"
+msgstr "Event"
+
+#: activity
+#, python-format
+msgid "%(count)s champ"
+msgid_plural "%(count)s champs"
+msgstr[0] "%(count)s field"
+msgstr[1] "%(count)s fields"

@@ -136,6 +136,18 @@ class ContratsConfig(AppConfig):
 mais restent en base : enregistrer un rôle ou un utilisateur ne les efface pas, et la réactivation ou la
 réinstallation les retrouve telles quelles.
 
+### Journal d'activité
+
+Les créations, modifications et suppressions de tous les modèles d'un module actif sont notées dans le journal
+(Paramètres > Journal d'activité), sans rien écrire. Les libellés viennent des `verbose_name` du modèle et de ses champs.
+
+- **Écarter un modèle** (données techniques ou très fréquentes) : `activity_excluded_models = ('Mesure',)` dans
+  l'`AppConfig` du module.
+- **Modification en masse** : `QuerySet.update()` et `bulk_create()` n'envoient aucun signal et ne sont pas notés.
+  Utiliser `activity.recorder.tracked_update(queryset, champ=valeur)` à la place de `update()` quand la trace compte.
+- **Champs sensibles** : un champ dont le nom contient `password`, `secret`, `token`, `api_key`, `license_key`, `iban`…
+  est masqué (le changement est noté, pas la valeur). Donner un tel nom à tout champ confidentiel.
+
 ### Dépendances entre modules
 
 Un module qui a besoin d'un autre le déclare dans le `__init__.py` de son paquet, sans aucun import :

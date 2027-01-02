@@ -169,6 +169,20 @@ La suppression définitive d'une intervention n'est donnée à aucun rôle : ell
 - **Fiche utilisateur** : droits effectifs regroupés par module, chacun avec son origine (individuel, via un rôle,
   temporaire), droits temporaires et historique de tous les changements de droits (qui, quand, quoi).
 
+### Journal d'activité
+
+**Paramètres → Journal d'activité** montre qui a fait quoi, du plus récent au plus ancien, avec des filtres par auteur,
+action, période et nom de l'élément. Il s'appuie sur [django-auditlog](https://github.com/jazzband/django-auditlog).
+
+- **Noté** : créations, modifications (ancienne et nouvelle valeur) et suppressions des données, des comptes, des rôles,
+  de la configuration et des modules ; droits ajoutés ou retirés ; mots de passe changés ; connexions, échecs et
+  déconnexions, avec l'adresse IP. Le nom d'un élément reste lisible après sa suppression.
+- **Jamais noté** : le contenu des mots de passe, clés et secrets, et la position GPS des techniciens.
+- **Accès** : permission `activity.view_activityentry`, donnée au rôle Administrateur. Elle montre l'activité de toute
+  l'application, y compris des données que la personne ne peut pas ouvrir par ailleurs.
+- **Lecture seule** : aucun écran ne modifie ni n'efface une ligne. Pour limiter la durée de conservation (RGPD), la
+  commande `python manage.py auditlogflush --before-date AAAA-MM-JJ` efface les lignes plus anciennes.
+
 ### Règles anti-escalade
 
 1. Seul un superutilisateur accorde ou retire les statuts superutilisateur et équipe.
@@ -227,6 +241,7 @@ Une entrée de menu d'un module peut exiger une permission (clé `permission` de
 - Tableau de bord sur mesure (droplets des modules), menu repliable, notifications, fonctionnement sans Internet.
 - Modules : hooks des tickets, blocs de fiche, champs de formulaire, données dans l'API, dépendances ; guide de
   développement ; enregistrement de l'installation auprès du Portail.
+- Journal d'activité : qui a créé, modifié ou supprimé quoi, droits, mots de passe changés, connexions.
 - Limitation des tentatives de connexion ; `SECRET_KEY` fournie uniquement par l'environnement.
 
 **Changements pour les modules** (incompatibles avec le code qui s'appuyait sur le rôle) :
