@@ -4847,3 +4847,15 @@ msgstr "Standaardrechten van een module"
 #: accounts/models.py:303
 msgid "Droits par défaut des modules"
 msgstr "Standaardrechten van de modules"
+
+#: accounts/rights.py
+msgid "Seul un superutilisateur peut changer le mot de passe d'un superutilisateur."
+msgstr "Alleen een superuser kan het wachtwoord van een superuser wijzigen."
+
+#: accounts/rights.py
+msgid "Vous ne pouvez pas changer le mot de passe d'un utilisateur qui a des droits que vous n'avez pas."
+msgstr "U kunt het wachtwoord niet wijzigen van een gebruiker met rechten die u zelf niet hebt."
+
+#: accounts/templates/accounts/user_form.html
+msgid "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas."
+msgstr "E-mailadres kan niet worden gewijzigd: hiermee kan het wachtwoord worden hersteld van dit account, dat rechten heeft die u niet hebt."

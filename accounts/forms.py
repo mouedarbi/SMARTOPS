@@ -9,7 +9,7 @@ Description : Formulaires pour la gestion des utilisateurs, des rôles (groupes)
 """
 
 from django import forms
-from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.models import Group, Permission
 from django.db.models import Q
 from django.utils import timezone
@@ -18,7 +18,7 @@ from django.utils.translation import gettext_lazy as _
 from .backends import NEVER_TEMPORARY
 from .models import CustomUser
 from .permissions import MANAGE_USER_PERMISSIONS, has_permissions
-from .rights import DEFAULT_GROUP_NAMES, rights_lock_reason
+from .rights import DEFAULT_GROUP_NAMES, password_lock_reason, rights_lock_reason
 from .rights_display import all_permissions, group_inherited, hidden_permission_ids, permission_grid
 
 INPUT_CLASS = 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'
@@ -86,6 +86,10 @@ class CustomUserForm(forms.ModelForm):
                 if name in self.fields:
                     self.fields[name].disabled = True
 
+        # L'e-mail reçoit le lien de réinitialisation du mot de passe : mêmes règles que le mot de passe.
+        self.email_locked = bool(self.instance.pk and password_lock_reason(actor, self.instance))
+        self.fields['email'].disabled = self.email_locked
+
     def rights_values(self):
         """Arguments de accounts.rights.check_account_save / apply_account_rights, tirés des données validées."""
         data = self.cleaned_data
@@ -116,12 +120,22 @@ class CustomUserCreateForm(CustomUserForm):
     Formulaire pour la création d'un utilisateur (avec mot de passe).
     """
     password = forms.CharField(
-        widget=forms.PasswordInput(attrs={'class': 'w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 shadow-sm'}),
-        label="Mot de passe"
+        widget=forms.PasswordInput(attrs={'class': INPUT_CLASS, 'autocomplete': 'new-password'}),
+        label=_("Mot de passe"), strip=False
+    )
+    password_confirm = forms.CharField(
+        widget=forms.PasswordInput(attrs={'class': INPUT_CLASS, 'autocomplete': 'new-password'}),
+        label=_("Confirmation"), strip=False
     )
 
     class Meta(CustomUserForm.Meta):
         fields = CustomUserForm.Meta.fields + ['password']
+
+    def clean_password_confirm(self):
+        confirmation = self.cleaned_data['password_confirm']
+        if 'password' in self.cleaned_data and confirmation != self.cleaned_data['password']:
+            raise forms.ValidationError(SetPasswordForm.error_messages['password_mismatch'], code='password_mismatch')
+        return confirmation
 
     def save(self, commit=True):
         """Enregistre l'utilisateur avec son mot de passe haché."""
@@ -150,6 +164,15 @@ class ProfileForm(forms.ModelForm):
 
 class ProfilePasswordForm(PasswordChangeForm):
     """Changement de son propre mot de passe (ancien mot de passe exigé, règles de AUTH_PASSWORD_VALIDATORS)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = INPUT_CLASS
+
+
+class UserPasswordForm(SetPasswordForm):
+    """Nouveau mot de passe d'un autre utilisateur (règles de AUTH_PASSWORD_VALIDATORS, comme « Mon profil »)."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

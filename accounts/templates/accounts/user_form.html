@@ -14,6 +14,13 @@
         <div>
             <p class="text-slate-500 font-medium italic">{% trans "Définissez l'identité et les droits d'accès." %}</p>
         </div>
+        {% if can_change_password %}
+        <div class="ms-auto">
+        <a href="{% url 'user_password' user_to_edit.pk %}" data-action="user-password" class="px-6 py-3 bg-white text-slate-700 font-bold rounded-2xl border border-slate-200 hover:bg-slate-50 transition flex items-center gap-2">
+            <i class="las la-key text-xl" aria-hidden="true"></i>{% trans "Changer le mot de passe" %}
+        </a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="bg-white p-10 rounded-3xl shadow-sm border border-slate-100">
@@ -34,6 +41,16 @@
                     <label class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Nom d'utilisateur" %}</label>
                     {{ form.username }}
                 </div>
+                {% if form.password %}
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Mot de passe initial" %}</label>
+                    {{ form.password }}
+                </div>
+                <div>
+                    <label for="{{ form.password_confirm.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Confirmation" %}</label>
+                    {{ form.password_confirm }}
+                </div>
+                {% endif %}
                 <div>
                     <label class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Prénom" %}</label>
                     {{ form.first_name }}
@@ -45,6 +62,7 @@
                 <div class="md:col-span-2">
                     <label class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "E-mail" %}</label>
                     {{ form.email }}
+                    {% if form.email_locked %}<p id="email-locked" class="mt-1 text-xs font-bold text-amber-700">{% trans "E-mail non modifiable : il permet de réinitialiser le mot de passe de ce compte, qui a des droits que vous n'avez pas." %}</p>{% endif %}
                 </div>
                 <div>
                     <label for="{{ form.language.id_for_label }}" class="block text-xs font-black uppercase tracking-widest text-slate-400 mb-2">{% trans "Langue" %}</label>
@@ -82,12 +100,6 @@
                 </fieldset>
                 {% endif %}
                 
-                {% if form.password %}
-                <div class="md:col-span-2 pt-4 border-t border-slate-50">
-                    <label class="block text-xs font-black uppercase tracking-widest text-blue-600 mb-2">{% trans "Mot de passe initial" %}</label>
-                    {{ form.password }}
-                </div>
-                {% endif %}
             </div>
 
             <div class="pt-8 flex gap-3">

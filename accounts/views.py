@@ -13,18 +13,20 @@ Description : Vues pour la gestion des utilisateurs dans l'admin custom. Accès 
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.models import Group
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _, ngettext
+from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
 from . import permissions as perms
 from . import rights
 from .forms import (CustomUserCreateForm, CustomUserForm, GroupForm, ProfileForm, ProfilePasswordForm,
-                    TemporaryGrantForm)
+                    TemporaryGrantForm, UserPasswordForm)
 from .models import CustomUser, PermissionChange, TemporaryGrant, technician_blockers
 from .permissions import has_permissions, login_only, require_permission, uses_technician_portal
 from .rights_display import effective_rights
@@ -90,6 +92,7 @@ def _render_user_detail(request, user, grant_form=None, status=200):
         'groups': user.groups.order_by('name'),
         'modules': effective_rights(user),
         'can_change': has_permissions(actor, (perms.USER_CHANGE,)),
+        'can_change_password': _can_change_password(actor, user),
         'can_view_temporary': can_view_temporary,
         'can_manage_temporary': can_view_temporary and can_manage_rights,
         'can_view_history': has_permissions(actor, (perms.PERMISSION_CHANGE_VIEW,)),
@@ -191,9 +194,39 @@ def user_edit(request, pk):
     context = {
         'form': form,
         'user_to_edit': user_to_edit,
+        'can_change_password': _can_change_password(request.user, user_to_edit),
         'page_title': _("Modifier %(username)s") % {'username': user_to_edit.username}
     }
     return render(request, 'accounts/user_form.html', context)
+
+
+def _can_change_password(actor, user):
+    """Bouton « Changer le mot de passe » : autre compte que le sien, dont on possède tous les droits."""
+    return (actor.pk != user.pk and has_permissions(actor, (perms.USER_CHANGE, perms.USER_VIEW))
+            and rights.password_lock_reason(actor, user) is None)
+
+
+@sensitive_post_parameters()
+@require_permission(perms.USER_CHANGE, perms.USER_VIEW)
+def user_password(request, pk):
+    """
+    Nouveau mot de passe d'un autre utilisateur ; ses sessions ouvertes sont fermées. Le sien se change dans
+    « Mon profil », où l'ancien mot de passe est exigé.
+    """
+    user = get_object_or_404(CustomUser, pk=pk, is_deleted=False)
+    if user == request.user:
+        return redirect('my_profile')
+    reason = rights.password_lock_reason(request.user, user)
+    if reason:
+        raise PermissionDenied(reason)
+    form = UserPasswordForm(user, request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, _("Mot de passe modifié."))
+        return redirect('user_detail', pk=user.pk)
+    return render(request, 'accounts/user_password.html', {
+        'form': form, 'shown_user': user, 'page_title': _("Changer le mot de passe")})
+
 
 @require_permission(perms.USER_DELETE)
 @require_POST
